@@ -75,12 +75,12 @@ button.link{background:none;color:var(--acc);padding:6px 2px;min-height:0;font-w
 .seg+p{margin-top:8px}.seg button.on,.sevs button.on{background:var(--ink);color:#fff}.seg button.badopt{background:var(--bad)}
 
 /* status windows */
-.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}.strip.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
 .hd .strip a{background:var(--panel);color:#fff;text-decoration:none;border-radius:6px;padding:12px 14px;display:grid;gap:3px;border:1px solid #3d5163}
 .strip span{font-size:15px;color:#b9c7d2}.strip strong{font-size:clamp(18px,2.1vw,22px);line-height:1.15}.strip strong span{font-size:inherit;color:inherit}
 .hd .strip .mid{background:var(--amb);border-color:var(--amb);color:var(--ink)}.strip .mid span{color:#533b00}
 .hd .strip .red{background:#d8362c;border-color:#d8362c}.strip .red span{color:#fff}
-@media(max-width:900px){.strip,.strip.four{grid-template-columns:1fr 1fr}.strip a:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:900px){.strip{grid-template-columns:1fr 1fr}}
 .verdict{border-radius:8px;padding:14px 16px;margin:0 0 14px;color:#fff;background:var(--ok)}
 .verdict strong{display:block;font-size:22px;line-height:1.2}.verdict p{margin:6px 0 0}.verdict a:not(.btn){color:inherit;text-decoration-color:currentColor}.verdict .btn{margin-top:12px}
 .verdict.sm strong{font-size:18px}.verdict.sm p{font-size:15px}
@@ -1044,7 +1044,7 @@ function isolation(tag) {
   const [, t, s, u] = m, o = s === '1' ? '2' : '1';
   const S = n => `IV-RF-${s}-CHWS-${p2(n)}`, R = n => `IV-RF-${s}-CHWR-${p2(n)}`;
   if (t === 'CH') return { prep: [`Start CH-WC-0${o} with one pump. Ramp it up while CH-WC-0${s} ramps down, and keep the supply at 19 °C.`, `Stop CH-WC-0${s}, then pumps CHWP-WC-0${s}A and CHWP-WC-0${s}B.`], elec: `Main breaker and local isolator of ${tag}`, open: [], close: [S(1), R(18)], note: `Tank TES-WC-0${s} can't discharge either: its water runs through this chiller.`, pressure: true };
-  if (t === 'CHWP') { const i = u === 'A' ? 0 : 1, other = `CHWP-WC-0${s}${u === 'A' ? 'B' : 'A'}`; return { prep: [`Start ${other} and check it carries the flow.`, `Stop ${tag}.`], elec: `Breaker and local isolator of ${tag}`, open: [], close: [R(16 + i), R(14 + i)], note: '', pressure: true }; }
+  if (t === 'CHWP') { const i = u === 'A' ? 0 : 1, other = `CHWP-WC-0${s}${u === 'A' ? 'B' : 'A'}`; return { prep: [`Stop ${tag}. ${other} takes over by itself: check that it carries the flow.`], elec: `Breaker and local isolator of ${tag}`, open: [], close: [R(16 + i), R(14 + i)], note: '', pressure: true }; }
   if (t === 'TES') return { prep: [`Check TES-WC-0${o} is charged. It is the only stored cooling during this work.`], elec: `Power to the tank's motorized valves (MV-RF-${s}-CHWS-02 to 06 and MTWV-RF-${s}-CHWS-01)`, open: [], close: [S(2), S(5), R(12), S(3), S(4)], note: '', pressure: true };
   if (t === 'AS') return { prep: [], elec: '', open: [R(2)], close: [R(1), R(3)], note: `Open the bypass ${R(2)} first, or the side ${s === '1' ? 'A' : 'B'} return riser stops.`, pressure: true };
   if (t === 'PU') return { prep: [`Check PU-WC-0${o} holds the system pressure.`], elec: `Breaker and local isolator of ${tag}`, open: [], close: [R(4), R(5), `IV-RF-${s}-CWS-PU-0${s}`], note: '', pressure: true };
@@ -1254,8 +1254,6 @@ const SAMPLE_READINGS = [
 const SAMPLE_WOS = [{ id: 'WO-20261118-0902-K4T', tag: 'CRAH-WC-DH1-01', title: 'Out-of-range reading on daily tour', detail: 'Supply air temp = 26.1 °C (range 21–25)', opened: '2026-11-18 09:02', by: 'Mostafa (sample)', status: 'Open' }];
 const SAMPLE_MAINT = [
   { tag: 'CH-WC-01', date: '2026-11-02', kind: 'Corrective', work: 'EC fan 7 fault alarm. Fan driver board replaced, fan run-tested, alarm cleared.', by: 'Vertiv service eng. (sample)', status: 'Closed' },
-  { tag: 'CHWP-WC-01A', date: '2026-11-10', kind: 'Inspection', work: 'Duty/standby changeover test with CHWP-WC-01B - OK.', by: 'Ahmed (sample)', status: 'Closed' },
-  { tag: 'TES-WC-01', date: '2026-10-15', kind: 'Inspection', work: 'Insulation and cladding inspected; no damage or condensation.', by: 'Mostafa (sample)', status: 'Closed' },
   { tag: 'CRAH-WC-DH1-01', date: '2026-11-18', kind: 'Corrective', work: 'Supply air high (26.1 °C) on tour. PICV checked - in progress.', by: 'Mostafa (sample)', status: 'Open' },
   { tag: 'MTWV-RF-1-CHWS-01', date: '2026-10-01', kind: 'Functional test', work: 'Positions A / B / C tested against TES sequence; returned to Detail C.', by: 'BMS contractor (sample)', status: 'Closed' },
   { tag: 'ST-RF-1-CHWR-01', date: '2026-09-28', kind: 'Corrective', work: 'Strainer basket cleaned after system flushing.', by: 'Ahmed (sample)', status: 'Closed' },
@@ -1278,19 +1276,6 @@ const TOUR = {
 /* ---------- Procedures ----------
    step kinds: do, scan (scan the tag first), read (value with limits), hold (a supervisor signs), permit (needs an active permit) */
 const PROCS = [
-  { id: 'SOP-CHW-001', kind: 'SOP', title: 'Pump changeover, side A: CHWP-WC-01A to CHWP-WC-01B', asset: 'CHWP-WC-01A', also: ['CHWP-WC-01B'], rev: '02', state: 'Approved', by: 'Karim', appr: 'Hany', on: '2026-10-28', next: '2027-10-28', risk: 'Low', time: '20 min',
-    why: 'Share the running hours between the duty and standby pump. No effect on cooling when done in this order.',
-    steps: [
-      { k: 'do', t: 'Tell the control room that the pump changeover on side A is starting.' },
-      { k: 'scan', tag: 'CHWP-WC-01B', t: 'Go to the standby pump and scan its tag.' },
-      { k: 'do', t: 'Check that IV-RF-1-CHWR-15 and IV-RF-1-CHWR-17 are open and the pump controller shows no alarm.' },
-      { k: 'do', t: 'Start CHWP-WC-01B from its controller. Let it ramp up for 2 minutes.' },
-      { k: 'read', t: 'Read the power of CHWP-WC-01B.', u: 'kW', min: 1, max: 22 },
-      { k: 'do', t: 'Stop CHWP-WC-01A and set it to standby.' },
-      { k: 'read', t: 'Read the supply temperature at TS-RF-1-CHWS-01.', u: '°C', min: 18, max: 20 },
-      { k: 'do', t: 'Tell the control room that the changeover is finished.' }],
-    back: ['Start CHWP-WC-01A again.', 'Stop CHWP-WC-01B.', 'Check that the supply temperature is back between 18 and 20 °C.', 'Tell the control room and raise a work order on the pump that failed.'],
-    revs: [['02', '2026-10-28', 'Added the tag scan before starting the standby pump.'], ['01', '2026-09-15', 'First issue.']] },
   { id: 'MOP-CHW-004', kind: 'MOP', title: 'Take CH-WC-01 out of service to clean its strainer', asset: 'CH-WC-01', also: ['ST-RF-1-CHWR-01'], rev: '03', state: 'Approved', by: 'Karim', appr: 'Hany', on: '2026-11-30', next: '2027-05-30', risk: 'High', time: '6 h', permit: true,
     why: 'Strainer ST-RF-1-CHWR-01 can only be opened with the chiller isolated. Side B carries the whole load during the work.',
     steps: [
@@ -1343,8 +1328,7 @@ const PROCS = [
     back: ['Fit the old actuator again and set the valve open by hand.', 'Take off the locks and open IV-1F-1-CHWS-08 and IV-1F-1-CHWR-08.', 'Start the unit and tell the control room.'],
     revs: [['00', '2026-12-20', 'Draft for approval.']] }
 ];
-const done8 = ['2026-11-10 10:02', '10:05', '10:07', '10:09', '10:12', '10:14', '10:19', '10:21'];
-const SAMPLE_RUNS = [{ id: 'RUN-261110-1002', proc: 'SOP-CHW-001', rev: '02', by: 'Ahmed', start: '2026-11-10 10:02', end: '2026-11-10 10:21', state: 'Done', log: done8.map((t, i) => ({ i, at: t.length > 5 ? t : '2026-11-10 ' + t, by: 'Ahmed', v: i === 4 ? '12.1' : i === 6 ? '19.2' : i === 1 ? 'CHWP-WC-01B' : '' })) }];
+const SAMPLE_RUNS = [];
 
 /* ---------- Permits ---------- */
 const SAMPLE_PERMITS = [
@@ -1399,65 +1383,54 @@ const SAMPLE_ORDERS = [{ id: 'ORD-26-018', part: 'SP-08', q: 2, at: '2026-11-24'
 const FREQ = { M: 'Monthly', Q: 'Quarterly', S: 'Semi-annual', A: 'Annual' }, PLAN_START = '2026-10-01';
 const HOLIDAYS = ['01-07', '01-25', '04-25', '05-01', '06-30', '07-23', '10-06'];   // fixed dates only, Eid moves every year
 
-/* what is done at each service. {ST} and {SG} are replaced by the strainer or suction guide of the machine */
+/* What is done at each service. Only work that the daily tour does not cover. The pumps change duty by themselves, so there is no changeover here.
+   {ST} and {SG} are replaced by the strainer or suction guide of the machine. */
 const WORK = {
-  CH: { stop: 'QSA', h: { M: 1, Q: 4, S: 6, A: 8 }, by: 'Vertiv service engineer', parts: { A: [['SP-04', 2]] }, found: { M: 'Pressures normal, no alarm.', Q: 'Coils dusty on the west side, washed.', S: 'Little dirt in the strainer. Flow switch tested.', A: 'Oil samples sent to the laboratory. No leak found.' },
-    M: ['Log the refrigerant pressures, the water temperatures and the alarms.', 'Look and listen: leaks, loose panels, noisy fans.', 'Check that the condenser coils are clean. Dust blocks them fast.'],
-    Q: ['Wash the condenser coils with the power off.', 'Check the oil level and the oil heaters of both compressors.', 'Check the power connections and the contactors.', 'Check all 20 condenser fans: bearings, rotation and cable glands.'],
-    S: ['Clean strainer {ST}.', 'Check the water pressure drop, the flow switch and the air vents.', 'Test the safety devices.'],
-    A: ['Take an oil sample from each compressor.', 'Check the calibration of the refrigerant leak sensor.', 'Check the capacitors and the fans of the compressor box.', 'Search the whole refrigerant circuit for leaks.', 'Run both compressors from low to full load and log the readings.'],
-    src: 'Vertiv AFC guide SL-70790, section 10: two to four service visits a year. Oil sample, leak sensor and capacitors once a year.' },
-  CHWP: { stop: 'QSA', h: { M: .5, Q: 1, S: 2, A: 3 }, by: 'Ahmed', found: { M: 'No noise and no leak.', Q: 'Drive fan cleaned.', S: 'Suction guide strainer was clean.', A: 'Vibration as at commissioning. The standby pump started by itself.' },
-    M: ['Change over the duty and the standby pump.', 'Listen for noise and feel for vibration.', 'Check the mechanical seal for leaks.'],
-    Q: ['Clean the cooling fan and the air path of the drive.', 'Check the coupling guard and the bolts.', 'Log speed, power and head, and compare them with the last visit.'],
-    S: ['Clean the strainer in suction guide {SG}.', 'Check the position of the Flo-Trex valve against the balancing report.'],
-    A: ['Check the coupling and its alignment.', 'Tighten the electrical connections.', 'Measure the vibration and compare it with the commissioning report.', 'Stop the duty pump and check that the standby pump starts by itself.'],
-    src: 'The Armstrong manual asks for regular inspection only and gives no interval. These intervals are a proposal.' },
-  TES: { stop: 'QSA', h: { M: .5, Q: 1, S: 4, A: 6 }, by: 'Mostafa', found: { M: 'Tank at 19.2 °C, insulation dry.', Q: 'All tank valves moved, signals match.', S: 'Supply stayed at 19.4 °C for 5 minutes.', A: 'Little dirt at the bottom. Water sample sent.' },
-    M: ['Read the tank temperature: 18 to 20 °C.', 'Look for leaks, wet insulation and damaged cladding.', 'Vent the air from the top of the tank.'],
-    Q: ['Open and close each motorized valve of the tank from the BMS, and check the position signal.'],
+  CH: { stop: 'QSA', h: { M: .5, Q: 4, S: 6, A: 8 }, by: 'Vertiv service engineer', parts: { A: [['SP-04', 2]] },
+    found: { M: 'Coils clean, pressures normal.', Q: 'Coils dusty on the west side, washed.', S: 'Little dirt in the strainer. Flow switch tested.', A: 'Oil samples sent to the laboratory. No leak found.' },
+    M: ['Check that the condenser coils are clean.', 'Log the refrigerant pressures.'],
+    Q: ['Wash the condenser coils with the power off.', 'Check the oil level and the oil heaters of both compressors.', 'Check the power connections and the contactors.', 'Check the condenser fans: bearings, rotation and cable glands.'],
+    S: ['Clean strainer {ST}.', 'Check the flow switch and the air vents.', 'Test the safety devices.'],
+    A: ['Take an oil sample from each compressor.', 'Check the calibration of the refrigerant leak sensor.', 'Check the capacitors and the fans of the compressor box.', 'Search the refrigerant circuit for leaks.'] },
+  CHWP: { stop: 'QSA', h: { Q: 1, S: 2, A: 3 }, by: 'Ahmed',
+    found: { Q: 'Drive fan cleaned.', S: 'Suction guide strainer was clean.', A: 'Coupling aligned, connections tight.' },
+    Q: ['Clean the cooling fan and the air path of the drive.', 'Check the coupling guard and the bolts.'],
+    S: ['Clean the strainer in suction guide {SG}.', 'Check the position of the Flo-Trex valve.'],
+    A: ['Check the coupling and its alignment.', 'Tighten the electrical connections.'] },
+  TES: { stop: 'SA', h: { S: 4, A: 6 }, by: 'Mostafa',
+    found: { S: 'Supply stayed at 19.4 °C for 5 minutes.', A: 'Little dirt at the bottom. Water sample sent.' },
     S: ['Check that the other tank is full.', 'Feed the rooms from this tank for 5 minutes and log the supply temperature.', 'Charge the tank again. At 0.91 L/s this takes about 3 hours after a 5-minute test.'],
-    A: ['Drain the dirt from the bottom of the tank.', 'Take a water sample from the bottom.', 'Check the nozzles, the supports and the earthing.'],
-    src: 'A proposal. Ask API Energy for the intervals of this tank.' },
-  AS: { stop: 'A', h: { M: .5, S: 1, A: 3 }, by: 'Mostafa', found: { M: 'Little dirt in the drain water.', S: 'Pressure drop 7 kPa.', A: 'Insert cleaned, new gasket fitted.' },
+    A: ['Drain the dirt from the bottom of the tank and take a water sample.', 'Check the nozzles, the supports and the earthing.'] },
+  AS: { stop: 'A', h: { M: .5, A: 3 }, by: 'Mostafa',
+    found: { M: 'Little dirt in the drain water.', A: 'Insert cleaned, new gasket fitted.' },
     M: ['Open the drain for a few seconds to blow the dirt out.', 'Check the automatic air vent.'],
-    S: ['Measure the pressure drop. The design value is 7 kPa.'],
-    A: ['Isolate the separator, take the insert out and clean it.', 'Fit a new gasket and check for leaks.'],
-    src: 'A proposal. Check it against the Reflex manual of this separator.' },
-  PU: { stop: 'A', h: { M: .5, Q: 1, S: 1, A: 3 }, by: 'Ahmed', found: { M: 'Pressure 2.6 bar, make-up meter unchanged.', Q: 'Dirt trap cleaned.', S: 'Make-up water works.', A: 'No leak. Buffer vessel at 2.0 bar.' },
-    M: ['Read the system pressure and the vessel level.', 'Check that both pumps start.', 'Write down the make-up water meter. A rising number means a leak.'],
-    Q: ['Clean the dirt trap.'],
+    A: ['Isolate the separator, take the insert out and clean it.', 'Fit a new gasket.'] },
+  PU: { stop: 'A', h: { Q: 1, S: 1, A: 3 }, by: 'Ahmed',
+    found: { Q: 'Dirt trap cleaned, make-up meter unchanged.', S: 'Make-up water works.', A: 'No leak. Buffer vessel at 2.0 bar.' },
+    Q: ['Clean the dirt trap.', 'Write down the make-up water meter. A rising number means a leak.'],
     S: ['Test the automatic make-up water.'],
-    A: ['Check the unit for leaks and test the switching points.', 'Check the bladder and its rupture alarm.', 'Check the gas pressure of the buffer vessel: 2.0 bar.', 'Test the safety valve.'],
-    src: 'Reflex asks for a leak and switching point check every year on its pressurisation units, and a clean dirt trap as needed.' },
-  CD: { stop: '', h: { M: 1, Q: 1.5, S: 2, A: 4 }, by: 'Water treatment contractor', parts: { Q: [['SP-15', 1]], S: [['SP-15', 1]], A: [['SP-15', 1]] }, found: { M: 'Water chemistry inside the limits.', Q: 'pH and conductivity sensors calibrated.', S: 'Full water analysis sent to the laboratory.', A: 'Wearing parts of the pumps replaced.' },
-    M: ['Test the water: pH, conductivity and inhibitor.', 'Check the chemical level and top it up.', 'Check for leaks.'],
+    A: ['Check the unit for leaks and test the switching points.', 'Check the bladder and its rupture alarm.', 'Check the gas pressure of the buffer vessel: 2.0 bar.', 'Test the safety valve.'] },
+  CD: { stop: '', h: { M: 1, Q: 1.5, S: 2, A: 4 }, by: 'Water treatment contractor', parts: { Q: [['SP-15', 1]], S: [['SP-15', 1]], A: [['SP-15', 1]] },
+    found: { M: 'Water chemistry inside the limits.', Q: 'pH and conductivity sensors calibrated.', S: 'Full water analysis sent to the laboratory.', A: 'Wearing parts of the pumps replaced.' },
+    M: ['Test the water: pH, conductivity and inhibitor.'],
     Q: ['Calibrate the pH and conductivity sensors.'],
     S: ['Send a full water analysis to the laboratory, with iron and bacteria.'],
-    A: ['Replace the wearing parts of the metering pumps.', 'Test the low-level and pump-trip alarms on the BMS.'],
-    src: 'ASHRAE water quality checklist: chemistry every month, sensors every quarter, full profile twice a year.' },
-  CRAH: { stop: 'QSA', h: { M: .5, Q: 1, S: 2, A: 3 }, by: 'Vertiv service engineer', found: { M: 'Filters clean, no alarm.', Q: 'Fans and drain clean.', S: 'Filters replaced, strainer cleaned.', A: 'Filters replaced. Fan power as on the data sheet.' },
-    M: ['Check the air filters and the filter alarm.', 'Check for alarms, noise and water under the unit.', 'Compare the supply air temperature with its set point.'],
-    Q: ['Check the fans: dirt, vibration, noise and fixings.', 'Clean the condensate tray and test the drain.', 'Check the electrical connections, the fuses and the covers.'],
-    S: ['Replace the air filters.', 'Clean strainer {ST}.', 'Vent the coil and check the water side for leaks.', 'Drive the control valve from 0 to 100 % and check that the position follows.'],
-    A: ['Measure the power of each fan and compare it with the data sheet.', 'Calibrate the temperature and humidity sensors.', 'Test the battery of the control board: 30 seconds.', 'Clean the coil.'],
-    src: 'Vertiv PCW manual, section 11.3: electrical, water and air checks every 3, 6 and 12 months.' },
-  IV: { stop: '', fx: 'None, as long as only one valve is closed at a time.', h: { S: 4, A: 8 }, by: 'Ahmed', check: 1, found: { S: 'All valves move freely.', A: 'All positions match the register.' },
+    A: ['Replace the wearing parts of the metering pumps.', 'Test the alarms on the BMS.'] },
+  CRAH: { stop: 'QSA', h: { M: .5, Q: 1, S: 2, A: 3 }, by: 'Vertiv service engineer',
+    found: { M: 'Filters clean.', Q: 'Fans and drain clean.', S: 'Filters replaced, strainer cleaned.', A: 'Filters replaced. Fan power as on the data sheet.' },
+    M: ['Check the air filters.'],
+    Q: ['Clean the fans and check their fixings.', 'Clean the condensate tray and test the drain.', 'Check the electrical connections, the fuses and the covers.'],
+    S: ['Replace the air filters.', 'Clean strainer {ST}.', 'Vent the coil.', 'Drive the control valve from 0 to 100 % and check that the position follows.'],
+    A: ['Measure the power of each fan and compare it with the data sheet.', 'Calibrate the temperature and humidity sensors.', 'Test the battery of the control board.', 'Clean the coil.'] },
+  IV: { stop: '', h: { S: 4, A: 8 }, by: 'Ahmed', check: 1, found: { S: 'All valves move freely.', A: 'All positions match the register.' },
     S: ['Close and open each valve one time. Work on one valve at a time and leave it in its normal position.', 'Check the stem and the flanges for leaks.', 'Scan the tag. Replace it if it does not read.'],
-    A: ['Grease the gears and tighten the handles.', 'Compare the position of every valve with this register.'],
-    src: 'ASHRAE water quality checklist: exercise isolation, balancing and control valves every quarter. Twice a year is proposed here.' },
-  MV: { stop: '', fx: 'The other side carries the load during the test, so the rooms keep their cooling.', h: { Q: 1, S: 2, A: 4 }, by: 'BMS contractor', check: 1, found: { Q: 'All position signals match.', S: 'Manual override works on all valves.', A: 'Whole sequence tested with the BMS.' },
+    A: ['Grease the gears and tighten the handles.', 'Compare the position of every valve with this register.'] },
+  MV: { stop: '', h: { Q: 1, S: 2, A: 4 }, by: 'BMS contractor', check: 1, found: { Q: 'All position signals match.', S: 'Manual override works on all valves.', A: 'Whole sequence tested with the BMS.' },
     Q: ['Let the other side carry the whole load first.', 'Drive each valve from 0 to 100 % from the BMS and check the position signal.'],
     S: ['Check the actuators, the cables and the manual override.'],
-    A: ['Run the whole sequence with the BMS: tank charging, tank discharging, tank full.'],
-    src: 'ASHRAE water quality checklist: control valves every quarter.' },
-  SN: { stop: '', h: { Q: 1, A: 6 }, by: 'BMS contractor', check: 1, found: { Q: 'All values match the gauges.', A: 'All sensors inside their limits.' },
-    Q: ['Compare the BMS value of each sensor with the gauge beside it.'],
-    A: ['Check each sensor against a calibrated instrument and write down the error.', 'Replace the sensors that are out of limits.'],
-    src: 'ASHRAE water quality checklist: check the sensors every quarter.' },
-  PG: { stop: '', h: { A: 5 }, by: 'Mostafa', check: 1, parts: { A: [['SP-13', 2]] }, found: { A: 'Two gauges replaced.' },
-    A: ['Compare each gauge and thermometer with a calibrated one.', 'Close the root valve before you remove a gauge.', 'Replace the ones that are out of limits.'],
-    src: 'A proposal, common practice for local gauges.' }
+    A: ['Run the whole sequence with the BMS: tank charging, tank discharging, tank full.'] },
+  SN: { stop: '', h: { A: 8 }, by: 'BMS contractor', check: 1, parts: { A: [['SP-13', 2]] }, found: { A: 'Two gauges replaced. All sensors inside their limits.' },
+    A: ['Compare each sensor, meter and gauge with a calibrated instrument.', 'Write down the error and replace the ones that are out of limits.', 'Close the root valve before you remove a gauge.'] }
 };
 
 let LINES = null;
@@ -1465,13 +1438,13 @@ function lines() {
   if (LINES) return LINES; LINES = [];
   const own = (m, types) => ASSETS.filter(a => types.includes(a.type) && machineOf(a) === m).map(a => a.tag);
   const add = (id, group, name, type, side, at, cyc, tags, units) => LINES.push({ id, group, name, type, side, at, cyc, tags, units });
-  const cy = { jan: 'QMMSMMQMMAMM', feb: 'MQMMSMMQMMAM', mar: 'MMQMMSMMQMMA' };          // quarterly in that month, then semi-annual, quarterly, annual
+  const cy = { jan: 'QMMSMMQMMAMM', feb: 'MQMMSMMQMMAM', mar: 'MMQMMSMMQMMA' }, no = c => c.replace(/M/g, '-');   // quarterly in that month, then semi-annual, quarterly, annual; no() = without the monthly check
   for (const s of [1, 2]) {
     const g = 'Plant, side ' + 'AB'[s - 1], n = '0' + s, one = (k, t, at, cyc, more) => { const m = `${t}-WC-${n}${k}`; add(t.toLowerCase() + s + k.toLowerCase(), g, m, t, s, [at], cyc, [m, ...own(m, more || [])]); };
     one('', 'CH', 1, s === 1 ? cy.feb : cy.mar, ['ST']);                                 // the annual service falls in November and December, when it is cooler
-    one('A', 'CHWP', 3, s === 1 ? cy.jan : cy.feb, ['SG', 'FTV']); one('B', 'CHWP', 5, s === 1 ? cy.mar : cy.jan, ['SG', 'FTV']);
-    one('', 'TES', 7, s === 1 ? cy.jan : cy.mar); one('', 'AS', 2, s === 1 ? 'MMMSMMMMMAMM' : 'MMMMSMMMMMAM');
-    one('', 'PU', 4, s === 1 ? cy.jan : cy.feb); one('', 'CD', 6, s === 1 ? cy.mar : cy.jan);
+    one('A', 'CHWP', 3, no(s === 1 ? cy.jan : cy.feb), ['SG', 'FTV']); one('B', 'CHWP', 5, no(s === 1 ? cy.mar : cy.jan), ['SG', 'FTV']);
+    one('', 'TES', 7, s === 1 ? '---S-----A--' : '-----S-----A'); one('', 'AS', 2, s === 1 ? 'MMMMMMMMMAMM' : 'MMMMMMMMMMAM');
+    one('', 'PU', 4, no(s === 1 ? cy.jan : cy.feb)); one('', 'CD', 6, s === 1 ? cy.mar : cy.jan);
   }
   const room = (id, name, side, at, cyc) => { const u = ROOMS.find(r => r.name === name).units.map(crah); add(id, 'CRAH units', name, 'CRAH', side, at, cyc, u.flatMap(m => [m, ...own(m, ['ST'])]), u); };
   room('lva', 'LV/UPS Room A', 1, [3, 5], cy.feb); room('dh1', 'Data Hall 1', 1, [0, 2, 4, 6, 8], cy.jan); room('tpr1', '3rd Party Room 1', 1, [7, 8], cy.mar);
@@ -1481,8 +1454,7 @@ function lines() {
     add('ivr' + s, g, 'Isolation valves, roof ' + S, 'IV', s, [8], s === 1 ? '--S-----A---' : '---S-----A--', pick(['IV', 'CV'], 'R'));
     add('ivl' + s, g, 'Isolation valves, Level 01 ' + S, 'IV', s, [8], s === 1 ? '-S-----A----' : '----S-----A-', pick(['IV'], '1'));
     add('mv' + s, g, 'Motorized valves, ' + S, 'MV', s, [6], s === 1 ? 'Q--S--Q--A--' : '--Q--S--Q--A', pick(['MV', 'MTWV']));
-    add('sn' + s, g, 'Sensors and meters, ' + S, 'SN', s, [3], s === 1 ? '-Q--Q--Q--A-' : '--Q--Q--Q--A', pick(['PS', 'TS', 'DPT', 'FM', 'BTU', 'FS']));
-    add('pg' + s, g, 'Gauges and thermometers, ' + S, 'PG', s, [2], s === 1 ? '------A-----' : '-------A----', pick(['PG', 'TH']));
+    add('sn' + s, g, 'Sensors and gauges, ' + S, 'SN', s, [3], s === 1 ? '------A-----' : '-------A----', pick(['PS', 'TS', 'DPT', 'FM', 'BTU', 'FS', 'PG', 'TH']));
   }
   return LINES;
 }
@@ -1534,7 +1506,10 @@ const jobsFrom = (a, b) => { const out = []; for (let k = addM(a.slice(0, 7), -1
 const lateJobs = () => jobsFrom(shift(today(), -60), shift(today(), -1)).filter(j => jobState(j) === 'late');
 const partsFor = j => (workOf(j).parts || {})[j.f] || (j.line.type === 'CRAH' && 'SA'.includes(j.f) ? [[/DH/.test(j.unit) ? 'SP-05' : /LV/.test(j.unit) ? 'SP-06' : 'SP-07', 1]] : []);
 const stopPicks = (d, skip) => jobsFrom(d, d).filter(j => j.id !== skip && stops(j) && mainTag(j) && jobState(j) !== 'done').map(j => pick(mainTag(j), 'work'));
-const procFor = j => j.line.id === 'ch1' && 'SA'.includes(j.f) ? 'MOP-CHW-004' : j.line.type === 'CHWP' && j.line.side === 1 && j.f === 'M' ? 'SOP-CHW-001' : '';
+const procFor = j => j.line.id === 'ch1' && 'SA'.includes(j.f) ? 'MOP-CHW-004' : '';
+// all steps of a visit in one list; a small look is left out when the bigger service already does the work
+const COVERED = { 'Check that the condenser coils are clean.': 'Wash the condenser coils with the power off.', 'Check the air filters.': 'Replace the air filters.' };
+const stepsOf = j => { const w = workOf(j), l = 'ASQM'.slice('ASQM'.indexOf(j.f)).split('').flatMap(f => w[f] || []); return l.filter(x => !l.includes(COVERED[x])).map(x => fill(x, j)); };
 const fill = (t, j) => { const o = jobTags(j).find(x => /^(ST|SG)-/.test(x)); return t.replace(/\{ST\}|\{SG\}/, o || 'of the machine'); };
 
 /* ---------- Maintenance calendar ---------- */
@@ -1550,10 +1525,8 @@ const jobItem = (j, one) => `<a class="item" href="#job-${j.id}">${fq(j.f)}<span
 function viewCal(k) {
   const t = today(), cur = t.slice(0, 7); if (k) { CAL.view = 'month'; CAL.month = k; }
   CAL.view = CAL.view || (innerWidth < 760 ? 'month' : 'year'); CAL.month = CAL.month || cur;
-  const mon = jobsIn(cur), done = mon.filter(j => jobState(j) === 'done').length, late = lateJobs(), week = jobsFrom(t, shift(t, 6)).filter(j => jobState(j) !== 'done'), ann = jobsFrom(t, shift(t, 372)).find(j => j.f === 'A' && stops(j) && jobState(j) !== 'done');
-  const past = jobsFrom(shift(t, -90), shift(t, -1)), kept = past.filter(j => { const d = jobDone(j); return d && d.on <= jobDate(j); }).length;
-  const tile = (h, l, v, c) => `<a href="#${h}" class="${c || ''}"><span>${l}</span><strong>${v}</strong></a>`, show = f => !CAL.f || CAL.f === f;
-  const head = hd('Maintenance calendar', '', `<div class="strip four">${tile(late.length ? 'job-' + late[0].id : 'calendar-' + cur, 'Late', late.length ? plural(late.length, 'job') : 'Nothing late', late.length ? 'red' : '')}${tile('calendar-' + cur, 'Next 7 days', plural(week.length, 'job'))}${tile('calendar-' + cur, MONTH[+cur.slice(5) - 1], `${done} of ${mon.length} done`)}${ann ? tile('job-' + ann.id, 'Next annual service', `${splitTag(ann.name)}, ${short(jobDate(ann))}`) : ''}</div>`);
+  const mon = jobsIn(cur), done = mon.filter(j => jobState(j) === 'done').length, late = lateJobs(), week = jobsFrom(t, shift(t, 6)).filter(j => jobState(j) !== 'done'), show = f => !CAL.f || CAL.f === f;
+  const head = hd('Maintenance calendar', `${MONTH[+cur.slice(5) - 1]}: ${done} of ${mon.length} jobs done${late.length ? `, ${late.length} late` : ''}.`);
   const years = []; for (let y = +PLAN_START.slice(0, 4); y <= +cur.slice(0, 4) + 5; y++) years.push(y);
   const bar = `<div class="cbar"><div class="seg2 big"><button data-w="year" class="${CAL.view === 'year' ? 'on' : ''}">Year</button><button data-w="month" class="${CAL.view === 'month' ? 'on' : ''}">Month</button></div>` + (CAL.view === 'year'
     ? `<select id="cy" aria-label="Which year"><option value="">Next 12 months</option>${years.map(y => `<option value="${y}"${CAL.year === String(y) ? ' selected' : ''}>${y}</option>`).join('')}</select>`
@@ -1576,9 +1549,8 @@ function viewCal(k) {
     while (cells.length % 7) cells.push('<div class="no"></div>');
     body = `<div class="mg">${WDAY.map(w => `<div class="wd">${w.slice(0, 3)}</div>`).join('')}${cells.join('')}</div>${js.length ? '' : `<p class="muted">${k + '-01' < PLAN_START ? 'The plan starts in ' + monthName(PLAN_START.slice(0, 7)) + '.' : 'Nothing planned.'}</p>`}`;
   }
-  const need = {}; jobsFrom(t, shift(t, 90)).filter(j => jobState(j) !== 'done').forEach(j => partsFor(j).forEach(([p, q]) => need[p] = (need[p] || 0) + q));
   const nx = [...late, ...week].slice(0, 9);
-  $app.innerHTML = head + bar + body + card('Late and next 7 days', nx.length ? `<div class="jl">${nx.map(j => jobItem(j)).join('')}</div>` : '<p class="muted">Nothing due.</p>') + `<div class="cols"><div>${card('Parts for the next 90 days', Object.keys(need).length ? table(['Part', 'Needed', 'In stock'], Object.keys(need).map(i => { const p = PARTS.find(x => x.id === i), s = stock(p); return [`<a href="#spare-${i}">${esc(p.name)}</a>`, need[i], `<b class="${s < need[i] ? 'bad' : 'ok'}">${s}</b>${s < need[i] ? ' order now' : ''}`]; }), 1) : '<p class="muted">No parts needed.</p>')}${card('On time', `<p class="big">${past.length ? Math.round(kept / past.length * 100) : 100}%</p><p>${kept} of ${past.length} jobs in the last 90 days were done on or before the planned day.</p>`)}</div>${card('How the plan works', `<ul class="plain"><li>A bigger service includes the smaller ones. In the month of an annual service there is no separate monthly check.</li><li>Side A works in the first half of the month, side B in the second half.</li><li>Only one CRAH unit is stopped per room per day.</li><li>The chillers get their annual service in November and December, when it is cooler outside.</li><li>Fridays, Saturdays and fixed public holidays stay free. Move the jobs by hand for Eid.</li></ul><p class="small muted">Sample plan. The intervals follow the Vertiv manuals and the ASHRAE water checklist where they give one. Check them against the O&amp;M manuals before use.</p>`)}</div>` + foot();
+  $app.innerHTML = head + bar + body + card('Late and next 7 days', nx.length ? `<div class="jl">${nx.map(j => jobItem(j)).join('')}</div>` : '<p class="muted">Nothing due.</p>') + '<p class="small muted">Sample plan. A bigger service includes the smaller ones. Check the intervals against the O&amp;M manuals before use.</p>' + foot();
 
   $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { CAL.view = b.dataset.w; viewCal(); });
   $app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { CAL.month = b.dataset.g === '0' ? cur : addM(CAL.month, +b.dataset.g); viewCal(); });
@@ -1590,16 +1562,14 @@ function viewCal(k) {
 function viewJob(id) {
   const j = jobById(id); if (!j) { $app.innerHTML = hd('Job not found') + card('', `<p>${esc(id)} is not in the plan.</p><a class="btn" href="#calendar">Open the calendar</a>`); return; }
   const t = today(), w = workOf(j), d = jobDate(j), dn = jobDone(j), st = jobState(j), tag = mainTag(j), rec = mine.jobs[j.id] || {}, stop = stops(j), tags = jobTags(j), need = partsFor(j), pr = procFor(j);
-  const lv = 'ASQM'.slice('ASQM'.indexOf(j.f)).split('').filter(f => w[f]), same = stop ? stopPicks(d, j.id) : [], r = stop && !dn ? impact([pick(tag, 'work'), ...same], siteState()) : null, pm = tag && permits().find(p => p.asset === tag && !['Closed', 'Rejected'].includes(p.state));
-  const near = n => { for (let i = 1, k = j.month; i < 13; i++) { k = addM(k, n); const x = plannedIn(k).filter(o => o.line === j.line); if (x.length) return x.find(o => o.unit === j.unit) || x[0]; } }, last = near(-1), next = near(1), ld = last && jobDone(last), sib = plannedIn(j.month).filter(o => o.line === j.line && o !== j);
+  const same = stop ? stopPicks(d, j.id) : [], r = stop && !dn ? impact([pick(tag, 'work'), ...same], siteState()) : null, pm = tag && permits().find(p => p.asset === tag && !['Closed', 'Rejected'].includes(p.state));
   const status = dn ? `<div class="verdict v0"><strong>Done</strong><p>${nice(dn.on)}, by ${esc(dn.by)}</p>${dn.note ? `<p>${esc(dn.note)}</p>` : ''}</div>`
     : `<section class="card now">${st === 'late' ? `<p class="bad">${plural(daysBetween(d, t), 'day')} late</p>` : ''}<p class="step">${nice(d)}</p><p class="muted">${hrs(w.h[j.f])}, ${esc(w.by)}${rec.to ? `. Moved from ${nice(j.plan)}` : ''}</p><div class="row"><button id="jdone"${d > t ? ' class="ghost"' : ''}>Mark as done</button><button class="ghost" id="jmove">Move to another day</button></div></section>`;
-  const steps = card('What to do', lv.map((f, i) => (i ? `<h3>Also from the ${FREQ[f].toLowerCase()} ${f === 'M' || w.check ? 'check' : 'service'}</h3>` : '') + `<ol class="steps rd">${w[f].map(x => `<li>${tagLinks(fill(x, j))}</li>`).join('')}</ol>`).join('') + (pr ? `<p style="margin-top:12px">Procedure: ${tagLinks(pr)}</p>` : '') + `<p class="small muted" style="margin-top:12px">${esc(w.src)}</p>`);
-  const fx = dn ? '' : card('Effect on cooling', stop ? vbox(r, 1) + (same.length ? `<p>Also stopped that day: ${andList(same.map(x => link(x.tag)))}.</p>` : '') + (pm ? `<p>Permit <a href="#permit-${pm.id}">${pm.id}</a>: ${pState(pm).toLowerCase()}.</p>` : '<p>This job stops the machine, so it needs a permit.</p><div class="row"><button id="jperm">Request a permit</button></div>') : `<p>${w.fx || 'None. The machines keep running during this job.'}</p>`);
+  const steps = card('What to do', `<ol class="steps rd">${stepsOf(j).map(x => `<li>${tagLinks(x)}</li>`).join('')}</ol>` + (pr ? `<p style="margin-top:12px">Procedure: ${tagLinks(pr)}</p>` : ''));
+  const fx = r ? card('Permit', vbox(r, 1) + (same.length ? `<p>Also stopped that day: ${andList(same.map(x => link(x.tag)))}.</p>` : '') + (pm ? `<p>Permit <a href="#permit-${pm.id}">${pm.id}</a>: ${pState(pm).toLowerCase()}.</p>` : '<p>This job stops the machine, so it needs a permit.</p><div class="row"><button id="jperm">Request a permit</button></div>')) : '';
   const pt = need.length ? card('Parts', table(['Part', 'Needed', 'In stock'], need.map(([i, q]) => { const p = PARTS.find(x => x.id === i), s = stock(p); return [`<a href="#spare-${i}">${esc(p.name)}</a>`, q, `<b class="${s < q ? 'bad' : 'ok'}">${s}</b>`]; }), 1)) : '';
-  const ar = card('Visits before and after', kv([['Last', last ? `<a href="#job-${last.id}">${FREQ[last.f]}</a>, ${ld ? nice(ld.on) : nice(jobDate(last))}${ld && ld.note ? `<br><span class="small muted">${esc(ld.note)}</span>` : ''}` : 'This is the first one'], ['Next', next ? `<a href="#job-${next.id}">${FREQ[next.f]}</a>, ${nice(jobDate(next))}` : '']])) + (sib.length ? card('Other units in this room', sib.map(j => jobItem(j)).join('')) : '');
-  const tl = tags.length > 1 || !tag ? card(`Tags in this job: ${tags.length}`, `<${tags.length > 12 ? 'details class="tl"><summary>Show the list</summary' : 'div'}><div class="own">${tags.map(x => { const a = byTag(x); return `<a href="#${x}"><i style="background:${color(a)}"></i><b class="mo">${x}</b><span>${esc(a.desc)}</span></a>`; }).join('')}</div></${tags.length > 12 ? 'details' : 'div'}>`) : '';
-  $app.innerHTML = hd(whole(jobName(j)), `${fq(j.f)} ${FREQ[j.f]} ${j.f === 'M' || w.check ? 'check' : 'service'}`, '', `<a href="#calendar-${d.slice(0, 7)}">Calendar, ${monthName(d.slice(0, 7))}</a>`) + `<div class="cols jobc"><div>${steps}${tl}</div><div>${status}${fx}${pt}${ar}</div></div>` + foot();
+  const tl = tag ? '' : card(`Tags in this job: ${tags.length}`, `<details class="tl"><summary>Show the list</summary><div class="own">${tags.map(x => { const a = byTag(x); return `<a href="#${x}"><i style="background:${color(a)}"></i><b class="mo">${x}</b><span>${esc(a.desc)}</span></a>`; }).join('')}</div></details>`);
+  $app.innerHTML = hd(whole(jobName(j)), `${fq(j.f)} ${cap(jobKind(j))}`, '', `<a href="#calendar-${d.slice(0, 7)}">Calendar, ${monthName(d.slice(0, 7))}</a>`) + `<div class="cols jobc"><div>${steps}${tl}</div><div>${status}${fx}${pt}</div></div>` + foot();
 
   if ($('jperm')) $('jperm').onclick = () => { const e = 9 + Math.ceil(w.h[j.f]), on = d < t ? shift(t, 1) : d; F.pj = { tag, work: `${FREQ[j.f]} service, planned for ${nice(d)}`, from: on + 'T09:00', to: `${on}T${pad(e)}:00` }; go('permit-new-' + tag); };
   if ($('jmove')) $('jmove').onclick = () => {
@@ -1613,10 +1583,10 @@ function viewJob(id) {
   };
   if ($('jdone')) $('jdone').onclick = () => {
     let bad = '';
-    ask('Mark as done', `<p>${esc(jobTitle(j))}</p><label class="chk"><input type="checkbox" id="jc"> Every step on the list is done.</label><label for="jd">Done on</label><input id="jd" type="date" max="${t}" value="${t}"><span class="lab">Result</span><div class="seg" id="jr"><button type="button" class="on" data-v="">No problem</button><button type="button" data-v="1">Problem found</button></div>${tags.length > 1 ? `<div id="jtb" hidden><label for="jt">Which one</label><select id="jt">${tags.map(x => `<option>${x}</option>`).join('')}</select></div>` : ''}<label for="jn">Note</label><textarea id="jn" rows="2"></textarea>${need.length ? `<span class="lab">Parts used</span>${need.map(([i, q]) => { const p = PARTS.find(x => x.id === i), s = stock(p); return `<div class="use"><span>${esc(p.name)}<br><span class="small ${s ? 'muted' : 'bad'}">${s} in stock</span></span><input type="number" min="0" value="${Math.min(q, s)}" data-u="${i}" aria-label="${esc(p.name)} used"></div>`; }).join('')}` : ''}<span class="lab">Done by</span>${who('jw')}`, 'Save', () => {
+    ask('Mark as done', `<p>${esc(jobTitle(j))}</p><label for="jd">Done on</label><input id="jd" type="date" max="${t}" value="${t}"><span class="lab">Result</span><div class="seg" id="jr"><button type="button" class="on" data-v="">No problem</button><button type="button" data-v="1">Problem found</button></div>${tags.length > 1 ? `<div id="jtb" hidden><label for="jt">Which one</label><select id="jt">${tags.map(x => `<option>${x}</option>`).join('')}</select></div>` : ''}<label for="jn">Note</label><textarea id="jn" rows="2"></textarea>${need.length ? `<span class="lab">Parts used</span>${need.map(([i, q]) => { const p = PARTS.find(x => x.id === i), s = stock(p); return `<div class="use"><span>${esc(p.name)}<br><span class="small ${s ? 'muted' : 'bad'}">${s} in stock</span></span><input type="number" min="0" value="${Math.min(q, s)}" data-u="${i}" aria-label="${esc(p.name)} used"></div>`; }).join('')}` : ''}<span class="lab">Done by</span>${who('jw')}`, 'Save', () => {
       const on = $('jd').value, note = $('jn').value.trim(), by = $('jw').value;
       if (pm && pm.state !== 'Requested') return `Permit ${pm.id} is still open. Close it first.`;
-      if (!$('jc').checked) return 'Tick that every step is done.'; if (!on || on > t) return 'The day can\'t be in the future.'; if (bad && !note) return 'Write what you found.'; if (!by) return 'Choose who did it.';
+      if (!on || on > t) return 'The day can\'t be in the future.'; if (bad && !note) return 'Write what you found.'; if (!by) return 'Choose who did it.';
       const u = [...dlg.querySelectorAll('[data-u]')].map(i => [PARTS.find(p => p.id === i.dataset.u), parseInt(i.value, 10) || 0]).filter(x => x[1] > 0), over = u.find(([p, q]) => q > stock(p)); if (over) return `Only ${stock(over[0])} of ${over[0].name} in stock.`;
       u.forEach(([p, q]) => mine.moves.push({ part: p.id, q: -q, at: now(), by, why: `${tag || j.name}, ${FREQ[j.f].toLowerCase()} service` }));
       if (bad) newWo($('jt') ? $('jt').value : tag, 'Found during maintenance', note, by);
@@ -1687,7 +1657,7 @@ const myName = v => { if (v) { me = v; try { localStorage.setItem('bmwdc-name', 
 const readings = () => S(SAMPLE_READINGS).concat(mine.readings), maints = () => S(SAMPLE_MAINT).concat(mine.maint);
 const wos = () => S(SAMPLE_WOS).concat(mine.wos).map(w => mine.closed[w.id] ? { ...w, ...mine.closed[w.id], status: 'Closed' } : w);
 const permits = () => merge(S(SAMPLE_PERMITS), mine.permits).sort((a, b) => a.id < b.id ? 1 : -1);
-const runs = () => merge(S(SAMPLE_RUNS), mine.runs).sort((a, b) => a.start < b.start ? 1 : -1);
+const runs = () => merge(S(SAMPLE_RUNS), mine.runs).filter(r => PROCS.some(p => p.id === r.proc)).sort((a, b) => a.start < b.start ? 1 : -1);
 const incs = () => merge(S(SAMPLE_INC), mine.incs).sort((a, b) => a.at < b.at ? 1 : -1);
 const procs = () => PROCS.map(p => mine.procs[p.id] ? { ...p, ...mine.procs[p.id] } : p);
 const moves = id => S(SAMPLE_MOVES).concat(mine.moves).filter(m => m.part === id);
@@ -1861,9 +1831,9 @@ const go = h => { if (location.hash === '#' + h) route(); else location.hash = h
 const row = (a, extra) => `<a class="asset" href="#${a.tag}"><span class="band" style="background:${color(a)}"></span><span class="b"><span class="t">${a.tag}</span><span class="d">${esc(a.desc)}, ${esc(a.room || a.floor)}${extra || (a.connected ? `. ${esc(a.connected)}` : '')}</span></span></a>`;
 const plate = (a, sub) => `<div class="plate"><i class="hole"></i><span class="band" style="background:${color(a)}"></span><div><h1 class="tag">${splitTag(a.tag)}</h1><div class="muted">${sub || esc(a.desc)}</div></div><div class="qr" title="Opens this page">${QR.toSvg(LIVE + a.tag, { ecc: 'Q', border: 4 })}</div></div>`;
 function viewList() {
-  const r = impact([], siteState()), act = permits(), wait = act.filter(p => p.state === 'Requested').length, live = act.filter(p => ['Approved', 'Active', 'Finished'].includes(p.state)).length, oi = incs().filter(i => i.state !== 'Closed').length, lp = PARTS.filter(low).length, lt = full ? lateJobs().length : 0, wk = full ? jobsFrom(today(), shift(today(), 6)).filter(j => jobState(j) !== 'done').length : 0;
+  const r = impact([], siteState()), act = permits(), wait = act.filter(p => p.state === 'Requested').length, live = act.filter(p => ['Approved', 'Active', 'Finished'].includes(p.state)).length, oi = incs().filter(i => i.state !== 'Closed').length, lp = PARTS.filter(low).length;
   const tile = (h, l, v, k) => `<a href="#${h}" class="${k}"><span>${l}</span><strong>${v}</strong></a>`;
-  $app.innerHTML = hd('Chilled water asset register', '', ops(`<div class="strip">${tile('impact', 'Cooling', ['Full spare', 'Spare reduced', 'No spare left', 'Rooms short'][r.level], ['', 'mid', 'mid', 'red'][r.level])}${tile('calendar', 'Maintenance', lt ? lt + ' late' : wk ? wk + ' this week' : 'On plan', lt ? 'mid' : '')}${tile('permits', 'Permits', live ? plural(live, 'open permit') : wait ? wait + ' waiting' : 'None open', live ? 'mid' : '')}${tile('incidents', 'Incidents', oi ? oi + ' open' : 'None open', oi ? 'mid' : '')}${tile('spares', 'Spare parts', lp ? lp + ' below minimum' : 'All in stock', lp ? 'mid' : '')}</div>`) +
+  $app.innerHTML = hd('Chilled water asset register', '', ops(`<div class="strip">${tile('impact', 'Cooling', ['Full spare', 'Spare reduced', 'No spare left', 'Rooms short'][r.level], ['', 'mid', 'mid', 'red'][r.level])}${tile('permits', 'Permits', live ? plural(live, 'open permit') : wait ? wait + ' waiting' : 'None open', live ? 'mid' : '')}${tile('incidents', 'Incidents', oi ? oi + ' open' : 'None open', oi ? 'mid' : '')}${tile('spares', 'Spare parts', lp ? lp + ' below minimum' : 'All in stock', lp ? 'mid' : '')}</div>`) +
     `<div class="srch"><input id="q" type="search" placeholder="Tag, type or room" aria-label="Search the register" value="${esc(F.q)}"><button id="sc">Scan a tag</button></div>`) + `<div class="chips" id="ca">${[['', 'All areas'], ['R', 'Roof'], ['1', 'Level 01'], ['E', 'Machines']].map(g => `<button class="chip${F.area === g[0] ? ' on' : ''}" data-a="${g[0]}">${g[1]}</button>`).join('')}</div><div class="chips" id="ct"><button class="chip${!F.type ? ' on' : ''}" data-t="">All types</button>${Object.keys(TYPES).map(t => `<button class="chip${F.type === t ? ' on' : ''}" data-t="${t}" title="${TYPES[t][0]}"><i style="background:${TYPES[t][1]}"></i>${t}</button>`).join('')}</div><p class="muted small" id="cnt"></p><div class="grid" id="list"></div><div class="row more"><button class="ghost" id="more">Show more</button></div>` + foot();
   let rows = [];
   const draw = () => {
@@ -2058,7 +2028,7 @@ const KIND = { SOP: 'Normal operation', MOP: 'Planned work', EOP: 'Emergency' },
 const STEPK = { hold: 'Hold point', read: 'Reading', scan: 'Scan', permit: 'Permit', do: '' };
 function viewProcs() {
   const l = procs(), rl = runs();
-  $app.innerHTML = hd('Procedures', 'Each step is signed on the tablet. A reading outside its limits stops the procedure.') + SAMPLE_NOTE + '<div class="pg">' + ['EOP', 'MOP', 'SOP'].map(k => card(`${KIND[k]} (${k})`, l.filter(p => p.kind === k).map(p => `<a class="item" href="#proc-${p.id}"><span><b class="mo">${p.id}</b> Rev ${p.rev}<br>${whole(p.title)}<br><span class="small muted">${p.steps.length} steps, ${p.time}, risk: ${p.risk.toLowerCase()}</span></span>${chip(p.state, p.state === 'Approved' ? 'g' : 'w')}</a>`).join(''))).join('') + card('Runs', rl.map(r => `<a class="item" href="#run-${r.id}"><span><b class="mo">${r.proc}</b> Rev ${r.rev}<br><span class="small muted">${r.start}, ${esc(r.by)}</span></span>${chip(r.state, r.state === 'Done' ? '' : 'w')}</a>`).join('') || '<p class="muted">None yet.</p>') + '</div>' + foot();
+  $app.innerHTML = hd('Procedures', 'Each step is signed on the tablet. A reading outside its limits stops the procedure.') + SAMPLE_NOTE + '<div class="pg">' + ['EOP', 'MOP', 'SOP'].filter(k => l.some(p => p.kind === k)).map(k => card(`${KIND[k]} (${k})`, l.filter(p => p.kind === k).map(p => `<a class="item" href="#proc-${p.id}"><span><b class="mo">${p.id}</b> Rev ${p.rev}<br>${whole(p.title)}<br><span class="small muted">${p.steps.length} steps, ${p.time}, risk: ${p.risk.toLowerCase()}</span></span>${chip(p.state, p.state === 'Approved' ? 'g' : 'w')}</a>`).join(''))).join('') + card('Runs', rl.map(r => `<a class="item" href="#run-${r.id}"><span><b class="mo">${r.proc}</b> Rev ${r.rev}<br><span class="small muted">${r.start}, ${esc(r.by)}</span></span>${chip(r.state, r.state === 'Done' ? '' : 'w')}</a>`).join('') || '<p class="muted">None yet.</p>') + '</div>' + foot();
 }
 function viewProc(id) {
   const p = procs().find(x => x.id === id); if (!p) return viewProcs();
