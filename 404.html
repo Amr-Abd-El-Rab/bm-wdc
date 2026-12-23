@@ -13,7 +13,7 @@
 :root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#14202b;--ink2:#4c5a67;--line:#d3dbe2;--panel:#22323f;--acc:#0b5cad;--ok:#17734a;--bad:#c62828;--warn:#8a4b00;--amb:#ffc24b;--mono:"IBM Plex Mono",ui-monospace,"Roboto Mono",Consolas,monospace;--gut:max(16px,3vw)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:124px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 a{color:var(--acc);text-underline-offset:3px;text-decoration-color:#0b5cad66}
 p{margin:0 0 10px}h1,h2,h3{text-wrap:balance}
@@ -116,9 +116,9 @@ th{font-size:14px;color:var(--ink2);font-weight:600;border:0;padding-top:0}
 .pts .off i{border-color:var(--ok);background-color:var(--ok);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.5 3.5L13 5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E")}
 
 /* impact check */
-.imp{display:grid;gap:0 20px}.imp h3:first-child{margin-top:0}
-@media(min-width:1000px){.imp{grid-template-columns:minmax(340px,400px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"c s" "d s" "r r";align-items:start}.ctl{grid-area:c}.sch{grid-area:s;position:sticky;top:72px}.det{grid-area:d}.rms{grid-area:r}}
-.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:4px 28px}.rms{margin-bottom:12px}
+.imp{display:flex;flex-direction:column}.il,.ir{display:contents}.sch{order:1}.rms{order:2}.det{order:3}.plt{order:4;margin-bottom:16px}
+@media(min-width:1000px){.imp{display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr);gap:0 20px;align-items:start}.il,.ir{display:block}}
+.imp h3{margin-top:0}#res h3{margin-top:14px}.rms{margin-bottom:20px}
 .sch{padding:10px}.scroll{overflow-x:auto}@media(max-width:600px){.sch svg{min-width:720px}}
 .pick{position:relative;margin-bottom:6px}.sug{position:absolute;z-index:4;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #9fadb9;border-radius:8px;box-shadow:0 10px 28px #14202b33;max-height:340px;overflow:auto;padding:4px}
 .sug button{display:grid;grid-template-columns:12px 1fr;gap:0 10px;justify-content:start;text-align:left;width:100%;background:none;color:var(--ink);font-weight:400;padding:8px}.sug button:hover{background:#eaf1f8;filter:none}.sug i{grid-row:1/3;border-radius:2px;height:100%}.sug span{font-size:14px;color:var(--ink2)}.sug p{margin:8px}
@@ -1705,7 +1705,7 @@ function viewMaint(a) {
 const QUICK = [['Chiller 01', ['CH-WC-01']], ['Pump 01A', ['CHWP-WC-01A']], ['Tank 01', ['TES-WC-01']], ['Air separator 01', ['AS-WC-01']], ['One hall unit', ['CRAH-WC-DH1-01']], ['Two hall units', ['CRAH-WC-DH1-01', 'CRAH-WC-DH1-02']], ['A ring valve', ['IV-1F-1-CHWS-13']], ['Both chillers', ['CH-WC-01', 'CH-WC-02']]];
 function viewImpact(p) {
   let picks = p; const base = siteState(), lk = permits().filter(locked);
-  $app.innerHTML = hd('Impact check', 'Pick a machine or valve and see what still has cooling before anyone touches it.') + `<div class="imp"><div class="ctl"><div id="pk" class="pick"></div><div class="chips wrap" id="qk">${QUICK.map((q, i) => `<button class="chip" data-q="${i}">${q[0]}</button>`).join('')}</div><div id="sel"></div><div id="res"></div></div><div class="sch card"><div class="scroll" id="map"></div><p class="small muted">Tap a machine or valve to take it out or put it back.</p></div><div class="det" id="det"></div><div class="rms" id="rms"></div></div><details class="card" id="full"><summary>Can everything be isolated one at a time?</summary><div id="fullb"></div></details><p class="small muted">Simplified model of the chilled water piping, from the schematic X-036 / X-037 Rev 02, the room loads on it and the approved unit capacities. It checks valve positions and spare units. It is not a flow or pressure calculation. Confirm on site.</p>`;
+  $app.innerHTML = hd('Impact check', 'Pick a machine or valve and see what still has cooling before anyone touches it.') + `<div class="imp"><div class="il"><div class="ctl"><div id="pk" class="pick"></div><div class="chips wrap" id="qk">${QUICK.map((q, i) => `<button class="chip" data-q="${i}">${q[0]}</button>`).join('')}</div><div id="sel"></div><div id="res"></div></div><div class="rms" id="rms"></div><div class="plt" id="plt"></div></div><div class="ir"><div class="sch card"><div class="scroll" id="map"></div><p class="small muted">Tap a machine or valve to take it out or put it back.</p></div><div class="det" id="det"></div></div></div><details class="card" id="full"><summary>Can everything be isolated one at a time?</summary><div id="fullb"></div></details><p class="small muted">Simplified model of the chilled water piping, from the schematic X-036 / X-037 Rev 02, the room loads on it and the approved unit capacities. It checks valve positions and spare units. It is not a flow or pressure calculation. Confirm on site.</p>`;
   const toggle = t => { const a = byTag(t); if (!(a.eq || isValve(a))) return; const i = picks.findIndex(x => x.tag === t); if (i >= 0) picks.splice(i, 1); else picks = [...picks, pick(t, 'close')]; draw(); };
   picker($('pk'), { id: 'ipk', ph: 'Search a machine or valve', filter: a => a.eq || isValve(a), on: (t, inp) => { inp.value = ''; if (!picks.some(x => x.tag === t)) toggle(t); } });
   $('qk').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { picks = QUICK[b.dataset.q][1].map(t => pick(t, 'work')); picks.forEach(x => { if (!isolation(x.tag)) x.mode = 'close'; }); draw(); } };
@@ -1719,8 +1719,9 @@ function viewImpact(p) {
     $('res').innerHTML = vbox(r) + (nx.length ? `<h3>If one more thing fails</h3><ul class="plain">${nx.map(t => `<li>${tagLinks(t)}</li>`).join('')}</ul>` : '') +
       (one ? `<div class="row">${ops(`<a class="btn" href="#permit-new-${one.tag}">Request a permit</a>`)}<a class="btn ghost" href="#${one.tag}">Open its page</a></div>` : '');
     const pumps = s => P(s).ready ? `${P(s).pumps.length} of 2` : 'stopped';
-    $('det').innerHTML = (one && isolation(one.tag) ? `<h3>How to isolate ${one.tag}</h3><ol class="steps">${[...isolation(one.tag).prep.map(tagLinks), ...pointsFor(one.tag).map(ptText)].map(t => `<li>${t}</li>`).join('')}</ol>` : one && one.mode === 'work' ? `<h3>Valves to close and lock</h3><p>${closeText(zone(one.tag).close)}</p>` : '') + `<h3>Plant</h3><table class="kv tight"><tr><td>Chillers in service</td><td>${n.plants.filter(q => q.serves).length} of 2, one is enough</td></tr><tr><td>Pumps ready</td><td>Side A: ${pumps(1)}. Side B: ${pumps(2)}</td></tr><tr><td>Tanks ready for a power cut</td><td>${n.tanks.length} of 2${n.tanks.length ? `, about ${TANK_MIN} minutes each` : ''}</td></tr></table>`;
-    $('rms').innerHTML = `<h3>Rooms</h3><div class="rg">${bars}</div>`;
+    $('det').innerHTML = one && isolation(one.tag) ? card(`How to isolate ${one.tag}`, `<ol class="steps">${[...isolation(one.tag).prep.map(tagLinks), ...pointsFor(one.tag).map(ptText)].map(t => `<li>${t}</li>`).join('')}</ol>${FROM}`) : one && one.mode === 'work' ? card('Valves to close and lock', `<p>${closeText(zone(one.tag).close)}</p>${FROM}`) : '';
+    $('plt').innerHTML = `<h3>Plant</h3><table class="kv tight"><tr><td>Chillers in service</td><td>${n.plants.filter(q => q.serves).length} of 2, one is enough</td></tr><tr><td>Pumps ready</td><td>Side A: ${pumps(1)}. Side B: ${pumps(2)}</td></tr><tr><td>Tanks ready for a power cut</td><td>${n.tanks.length} of 2${n.tanks.length ? `, about ${TANK_MIN} minutes each` : ''}</td></tr></table>`;
+    $('rms').innerHTML = `<h3>Rooms</h3>${bars}`;
     document.querySelectorAll('#qk .chip').forEach((b, i) => b.classList.toggle('on', QUICK[i][1].length === picks.length && QUICK[i][1].every(t => picks.some(x => x.tag === t))));
   };
   $('sel').onclick = e => { const x = e.target.closest('[data-x]'), m = e.target.closest('[data-m]'); if (x) { picks.splice(+x.dataset.x, 1); draw(); } else if (m) { picks[m.dataset.m].mode = m.dataset.v; draw(); } };
