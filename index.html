@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BM-WDC Asset Register</title>
-<meta name="claude:search" content="A chilled water asset register for a data center: 354 valves, sensors and machines, each with its own page, tag plate and QR code. Search a tag, see its normal position, what to isolate and what still has cooling when it is out of service. The full demo adds permits to work with lockout steps, signed procedures, incidents and near misses, spare parts, work orders and daily tours. Dark control-panel header, steel tag plates, a clickable schematic. Also known as CMMS, CMDB, maintenance or O&amp;M portal.">
+<meta name="claude:search" content="A chilled water asset register for a data center: 354 valves, sensors and machines, each with its own page, tag plate and QR code. Search a tag, see its normal position, what to isolate and what still has cooling when it is out of service. The full demo adds a maintenance calendar with annual, semi-annual, quarterly and monthly work, permits to work with lockout steps, signed procedures, incidents, spare parts, work orders and daily tours. Dark control-panel header, steel tag plates, a clickable schematic. Also known as CMMS, CMDB, maintenance or O&amp;M portal.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
@@ -33,7 +33,7 @@ nav a:hover{color:#fff}nav a.on{background:#33475a;color:#fff}
 #mb{display:none;background:#33475a;padding:8px 14px}#mb::after{content:"";width:8px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 0 0 10px}#mb[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}
 nav button{background:none;color:#ffd27a;font-weight:400;font-size:15px;padding:9px 10px;min-height:0}
 @media(max-width:1299px){nav{flex-basis:100%;margin-left:-10px}}
-@media(max-width:1000px){#mb{display:inline-flex}nav{display:none;margin:4px 0 8px}nav.open{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav a,nav button{background:var(--panel);padding:12px;min-height:48px;justify-content:flex-start}}
+@media(max-width:1090px){#mb{display:inline-flex}nav{display:none;margin:4px 0 8px}nav.open{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav a,nav button{background:var(--panel);padding:12px;min-height:48px;justify-content:flex-start}}
 
 /* page */
 main{max-width:1240px;margin:0 auto;padding:0 var(--gut) 56px}
@@ -75,12 +75,12 @@ button.link{background:none;color:var(--acc);padding:6px 2px;min-height:0;font-w
 .seg+p{margin-top:8px}.seg button.on,.sevs button.on{background:var(--ink);color:#fff}.seg button.badopt{background:var(--bad)}
 
 /* status windows */
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}.strip.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .hd .strip a{background:var(--panel);color:#fff;text-decoration:none;border-radius:6px;padding:12px 14px;display:grid;gap:3px;border:1px solid #3d5163}
-.strip span{font-size:15px;color:#b9c7d2}.strip strong{font-size:clamp(18px,2.1vw,22px);line-height:1.15}
+.strip span{font-size:15px;color:#b9c7d2}.strip strong{font-size:clamp(18px,2.1vw,22px);line-height:1.15}.strip strong span{font-size:inherit;color:inherit}
 .hd .strip .mid{background:var(--amb);border-color:var(--amb);color:var(--ink)}.strip .mid span{color:#533b00}
 .hd .strip .red{background:#d8362c;border-color:#d8362c}.strip .red span{color:#fff}
-@media(max-width:720px){.strip{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.strip,.strip.four{grid-template-columns:1fr 1fr}.strip a:last-child:nth-child(odd){grid-column:1/-1}}
 .verdict{border-radius:8px;padding:14px 16px;margin:0 0 14px;color:#fff;background:var(--ok)}
 .verdict strong{display:block;font-size:22px;line-height:1.2}.verdict p{margin:6px 0 0}.verdict a:not(.btn){color:inherit;text-decoration-color:currentColor}.verdict .btn{margin-top:12px}
 .verdict.sm strong{font-size:18px}.verdict.sm p{font-size:15px}
@@ -101,7 +101,7 @@ svg{display:block;width:100%;height:auto}
 .asset.done{background:#f3faf6}
 .rt{color:var(--ink);text-decoration:none;margin:0}.rt:hover{border-color:#7c8b97}
 .item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
-.item:first-of-type{border-top:0;padding-top:2px}.item>span:first-child{flex:1}.item>.tagc,.item>button{flex:none}a.item:hover b{color:var(--acc)}
+.item:first-of-type{border-top:0;padding-top:2px}.item>span:first-child,.item>.fq+span{flex:1}.item>.tagc,.item>button{flex:none}a.item:hover b{color:var(--acc)}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-top:1px solid var(--line);font-size:15px}
 th{font-size:14px;color:var(--ink2);font-weight:600;border:0;padding-top:0}
 .kv td{white-space:pre-line}.kv td:first-child{width:34%;color:var(--ink2)}.kv tr:first-child td{border-top:0;padding-top:0}
@@ -137,6 +137,25 @@ details.card{padding:0}details.card>div{padding:0 16px 16px}summary{cursor:point
 .now.card{border:2px solid var(--ink)}.now .step{font-size:clamp(20px,2.6vw,24px);line-height:1.35;font-weight:600;margin:2px 0 14px}.now.red{border-color:var(--bad)}.nxt{margin-top:-4px}.now+.row,.nxt+.row{margin-bottom:20px}
 .rdg{display:flex;align-items:center;gap:12px}.rdg input{font-size:24px;font-weight:600;max-width:220px}.rdg span{font-size:20px}
 .clock{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:12px;font-size:17px}.clock strong{font:700 clamp(46px,9vw,76px)/1 var(--mono);color:var(--amb)}.clock.red strong{color:#ff6a5e}
+
+/* maintenance calendar: one blue, darker for a bigger service; green, amber and red are only for done, due and late */
+.fq{display:inline-grid;place-items:center;position:relative;flex:none;width:24px;height:24px;border-radius:5px;font:700 14px/1 "IBM Plex Sans",system-ui,sans-serif;color:#fff;text-decoration:none;vertical-align:middle}
+.fM{background:#86b5e4;color:var(--ink)}.fQ{background:#2b76c6}.fS{background:#0d4a8c}.fA{background:#081f3d}.hd .fA,.hd .fS{box-shadow:0 0 0 1px #7f95a8}
+.fq.sdone::after,.ev.sdone::after{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3L12.5 5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E") center/11px no-repeat}.fq.sdone::after{position:absolute;right:-8px;bottom:-6px;box-shadow:0 0 0 2px #fff}.ev.sdone::after{margin:3px 0 0 auto}.ev.sdone{gap:5px}
+.fq.sdue{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--amb)}.fq.slate{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--bad)}
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:4px}.cbar select{width:auto;min-width:180px}.seg2.big button{min-height:40px;padding:8px 18px}.step2{display:flex;align-items:center;gap:8px}.step2 b{min-width:9.5em;text-align:center;font-size:18px}.step2 .ghost{font-size:24px;padding:4px 16px}
+#cf .fq{width:20px;height:20px;font-size:12px;margin:0 8px 0 -4px;box-shadow:none}
+.yr{background:#fff;border:1px solid var(--line);border-radius:10px;margin:4px 0 10px}.yp{min-width:820px;border-collapse:separate;border-spacing:0}.yp td,.yp th{padding:0;height:40px;text-align:center;vertical-align:middle;border-top:1px solid #e4e9ed}
+.yp thead th{border-top:0;height:52px}.yp thead a{display:block;padding:8px 2px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.15}.yp thead a:hover{color:var(--acc)}.yp small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+.yp th:first-child{position:sticky;left:0;z-index:1;width:236px;min-width:150px;background:#fff;text-align:left;padding:4px 8px 4px 14px;font-size:15px;line-height:1.25;font-weight:400;color:var(--ink)}
+.yp .g th,.yp .g td{background:#e9eef2!important;font-weight:600;height:34px}.yp .cur{background:#fff4d6}.yp a.fq{width:34px;height:28px;margin:auto}.yp a.fq:hover{filter:brightness(1.15)}
+.key .fq{margin:0 4px 0 10px;width:20px;height:20px;font-size:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 18px}.mg>div{background:#fff;min-height:108px;padding:6px}.mg .wd{min-height:0;padding:8px;font-weight:600;font-size:14px;color:var(--ink2)}.mg .off{background:#f4f6f8}
+.dn{display:flex;align-items:center;gap:8px;font-size:15px;min-height:28px}.dn span{display:none}.dn em{font-style:normal;min-width:28px;text-align:center}.dn small{font-weight:400;font-size:13px;color:var(--ink2)}.today .dn em{background:var(--ink);color:#fff;border-radius:14px;line-height:28px}
+.ev{display:flex;align-items:flex-start;gap:6px;margin-top:4px;padding:4px;border-radius:6px;background:#e8eff6;color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.35}.ev .fq{width:20px;height:20px;font-size:12px}.ev span{overflow-wrap:anywhere}.ev:hover span{text-decoration:underline}
+.ev.sdone{background:none;color:var(--ink2)}.ev.sdue{background:#ffe7ae}.ev.slate{background:var(--bad);color:#fff}
+@media(max-width:760px){.mg{display:block;background:none;border:0;border-radius:0;overflow:visible}.mg .wd,.mg .no{display:none}.mg>div{min-height:0;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:8px 10px 10px}.dn span{display:inline}.dn{gap:5px}.dn em{min-width:0}.today .dn em{min-width:32px}.ev{padding:9px;font-size:16px}.ev .fq{width:24px;height:24px;font-size:14px}.yp th:first-child{width:150px}}
+.jl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}.jl .item:first-of-type{border-top:1px solid var(--line);padding-top:12px}.jl .item>.tagc{margin-top:1px}.item>.fq{margin-top:2px}@media(max-width:899px){.jobc{display:flex;flex-direction:column}.jobc>:last-child{display:contents}.jobc .now,.jobc>:last-child>.v0{order:-1}}.lede .fq{margin-right:8px}.tl summary{padding:6px 0;color:var(--acc)}
 
 /* incidents, spare parts */
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 28px;margin:0 0 14px}.facts div{line-height:1.35}.facts strong{display:block;font-size:40px;line-height:1.05}
@@ -1234,18 +1253,10 @@ const SAMPLE_READINGS = [
 ];
 const SAMPLE_WOS = [{ id: 'WO-20261118-0902-K4T', tag: 'CRAH-WC-DH1-01', title: 'Out-of-range reading on daily tour', detail: 'Supply air temp = 26.1 °C (range 21–25)', opened: '2026-11-18 09:02', by: 'Mostafa (sample)', status: 'Open' }];
 const SAMPLE_MAINT = [
-  { tag: 'CH-WC-01', date: '2026-10-05', kind: 'PPM - quarterly', work: 'Condenser coil wash, refrigerant pressures logged, electrical terminals re-torqued, compressor oil level checked.', by: 'Vertiv service eng. (sample)', status: 'Closed' },
   { tag: 'CH-WC-01', date: '2026-11-02', kind: 'Corrective', work: 'EC fan 7 fault alarm. Fan driver board replaced, fan run-tested, alarm cleared.', by: 'Vertiv service eng. (sample)', status: 'Closed' },
-  { tag: 'CHWP-WC-01A', date: '2026-09-20', kind: 'PPM - quarterly', work: 'Vibration check, mechanical seal inspected (no leak), IVS drive fan and filter cleaned.', by: 'Ahmed (sample)', status: 'Closed' },
   { tag: 'CHWP-WC-01A', date: '2026-11-10', kind: 'Inspection', work: 'Duty/standby changeover test with CHWP-WC-01B - OK.', by: 'Ahmed (sample)', status: 'Closed' },
   { tag: 'TES-WC-01', date: '2026-10-15', kind: 'Inspection', work: 'Insulation and cladding inspected; no damage or condensation.', by: 'Mostafa (sample)', status: 'Closed' },
-  { tag: 'AS-WC-01', date: '2026-10-12', kind: 'PPM - monthly', work: 'Air separator blowdown done; automatic air vent checked.', by: 'Mostafa (sample)', status: 'Closed' },
-  { tag: 'PU-WC-01', date: '2026-10-20', kind: 'PPM - quarterly', work: 'Vessel pre-charge pressure checked and topped up; makeup pump run test.', by: 'Ahmed (sample)', status: 'Closed' },
-  { tag: 'CD-WC-01', date: '2026-11-05', kind: 'PPM - monthly', work: 'Chemical tank topped up; water sample sent for analysis.', by: 'Water treatment contractor (sample)', status: 'Closed' },
-  { tag: 'CRAH-WC-DH1-01', date: '2026-10-08', kind: 'PPM - quarterly', work: 'Filters replaced, condensate tray cleaned, EC fan current logged.', by: 'Vertiv service eng. (sample)', status: 'Closed' },
   { tag: 'CRAH-WC-DH1-01', date: '2026-11-18', kind: 'Corrective', work: 'Supply air high (26.1 °C) on tour. PICV checked - in progress.', by: 'Mostafa (sample)', status: 'Open' },
-  { tag: 'IV-RF-1-CHWR-01', date: '2026-10-01', kind: 'PPM - annual', work: 'Valve exercised full stroke, gland checked - no leak. Returned to OPEN.', by: 'Ahmed (sample)', status: 'Closed' },
-  { tag: 'MV-RF-1-CHWB-01', date: '2026-10-01', kind: 'PPM - semi-annual', work: 'Actuator stroke test 0-100 %, BMS feedback verified.', by: 'BMS contractor (sample)', status: 'Closed' },
   { tag: 'MTWV-RF-1-CHWS-01', date: '2026-10-01', kind: 'Functional test', work: 'Positions A / B / C tested against TES sequence; returned to Detail C.', by: 'BMS contractor (sample)', status: 'Closed' },
   { tag: 'ST-RF-1-CHWR-01', date: '2026-09-28', kind: 'Corrective', work: 'Strainer basket cleaned after system flushing.', by: 'Ahmed (sample)', status: 'Closed' },
   { tag: 'PG-RF-1-CHWR-01', date: '2026-08-15', kind: 'Calibration', work: 'Checked against reference gauge - within ±0.1 bar.', by: 'Mostafa (sample)', status: 'Closed' },
@@ -1375,10 +1386,252 @@ const PARTS = [
   { id: 'SP-16', name: 'Diaphragm for the 800 L expansion vessel', fits: a => a.type === 'PU', crit: 1, min: 1, open: 1, lead: '8 weeks', shelf: 'D2', sup: 'Reflex' }
 ];
 const SAMPLE_MOVES = [
-  { part: 'SP-08', q: -1, at: '2026-08-20 11:15', by: 'Mostafa', why: 'CRAH-WC-DH2-03' }, { part: 'SP-05', q: -5, at: '2026-10-08 13:00', by: 'Ahmed', why: 'Quarterly service, Data Hall 1' },
-  { part: 'SP-07', q: -2, at: '2026-10-08 14:10', by: 'Ahmed', why: 'Quarterly service, 3rd Party Room 1' }, { part: 'SP-03', q: -1, at: '2026-11-02 12:30', by: 'Ahmed', why: 'CH-WC-01, fan 7' }, { part: 'SP-15', q: -1, at: '2026-11-05 10:00', by: 'Mostafa', why: 'CD-WC-01' }
+  { part: 'SP-08', q: -1, at: '2026-08-20 11:15', by: 'Mostafa', why: 'CRAH-WC-DH2-03' }, { part: 'SP-05', q: -5, at: '2026-10-14 13:00', by: 'Ahmed', why: 'Annual service, Data Hall 1' },
+  { part: 'SP-07', q: -2, at: '2026-12-13 14:10', by: 'Ahmed', why: 'Annual service, 3rd Party Room 1' }, { part: 'SP-03', q: -1, at: '2026-11-02 12:30', by: 'Ahmed', why: 'CH-WC-01, fan 7' }, { part: 'SP-15', q: -1, at: '2026-11-05 10:00', by: 'Mostafa', why: 'CD-WC-01' }
 ];
 const SAMPLE_ORDERS = [{ id: 'ORD-26-018', part: 'SP-08', q: 2, at: '2026-11-24', by: 'Karim', due: '2026-12-28', state: 'Ordered' }];
+
+/* ---------- Maintenance plan ----------
+   Sample plan. One line per machine, per room of CRAH units, or per group of valves and sensors.
+   cyc = January to December: M monthly, Q quarterly, S semi-annual, A annual, - nothing.
+   A bigger service includes the smaller ones, so each month has one visit at most.
+   Side A works in the first half of the month and side B in the second half. */
+const FREQ = { M: 'Monthly', Q: 'Quarterly', S: 'Semi-annual', A: 'Annual' }, PLAN_START = '2026-10-01';
+const HOLIDAYS = ['01-07', '01-25', '04-25', '05-01', '06-30', '07-23', '10-06'];   // fixed dates only, Eid moves every year
+
+/* what is done at each service. {ST} and {SG} are replaced by the strainer or suction guide of the machine */
+const WORK = {
+  CH: { stop: 'QSA', h: { M: 1, Q: 4, S: 6, A: 8 }, by: 'Vertiv service engineer', parts: { A: [['SP-04', 2]] }, found: { M: 'Pressures normal, no alarm.', Q: 'Coils dusty on the west side, washed.', S: 'Little dirt in the strainer. Flow switch tested.', A: 'Oil samples sent to the laboratory. No leak found.' },
+    M: ['Log the refrigerant pressures, the water temperatures and the alarms.', 'Look and listen: leaks, loose panels, noisy fans.', 'Check that the condenser coils are clean. Dust blocks them fast.'],
+    Q: ['Wash the condenser coils with the power off.', 'Check the oil level and the oil heaters of both compressors.', 'Check the power connections and the contactors.', 'Check all 20 condenser fans: bearings, rotation and cable glands.'],
+    S: ['Clean strainer {ST}.', 'Check the water pressure drop, the flow switch and the air vents.', 'Test the safety devices.'],
+    A: ['Take an oil sample from each compressor.', 'Check the calibration of the refrigerant leak sensor.', 'Check the capacitors and the fans of the compressor box.', 'Search the whole refrigerant circuit for leaks.', 'Run both compressors from low to full load and log the readings.'],
+    src: 'Vertiv AFC guide SL-70790, section 10: two to four service visits a year. Oil sample, leak sensor and capacitors once a year.' },
+  CHWP: { stop: 'QSA', h: { M: .5, Q: 1, S: 2, A: 3 }, by: 'Ahmed', found: { M: 'No noise and no leak.', Q: 'Drive fan cleaned.', S: 'Suction guide strainer was clean.', A: 'Vibration as at commissioning. The standby pump started by itself.' },
+    M: ['Change over the duty and the standby pump.', 'Listen for noise and feel for vibration.', 'Check the mechanical seal for leaks.'],
+    Q: ['Clean the cooling fan and the air path of the drive.', 'Check the coupling guard and the bolts.', 'Log speed, power and head, and compare them with the last visit.'],
+    S: ['Clean the strainer in suction guide {SG}.', 'Check the position of the Flo-Trex valve against the balancing report.'],
+    A: ['Check the coupling and its alignment.', 'Tighten the electrical connections.', 'Measure the vibration and compare it with the commissioning report.', 'Stop the duty pump and check that the standby pump starts by itself.'],
+    src: 'The Armstrong manual asks for regular inspection only and gives no interval. These intervals are a proposal.' },
+  TES: { stop: 'QSA', h: { M: .5, Q: 1, S: 4, A: 6 }, by: 'Mostafa', found: { M: 'Tank at 19.2 °C, insulation dry.', Q: 'All tank valves moved, signals match.', S: 'Supply stayed at 19.4 °C for 5 minutes.', A: 'Little dirt at the bottom. Water sample sent.' },
+    M: ['Read the tank temperature: 18 to 20 °C.', 'Look for leaks, wet insulation and damaged cladding.', 'Vent the air from the top of the tank.'],
+    Q: ['Open and close each motorized valve of the tank from the BMS, and check the position signal.'],
+    S: ['Check that the other tank is full.', 'Feed the rooms from this tank for 5 minutes and log the supply temperature.', 'Charge the tank again. At 0.91 L/s this takes about 3 hours after a 5-minute test.'],
+    A: ['Drain the dirt from the bottom of the tank.', 'Take a water sample from the bottom.', 'Check the nozzles, the supports and the earthing.'],
+    src: 'A proposal. Ask API Energy for the intervals of this tank.' },
+  AS: { stop: 'A', h: { M: .5, S: 1, A: 3 }, by: 'Mostafa', found: { M: 'Little dirt in the drain water.', S: 'Pressure drop 7 kPa.', A: 'Insert cleaned, new gasket fitted.' },
+    M: ['Open the drain for a few seconds to blow the dirt out.', 'Check the automatic air vent.'],
+    S: ['Measure the pressure drop. The design value is 7 kPa.'],
+    A: ['Isolate the separator, take the insert out and clean it.', 'Fit a new gasket and check for leaks.'],
+    src: 'A proposal. Check it against the Reflex manual of this separator.' },
+  PU: { stop: 'A', h: { M: .5, Q: 1, S: 1, A: 3 }, by: 'Ahmed', found: { M: 'Pressure 2.6 bar, make-up meter unchanged.', Q: 'Dirt trap cleaned.', S: 'Make-up water works.', A: 'No leak. Buffer vessel at 2.0 bar.' },
+    M: ['Read the system pressure and the vessel level.', 'Check that both pumps start.', 'Write down the make-up water meter. A rising number means a leak.'],
+    Q: ['Clean the dirt trap.'],
+    S: ['Test the automatic make-up water.'],
+    A: ['Check the unit for leaks and test the switching points.', 'Check the bladder and its rupture alarm.', 'Check the gas pressure of the buffer vessel: 2.0 bar.', 'Test the safety valve.'],
+    src: 'Reflex asks for a leak and switching point check every year on its pressurisation units, and a clean dirt trap as needed.' },
+  CD: { stop: '', h: { M: 1, Q: 1.5, S: 2, A: 4 }, by: 'Water treatment contractor', parts: { Q: [['SP-15', 1]], S: [['SP-15', 1]], A: [['SP-15', 1]] }, found: { M: 'Water chemistry inside the limits.', Q: 'pH and conductivity sensors calibrated.', S: 'Full water analysis sent to the laboratory.', A: 'Wearing parts of the pumps replaced.' },
+    M: ['Test the water: pH, conductivity and inhibitor.', 'Check the chemical level and top it up.', 'Check for leaks.'],
+    Q: ['Calibrate the pH and conductivity sensors.'],
+    S: ['Send a full water analysis to the laboratory, with iron and bacteria.'],
+    A: ['Replace the wearing parts of the metering pumps.', 'Test the low-level and pump-trip alarms on the BMS.'],
+    src: 'ASHRAE water quality checklist: chemistry every month, sensors every quarter, full profile twice a year.' },
+  CRAH: { stop: 'QSA', h: { M: .5, Q: 1, S: 2, A: 3 }, by: 'Vertiv service engineer', found: { M: 'Filters clean, no alarm.', Q: 'Fans and drain clean.', S: 'Filters replaced, strainer cleaned.', A: 'Filters replaced. Fan power as on the data sheet.' },
+    M: ['Check the air filters and the filter alarm.', 'Check for alarms, noise and water under the unit.', 'Compare the supply air temperature with its set point.'],
+    Q: ['Check the fans: dirt, vibration, noise and fixings.', 'Clean the condensate tray and test the drain.', 'Check the electrical connections, the fuses and the covers.'],
+    S: ['Replace the air filters.', 'Clean strainer {ST}.', 'Vent the coil and check the water side for leaks.', 'Drive the control valve from 0 to 100 % and check that the position follows.'],
+    A: ['Measure the power of each fan and compare it with the data sheet.', 'Calibrate the temperature and humidity sensors.', 'Test the battery of the control board: 30 seconds.', 'Clean the coil.'],
+    src: 'Vertiv PCW manual, section 11.3: electrical, water and air checks every 3, 6 and 12 months.' },
+  IV: { stop: '', fx: 'None, as long as only one valve is closed at a time.', h: { S: 4, A: 8 }, by: 'Ahmed', check: 1, found: { S: 'All valves move freely.', A: 'All positions match the register.' },
+    S: ['Close and open each valve one time. Work on one valve at a time and leave it in its normal position.', 'Check the stem and the flanges for leaks.', 'Scan the tag. Replace it if it does not read.'],
+    A: ['Grease the gears and tighten the handles.', 'Compare the position of every valve with this register.'],
+    src: 'ASHRAE water quality checklist: exercise isolation, balancing and control valves every quarter. Twice a year is proposed here.' },
+  MV: { stop: '', fx: 'The other side carries the load during the test, so the rooms keep their cooling.', h: { Q: 1, S: 2, A: 4 }, by: 'BMS contractor', check: 1, found: { Q: 'All position signals match.', S: 'Manual override works on all valves.', A: 'Whole sequence tested with the BMS.' },
+    Q: ['Let the other side carry the whole load first.', 'Drive each valve from 0 to 100 % from the BMS and check the position signal.'],
+    S: ['Check the actuators, the cables and the manual override.'],
+    A: ['Run the whole sequence with the BMS: tank charging, tank discharging, tank full.'],
+    src: 'ASHRAE water quality checklist: control valves every quarter.' },
+  SN: { stop: '', h: { Q: 1, A: 6 }, by: 'BMS contractor', check: 1, found: { Q: 'All values match the gauges.', A: 'All sensors inside their limits.' },
+    Q: ['Compare the BMS value of each sensor with the gauge beside it.'],
+    A: ['Check each sensor against a calibrated instrument and write down the error.', 'Replace the sensors that are out of limits.'],
+    src: 'ASHRAE water quality checklist: check the sensors every quarter.' },
+  PG: { stop: '', h: { A: 5 }, by: 'Mostafa', check: 1, parts: { A: [['SP-13', 2]] }, found: { A: 'Two gauges replaced.' },
+    A: ['Compare each gauge and thermometer with a calibrated one.', 'Close the root valve before you remove a gauge.', 'Replace the ones that are out of limits.'],
+    src: 'A proposal, common practice for local gauges.' }
+};
+
+let LINES = null;
+function lines() {
+  if (LINES) return LINES; LINES = [];
+  const own = (m, types) => ASSETS.filter(a => types.includes(a.type) && machineOf(a) === m).map(a => a.tag);
+  const add = (id, group, name, type, side, at, cyc, tags, units) => LINES.push({ id, group, name, type, side, at, cyc, tags, units });
+  const cy = { jan: 'QMMSMMQMMAMM', feb: 'MQMMSMMQMMAM', mar: 'MMQMMSMMQMMA' };          // quarterly in that month, then semi-annual, quarterly, annual
+  for (const s of [1, 2]) {
+    const g = 'Plant, side ' + 'AB'[s - 1], n = '0' + s, one = (k, t, at, cyc, more) => { const m = `${t}-WC-${n}${k}`; add(t.toLowerCase() + s + k.toLowerCase(), g, m, t, s, [at], cyc, [m, ...own(m, more || [])]); };
+    one('', 'CH', 1, s === 1 ? cy.feb : cy.mar, ['ST']);                                 // the annual service falls in November and December, when it is cooler
+    one('A', 'CHWP', 3, s === 1 ? cy.jan : cy.feb, ['SG', 'FTV']); one('B', 'CHWP', 5, s === 1 ? cy.mar : cy.jan, ['SG', 'FTV']);
+    one('', 'TES', 7, s === 1 ? cy.jan : cy.mar); one('', 'AS', 2, s === 1 ? 'MMMSMMMMMAMM' : 'MMMMSMMMMMAM');
+    one('', 'PU', 4, s === 1 ? cy.jan : cy.feb); one('', 'CD', 6, s === 1 ? cy.mar : cy.jan);
+  }
+  const room = (id, name, side, at, cyc) => { const u = ROOMS.find(r => r.name === name).units.map(crah); add(id, 'CRAH units', name, 'CRAH', side, at, cyc, u.flatMap(m => [m, ...own(m, ['ST'])]), u); };
+  room('lva', 'LV/UPS Room A', 1, [3, 5], cy.feb); room('dh1', 'Data Hall 1', 1, [0, 2, 4, 6, 8], cy.jan); room('tpr1', '3rd Party Room 1', 1, [7, 8], cy.mar);
+  room('lvb', 'LV/UPS Room B', 2, [3, 5], cy.jan); room('dh2', 'Data Hall 2', 2, [0, 2, 4, 6, 8], cy.mar); room('tpr2', '3rd Party Room 2', 2, [7, 8], cy.feb);
+  for (const s of [1, 2]) {
+    const S = 'side ' + 'AB'[s - 1], g = 'Valves and sensors', pick = (types, level) => ASSETS.filter(a => types.includes(a.type) && a.side === 'AB'[s - 1] && (!level || a.level === level)).map(a => a.tag);
+    add('ivr' + s, g, 'Isolation valves, roof ' + S, 'IV', s, [8], s === 1 ? '--S-----A---' : '---S-----A--', pick(['IV', 'CV'], 'R'));
+    add('ivl' + s, g, 'Isolation valves, Level 01 ' + S, 'IV', s, [8], s === 1 ? '-S-----A----' : '----S-----A-', pick(['IV'], '1'));
+    add('mv' + s, g, 'Motorized valves, ' + S, 'MV', s, [6], s === 1 ? 'Q--S--Q--A--' : '--Q--S--Q--A', pick(['MV', 'MTWV']));
+    add('sn' + s, g, 'Sensors and meters, ' + S, 'SN', s, [3], s === 1 ? '-Q--Q--Q--A-' : '--Q--Q--Q--A', pick(['PS', 'TS', 'DPT', 'FM', 'BTU', 'FS']));
+    add('pg' + s, g, 'Gauges and thermometers, ' + S, 'PG', s, [2], s === 1 ? '------A-----' : '-------A----', pick(['PG', 'TH']));
+  }
+  return LINES;
+}
+
+/* ---------- Dates ---------- */
+const WDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const iso = d => stamp(d).slice(0, 10), day = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)), shift = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
+const isOff = s => day(s).getDay() > 4 || HOLIDAYS.includes(s.slice(5));                  // Friday, Saturday, fixed public holiday
+const short = s => `${+s.slice(8)}\u00a0${MONTH[+s.slice(5, 7) - 1].slice(0, 3)}`;
+const nice = s => `${WDAY[day(s).getDay()]} ${+s.slice(8)} ${MONTH[+s.slice(5, 7) - 1]}${s.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + s.slice(0, 4)}`;
+const ym = (y, m) => { const d = new Date(y, m - 1, 1); return iso(d).slice(0, 7); }, addM = (k, n) => ym(+k.slice(0, 4), +k.slice(5) + n), monthName = k => MONTH[+k.slice(5) - 1] + ' ' + k.slice(0, 4);
+const daysBetween = (a, b) => Math.round((day(b) - day(a)) / 864e5);
+
+/* ---------- Jobs ---------- */
+const JOBS = new Map();
+function plannedIn(k) {   // k = '2027-02'
+  if (JOBS.has(k)) return JOBS.get(k);
+  const days = [], out = []; for (let d = k + '-01'; d.slice(0, 7) === k; d = shift(d, 1)) if (!isOff(d)) days.push(d);
+  const half = Math.ceil(days.length / 2);
+  if (k + '-01' >= PLAN_START) for (const l of lines()) {
+    const f = l.cyc[+k.slice(5) - 1]; if (f === '-') continue;
+    const each = l.units && f !== 'M', off = l.side === 2 ? half : 0;                     // one CRAH unit a day, unless it is only the monthly look
+    (each ? l.units : [null]).forEach((u, i) => out.push({ id: `${l.id}-${k}${each ? '-' + (i + 1) : ''}`, line: l, f, unit: u, plan: days[off + l.at[each ? i : 0]], name: u || l.name, month: k }));
+  }
+  JOBS.set(k, out); return out;
+}
+const jobById = id => { const m = /-(\d{4}-\d\d)(?:-\d+)?$/.exec(id); return m && plannedIn(m[1]).find(j => j.id === id); };
+const workOf = j => WORK[j.line.type], stops = j => workOf(j).stop.includes(j.f), mainTag = j => j.unit || (j.line.units ? '' : byTag(j.line.name) ? j.line.name : ''), jobTags = j => j.unit ? j.line.tags.filter(t => t === j.unit || machineOf(byTag(t)) === j.unit) : j.line.tags;
+const jobKind = j => `${FREQ[j.f].toLowerCase()} ${j.f === 'M' || workOf(j).check ? 'check' : 'service'}`, jobTitle = j => `${j.name}: ${jobKind(j)}`;
+const jobDate = j => (mine.jobs[j.id] || {}).to || j.plan, hrs = h => h < 1 ? h * 60 + '\u00a0min' : h + '\u00a0h';
+const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+/* Sample progress, so the calendar is never empty: everything before today is done, some of it two days late, and one small job is still open. */
+function openSample() {
+  const t = today(); if (openSample.t === t) return openSample.id;
+  const lim = shift(t, -2), l = [addM(t.slice(0, 7), -1), t.slice(0, 7)].flatMap(plannedIn).filter(j => j.f === 'M' && j.plan <= lim).sort((a, b) => a.plan < b.plan ? 1 : -1);
+  openSample.t = t; return openSample.id = (l[0] || {}).id;
+}
+function jobDone(j) {   // {on, by, note} or null
+  const r = mine.jobs[j.id]; if (r && r.done) return { on: r.done, by: r.by, note: r.note, bad: r.bad, own: 1 };
+  if (!full || (r && r.to)) return null;
+  const late = hash(j.id) % 16 === 0 ? 2 : 0, on = shift(j.plan, late); if (on >= today() || j.id === openSample()) return null;
+  return { on, by: (j.f === 'M' && !/contractor/.test(workOf(j).by) ? ['Ahmed', 'Mostafa'][hash(j.id) % 2] : workOf(j).by) + ' (sample)', note: workOf(j).found[j.f] };
+}
+const jobState = j => { if (jobDone(j)) return 'done'; const d = jobDate(j), t = today(); return d < t ? 'late' : d <= shift(t, 6) ? 'due' : 'plan'; };
+const STATE = { done: 'Done', late: 'Late', due: 'Next 7 days', plan: 'Planned' };
+const jobsIn = k => [-3, -2, -1, 0, 1, 2, 3].flatMap(n => n && !Object.keys(mine.jobs).some(i => mine.jobs[i].to) ? [] : plannedIn(addM(k, n))).filter(j => jobDate(j).slice(0, 7) === k);
+const jobsFrom = (a, b) => { const out = []; for (let k = addM(a.slice(0, 7), -1); k <= addM(b.slice(0, 7), 1); k = addM(k, 1)) out.push(...plannedIn(k)); return out.filter(j => jobDate(j) >= a && jobDate(j) <= b).sort((x, y) => jobDate(x) < jobDate(y) ? -1 : jobDate(x) > jobDate(y) ? 1 : 'ASQM'.indexOf(x.f) - 'ASQM'.indexOf(y.f)); };
+const lateJobs = () => jobsFrom(shift(today(), -60), shift(today(), -1)).filter(j => jobState(j) === 'late');
+const partsFor = j => (workOf(j).parts || {})[j.f] || (j.line.type === 'CRAH' && 'SA'.includes(j.f) ? [[/DH/.test(j.unit) ? 'SP-05' : /LV/.test(j.unit) ? 'SP-06' : 'SP-07', 1]] : []);
+const stopPicks = (d, skip) => jobsFrom(d, d).filter(j => j.id !== skip && stops(j) && mainTag(j) && jobState(j) !== 'done').map(j => pick(mainTag(j), 'work'));
+const procFor = j => j.line.id === 'ch1' && 'SA'.includes(j.f) ? 'MOP-CHW-004' : j.line.type === 'CHWP' && j.line.side === 1 && j.f === 'M' ? 'SOP-CHW-001' : '';
+const fill = (t, j) => { const o = jobTags(j).find(x => /^(ST|SG)-/.test(x)); return t.replace(/\{ST\}|\{SG\}/, o || 'of the machine'); };
+
+/* ---------- Maintenance calendar ---------- */
+const CAL = { view: '', f: '', year: '', month: '' };     // stays the same while you move between pages
+const fq = (f, more) => `<i class="fq f${f}${more ? ' ' + more : ''}">${f}</i>`;
+const jobName = j => j.f === 'M' && j.line.units ? `${j.name}, ${j.line.units.length} units` : j.name;
+const jobLabel = j => mainTag(j) ? (j.unit ? splitTag(j.name) : `<span class="nw">${j.name}</span>`) : esc(jobName(j));
+const jobTip = j => { const d = jobDone(j), s = jobState(j); return `${jobTitle(j)}, ${d ? 'done ' + nice(d.on) : (s === 'late' ? 'late, was planned for ' : 'planned for ') + nice(jobDate(j))}`; };
+const stateChip = j => { const s = jobState(j); return chip(s === 'late' ? plural(daysBetween(jobDate(j), today()), 'day') + ' late' : s === 'due' && jobDate(j) === today() ? 'Today' : STATE[s], { done: 'g', late: 'r', due: 'w', plan: '' }[s]); };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const jobItem = (j, one) => `<a class="item" href="#job-${j.id}">${fq(j.f)}<span>${one === true ? `<b>${cap(jobKind(j))}</b>` : `<b class="${mainTag(j) ? 'mo' : ''}">${esc(jobName(j))}</b>`}<br><span class="small muted">${one === true ? '' : FREQ[j.f] + ', '}${nice(jobDate(j))}, ${hrs(workOf(j).h[j.f])}</span></span>${stateChip(j)}</a>`;
+
+function viewCal(k) {
+  const t = today(), cur = t.slice(0, 7); if (k) { CAL.view = 'month'; CAL.month = k; }
+  CAL.view = CAL.view || (innerWidth < 760 ? 'month' : 'year'); CAL.month = CAL.month || cur;
+  const mon = jobsIn(cur), done = mon.filter(j => jobState(j) === 'done').length, late = lateJobs(), week = jobsFrom(t, shift(t, 6)).filter(j => jobState(j) !== 'done'), ann = jobsFrom(t, shift(t, 372)).find(j => j.f === 'A' && stops(j) && jobState(j) !== 'done');
+  const past = jobsFrom(shift(t, -90), shift(t, -1)), kept = past.filter(j => { const d = jobDone(j); return d && d.on <= jobDate(j); }).length;
+  const tile = (h, l, v, c) => `<a href="#${h}" class="${c || ''}"><span>${l}</span><strong>${v}</strong></a>`, show = f => !CAL.f || CAL.f === f;
+  const head = hd('Maintenance calendar', '', `<div class="strip four">${tile(late.length ? 'job-' + late[0].id : 'calendar-' + cur, 'Late', late.length ? plural(late.length, 'job') : 'Nothing late', late.length ? 'red' : '')}${tile('calendar-' + cur, 'Next 7 days', plural(week.length, 'job'))}${tile('calendar-' + cur, MONTH[+cur.slice(5) - 1], `${done} of ${mon.length} done`)}${ann ? tile('job-' + ann.id, 'Next annual service', `${splitTag(ann.name)}, ${short(jobDate(ann))}`) : ''}</div>`);
+  const years = []; for (let y = +PLAN_START.slice(0, 4); y <= +cur.slice(0, 4) + 5; y++) years.push(y);
+  const bar = `<div class="cbar"><div class="seg2 big"><button data-w="year" class="${CAL.view === 'year' ? 'on' : ''}">Year</button><button data-w="month" class="${CAL.view === 'month' ? 'on' : ''}">Month</button></div>` + (CAL.view === 'year'
+    ? `<select id="cy" aria-label="Which year"><option value="">Next 12 months</option>${years.map(y => `<option value="${y}"${CAL.year === String(y) ? ' selected' : ''}>${y}</option>`).join('')}</select>`
+    : `<div class="step2"><button class="ghost" data-g="-1" aria-label="Month before"${CAL.month <= PLAN_START.slice(0, 7) ? ' disabled' : ''}>‹</button><b>${monthName(CAL.month)}</b><button class="ghost" data-g="1" aria-label="Month after">›</button>${CAL.month === cur ? '' : '<button class="link" data-g="0">This month</button>'}</div>`) + '</div>'
+    + `<div class="chips" id="cf"><button class="chip${CAL.f ? '' : ' on'}" data-f="">All</button>${['A', 'S', 'Q', 'M'].map(f => `<button class="chip${CAL.f === f ? ' on' : ''}" data-f="${f}">${fq(f)}${FREQ[f]}</button>`).join('')}</div>`;
+
+  let body = '';
+  if (CAL.view === 'year') {
+    const from = CAL.year ? CAL.year + '-01' : cur, months = [...Array(12)].map((x, i) => addM(from, i)); let g = '';
+    const cell = (l, k) => {
+      const js = plannedIn(k).filter(j => j.line === l); if (!js.length || !show(js[0].f)) return '<td></td>';
+      const st = js.map(jobState), s = st.includes('late') ? 'late' : st.every(x => x === 'done') ? 'done' : st.includes('due') ? 'due' : 'plan', open = js.find((j, i) => st[i] !== 'done') || js[0], n = st.filter(x => x === 'done').length;
+      return `<td><a class="fq f${js[0].f} s${s}" href="#job-${open.id}" title="${esc(jobTip(open))}${js.length > 1 ? `. ${n} of ${js.length} units done` : ''}" aria-label="${esc(jobTip(open))}">${js[0].f}</a></td>`;
+    };
+    body = `<div class="yr scroll"><table class="yp"><thead><tr><th scope="col"><b>Machine or group</b></th>${months.map(k => `<th scope="col" class="${k === cur ? 'cur' : ''}"><a href="#calendar-${k}">${MONTH[+k.slice(5) - 1].slice(0, 3)}<small>${k.slice(0, 4)}</small></a></th>`).join('')}</tr></thead><tbody>${lines().map(l => (l.group !== g ? (g = l.group, `<tr class="g"><th scope="rowgroup">${g}</th><td colspan="12"></td></tr>`) : '') + `<tr><th scope="row">${byTag(l.name) ? link(l.name) : `${esc(l.name)}${l.units ? `<small>${l.units.length} units</small>` : ''}`}</th>${months.map(k => cell(l, k)).join('')}</tr>`).join('')}</tbody></table></div><p class="small muted key">Darker means a bigger service. ${fq('M', 'sdone')} done ${fq('M', 'sdue')} next 7 days ${fq('M', 'slate')} late. Tap a month name to open it, or a letter to open the job.</p>`;
+  } else {
+    const k = CAL.month, js = jobsIn(k).filter(j => show(j.f)).sort((a, b) => 'ASQM'.indexOf(a.f) - 'ASQM'.indexOf(b.f)), by = {}; js.forEach(j => (by[jobDate(j)] = by[jobDate(j)] || []).push(j));
+    const lead = day(k + '-01').getDay(), cells = []; for (let i = 0; i < lead; i++) cells.push('<div class="no"></div>');
+    for (let d = k + '-01'; d.slice(0, 7) === k; d = shift(d, 1)) { const l = by[d] || [], hol = HOLIDAYS.includes(d.slice(5)); cells.push(`<div class="${isOff(d) ? 'off' : ''}${d === t ? ' today' : ''}${l.length || hol ? '' : ' no'}"><b class="dn"><span>${WDAY[day(d).getDay()]} </span><em>${+d.slice(8)}</em>${hol ? '<small>Public holiday</small>' : ''}</b>${l.map(j => `<a class="ev s${jobState(j)}" href="#job-${j.id}" title="${esc(jobTip(j))}">${fq(j.f)}<span>${jobLabel(j)}</span></a>`).join('')}</div>`); }
+    while (cells.length % 7) cells.push('<div class="no"></div>');
+    body = `<div class="mg">${WDAY.map(w => `<div class="wd">${w.slice(0, 3)}</div>`).join('')}${cells.join('')}</div>${js.length ? '' : `<p class="muted">${k + '-01' < PLAN_START ? 'The plan starts in ' + monthName(PLAN_START.slice(0, 7)) + '.' : 'Nothing planned.'}</p>`}`;
+  }
+  const need = {}; jobsFrom(t, shift(t, 90)).filter(j => jobState(j) !== 'done').forEach(j => partsFor(j).forEach(([p, q]) => need[p] = (need[p] || 0) + q));
+  const nx = [...late, ...week].slice(0, 9);
+  $app.innerHTML = head + bar + body + card('Late and next 7 days', nx.length ? `<div class="jl">${nx.map(j => jobItem(j)).join('')}</div>` : '<p class="muted">Nothing due.</p>') + `<div class="cols"><div>${card('Parts for the next 90 days', Object.keys(need).length ? table(['Part', 'Needed', 'In stock'], Object.keys(need).map(i => { const p = PARTS.find(x => x.id === i), s = stock(p); return [`<a href="#spare-${i}">${esc(p.name)}</a>`, need[i], `<b class="${s < need[i] ? 'bad' : 'ok'}">${s}</b>${s < need[i] ? ' order now' : ''}`]; }), 1) : '<p class="muted">No parts needed.</p>')}${card('On time', `<p class="big">${past.length ? Math.round(kept / past.length * 100) : 100}%</p><p>${kept} of ${past.length} jobs in the last 90 days were done on or before the planned day.</p>`)}</div>${card('How the plan works', `<ul class="plain"><li>A bigger service includes the smaller ones. In the month of an annual service there is no separate monthly check.</li><li>Side A works in the first half of the month, side B in the second half.</li><li>Only one CRAH unit is stopped per room per day.</li><li>The chillers get their annual service in November and December, when it is cooler outside.</li><li>Fridays, Saturdays and fixed public holidays stay free. Move the jobs by hand for Eid.</li></ul><p class="small muted">Sample plan. The intervals follow the Vertiv manuals and the ASHRAE water checklist where they give one. Check them against the O&amp;M manuals before use.</p>`)}</div>` + foot();
+
+  $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { CAL.view = b.dataset.w; viewCal(); });
+  $app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { CAL.month = b.dataset.g === '0' ? cur : addM(CAL.month, +b.dataset.g); viewCal(); });
+  $('cf').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { CAL.f = b.dataset.f; viewCal(); } };
+  if ($('cy')) $('cy').onchange = e => { CAL.year = e.target.value; viewCal(); };
+}
+
+/* ---------- One job ---------- */
+function viewJob(id) {
+  const j = jobById(id); if (!j) { $app.innerHTML = hd('Job not found') + card('', `<p>${esc(id)} is not in the plan.</p><a class="btn" href="#calendar">Open the calendar</a>`); return; }
+  const t = today(), w = workOf(j), d = jobDate(j), dn = jobDone(j), st = jobState(j), tag = mainTag(j), rec = mine.jobs[j.id] || {}, stop = stops(j), tags = jobTags(j), need = partsFor(j), pr = procFor(j);
+  const lv = 'ASQM'.slice('ASQM'.indexOf(j.f)).split('').filter(f => w[f]), same = stop ? stopPicks(d, j.id) : [], r = stop && !dn ? impact([pick(tag, 'work'), ...same], siteState()) : null, pm = tag && permits().find(p => p.asset === tag && !['Closed', 'Rejected'].includes(p.state));
+  const near = n => { for (let i = 1, k = j.month; i < 13; i++) { k = addM(k, n); const x = plannedIn(k).filter(o => o.line === j.line); if (x.length) return x.find(o => o.unit === j.unit) || x[0]; } }, last = near(-1), next = near(1), ld = last && jobDone(last), sib = plannedIn(j.month).filter(o => o.line === j.line && o !== j);
+  const status = dn ? `<div class="verdict v0"><strong>Done</strong><p>${nice(dn.on)}, by ${esc(dn.by)}</p>${dn.note ? `<p>${esc(dn.note)}</p>` : ''}</div>`
+    : `<section class="card now">${st === 'late' ? `<p class="bad">${plural(daysBetween(d, t), 'day')} late</p>` : ''}<p class="step">${nice(d)}</p><p class="muted">${hrs(w.h[j.f])}, ${esc(w.by)}${rec.to ? `. Moved from ${nice(j.plan)}` : ''}</p><div class="row"><button id="jdone"${d > t ? ' class="ghost"' : ''}>Mark as done</button><button class="ghost" id="jmove">Move to another day</button></div></section>`;
+  const steps = card('What to do', lv.map((f, i) => (i ? `<h3>Also from the ${FREQ[f].toLowerCase()} ${f === 'M' || w.check ? 'check' : 'service'}</h3>` : '') + `<ol class="steps rd">${w[f].map(x => `<li>${tagLinks(fill(x, j))}</li>`).join('')}</ol>`).join('') + (pr ? `<p style="margin-top:12px">Procedure: ${tagLinks(pr)}</p>` : '') + `<p class="small muted" style="margin-top:12px">${esc(w.src)}</p>`);
+  const fx = dn ? '' : card('Effect on cooling', stop ? vbox(r, 1) + (same.length ? `<p>Also stopped that day: ${andList(same.map(x => link(x.tag)))}.</p>` : '') + (pm ? `<p>Permit <a href="#permit-${pm.id}">${pm.id}</a>: ${pState(pm).toLowerCase()}.</p>` : '<p>This job stops the machine, so it needs a permit.</p><div class="row"><button id="jperm">Request a permit</button></div>') : `<p>${w.fx || 'None. The machines keep running during this job.'}</p>`);
+  const pt = need.length ? card('Parts', table(['Part', 'Needed', 'In stock'], need.map(([i, q]) => { const p = PARTS.find(x => x.id === i), s = stock(p); return [`<a href="#spare-${i}">${esc(p.name)}</a>`, q, `<b class="${s < q ? 'bad' : 'ok'}">${s}</b>`]; }), 1)) : '';
+  const ar = card('Visits before and after', kv([['Last', last ? `<a href="#job-${last.id}">${FREQ[last.f]}</a>, ${ld ? nice(ld.on) : nice(jobDate(last))}${ld && ld.note ? `<br><span class="small muted">${esc(ld.note)}</span>` : ''}` : 'This is the first one'], ['Next', next ? `<a href="#job-${next.id}">${FREQ[next.f]}</a>, ${nice(jobDate(next))}` : '']])) + (sib.length ? card('Other units in this room', sib.map(j => jobItem(j)).join('')) : '');
+  const tl = tags.length > 1 || !tag ? card(`Tags in this job: ${tags.length}`, `<${tags.length > 12 ? 'details class="tl"><summary>Show the list</summary' : 'div'}><div class="own">${tags.map(x => { const a = byTag(x); return `<a href="#${x}"><i style="background:${color(a)}"></i><b class="mo">${x}</b><span>${esc(a.desc)}</span></a>`; }).join('')}</div></${tags.length > 12 ? 'details' : 'div'}>`) : '';
+  $app.innerHTML = hd(whole(jobName(j)), `${fq(j.f)} ${FREQ[j.f]} ${j.f === 'M' || w.check ? 'check' : 'service'}`, '', `<a href="#calendar-${d.slice(0, 7)}">Calendar, ${monthName(d.slice(0, 7))}</a>`) + `<div class="cols jobc"><div>${steps}${tl}</div><div>${status}${fx}${pt}${ar}</div></div>` + foot();
+
+  if ($('jperm')) $('jperm').onclick = () => { const e = 9 + Math.ceil(w.h[j.f]), on = d < t ? shift(t, 1) : d; F.pj = { tag, work: `${FREQ[j.f]} service, planned for ${nice(d)}`, from: on + 'T09:00', to: `${on}T${pad(e)}:00` }; go('permit-new-' + tag); };
+  if ($('jmove')) $('jmove').onclick = () => {
+    let block = 0; const look = () => {
+      const v = $('jm').value, o = $('jmi'); block = 0; if (!v) { o.innerHTML = ''; return; }
+      const off = isOff(v) ? `<p class="warn">${nice(v)} is a weekend or a public holiday.</p>` : '';
+      if (!stop) { o.innerHTML = off || '<p class="ok">This day is free to use.</p>'; return; }
+      const ot = stopPicks(v, j.id), q = impact([pick(tag, 'work'), ...ot], newState()); block = q.level === 3; o.innerHTML = off + (ot.length ? `<p>Also stopped that day: ${andList(ot.map(x => link(x.tag)))}.</p>` : '') + vbox(q, 1);
+    };
+    ask('Move to another day', `<p>${esc(jobTitle(j))}</p><label for="jm">New day</label><input id="jm" type="date" min="${t}" value="${d < t ? t : d}"><div id="jmi" style="margin-top:14px"></div>`, 'Move', () => { const v = $('jm').value; if (!v || v < t) return 'Choose today or a later day.'; if (block) return 'A room would lose cooling on that day. Choose another one.'; mine.jobs[j.id] = { ...rec, to: v === j.plan ? '' : v }; persist(); setTimeout(() => { toast('Moved to ' + nice(v)); viewJob(id); }, 0); }, () => { $('jm').oninput = look; look(); });
+  };
+  if ($('jdone')) $('jdone').onclick = () => {
+    let bad = '';
+    ask('Mark as done', `<p>${esc(jobTitle(j))}</p><label class="chk"><input type="checkbox" id="jc"> Every step on the list is done.</label><label for="jd">Done on</label><input id="jd" type="date" max="${t}" value="${t}"><span class="lab">Result</span><div class="seg" id="jr"><button type="button" class="on" data-v="">No problem</button><button type="button" data-v="1">Problem found</button></div>${tags.length > 1 ? `<div id="jtb" hidden><label for="jt">Which one</label><select id="jt">${tags.map(x => `<option>${x}</option>`).join('')}</select></div>` : ''}<label for="jn">Note</label><textarea id="jn" rows="2"></textarea>${need.length ? `<span class="lab">Parts used</span>${need.map(([i, q]) => { const p = PARTS.find(x => x.id === i), s = stock(p); return `<div class="use"><span>${esc(p.name)}<br><span class="small ${s ? 'muted' : 'bad'}">${s} in stock</span></span><input type="number" min="0" value="${Math.min(q, s)}" data-u="${i}" aria-label="${esc(p.name)} used"></div>`; }).join('')}` : ''}<span class="lab">Done by</span>${who('jw')}`, 'Save', () => {
+      const on = $('jd').value, note = $('jn').value.trim(), by = $('jw').value;
+      if (pm && pm.state !== 'Requested') return `Permit ${pm.id} is still open. Close it first.`;
+      if (!$('jc').checked) return 'Tick that every step is done.'; if (!on || on > t) return 'The day can\'t be in the future.'; if (bad && !note) return 'Write what you found.'; if (!by) return 'Choose who did it.';
+      const u = [...dlg.querySelectorAll('[data-u]')].map(i => [PARTS.find(p => p.id === i.dataset.u), parseInt(i.value, 10) || 0]).filter(x => x[1] > 0), over = u.find(([p, q]) => q > stock(p)); if (over) return `Only ${stock(over[0])} of ${over[0].name} in stock.`;
+      u.forEach(([p, q]) => mine.moves.push({ part: p.id, q: -q, at: now(), by, why: `${tag || j.name}, ${FREQ[j.f].toLowerCase()} service` }));
+      if (bad) newWo($('jt') ? $('jt').value : tag, 'Found during maintenance', note, by);
+      mine.jobs[j.id] = { ...rec, done: on, by, note, bad }; persist(); setTimeout(() => { toast(bad ? 'Saved. A work order is open for the problem.' : 'Saved in the history'); viewJob(id); }, 0);
+    }, () => { $('jr').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; bad = b.dataset.v; [...$('jr').children].forEach(x => x.classList.toggle('on', x === b)); if ($('jtb')) $('jtb').hidden = !bad; }; });
+  };
+}
+
+/* ---------- On the page of a tag ---------- */
+const jobsOfTag = (tag, a, b) => { const l = lines().filter(x => x.tags.includes(tag)); return jobsFrom(a, b).filter(j => l.includes(j.line) && jobTags(j).includes(tag)); };
+function planCard(a) {
+  const t = today(), js = [...lateJobs().filter(j => jobTags(j).includes(a.tag)), ...jobsOfTag(a.tag, t, shift(t, 372)).filter(j => jobState(j) !== 'done')], seen = {}, l = js.filter(j => jobState(j) === 'late' || !seen[j.f] && (seen[j.f] = 1));
+  return l.length ? card('Planned maintenance', l.map(j => jobItem(j, true)).join('')) : '';
+}
+const doneRows = a => jobsOfTag(a.tag, shift(today(), -400), today()).map(j => [j, jobDone(j)]).filter(x => x[1]).map(([j, d]) => [d.on, `<a href="#job-${j.id}">${FREQ[j.f]}</a>`, `${esc(d.note || 'No remarks')}<br><span class="small muted">${esc(d.by)}</span>`, 'Done']);
 
 /* ---------- Asset list ---------- */
 const TYPES = { IV: ['Isolation Valve', '#9BC2E6'], MV: ['Motorized Control Valve', '#F4B183'], MTWV: ['Motorized 3-Way Valve', '#F8CBAD'], CV: ['Check Valve', '#D9D2E9'], FTV: ['Flo-Trex Valve', '#C6E0B4'], ST: ['Strainer', '#D0CECE'], SG: ['Suction Guide', '#E2EFDA'], PG: ['Pressure Gauge', '#FFE699'], PS: ['Pressure Sensor', '#FFD966'], TS: ['Temperature Sensor', '#FF9999'], TH: ['Thermometer', '#F4CCCC'], FM: ['Flow Meter', '#B4E5E6'], FS: ['Flow Switch', '#A9D18E'], BTU: ['BTU Meter', '#DDEBF7'], DPT: ['Differential Pressure Transmitter', '#CCC0DA'], CHWP: ['Chilled Water Pump', '#FF7C80'], CH: ['Chiller', '#BFBFBF'], TES: ['Thermal Storage Tank', '#A9D08E'], AS: ['Air Separator', '#BDD7EE'], PU: ['Pressurisation Unit', '#8FAADC'], CD: ['Chemical Dosing Unit', '#FCE4D6'], CRAH: ['CRAH Unit', '#D6DCE4'] };
@@ -1409,6 +1662,7 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const link = t => byTag(t) ? `<a class="mo" href="#${t}">${t}</a>` : esc(t);
 const TAG = /\b(?:IV|MV|MTWV|CV|FTV|ST|SG|PG|PS|TS|TH|FM|FS|BTU|DPT)-(?:RF|1F)-\d-[A-Z-]+?-\d\d\b|\b(?:CHWP|CH|TES|AS|PU|CD)-WC-0\d[AB]?\b|\bCRAH-WC-[A-Z0-9-]+?-\d\d\b/g;
 const whole = s => esc(s).replace(TAG, '<span class="nw">$&</span>');   // tags inside titles stay on one line
+const splitTag = t => t.replace(/^((?:[A-Z]+-(?:RF|1F)-\d|CRAH-WC)-)(.+)$/, '<span class="nw">$1</span><wbr><span class="nw">$2</span>');   // long tags break in one fixed place
 const tagLinks = s => esc(s).replace(/(\d) (°C|kW|bar|L\/s|%|minutes|mm)/g, '$1\u00a0$2').replace(TAG, t => link(t)).replace(/\b(?:([SME]OP-CHW-\d{3})|(PTW-\d\d-\d{3})|((?:INC|NM)-\d\d-\d{3}))\b/g, (m, a, b, c) => full ? `<a class="nw" href="#${a ? 'proc' : b ? 'permit' : 'incident'}-${m}">${m}</a>` : m);
 const kv = rows => '<table class="kv">' + rows.filter(r => r[1] !== '' && r[1] != null).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>';
 const table = (head, rows, flat) => `<table class="list${flat ? '' : ' stack'}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${head[i]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -1421,7 +1675,7 @@ const hay = a => a.hay || (a.hay = [a.tag, a.desc, a.type, a.room, a.floor, 'sid
 function search(list, text) { const q = text.trim().toLowerCase().replace(/\s+/g, ' '); if (!q) return list; const whole = list.filter(a => hay(a).includes(q)); return whole.length ? whole : list.filter(a => q.split(' ').every(w => hay(a).includes(w))); }
 
 /* ---------- Entries made on this device ---------- */
-let mine = { readings: [], wos: [], closed: {}, maint: [], permits: [], runs: [], incs: [], moves: [], orders: [], procs: {} };
+let mine = { readings: [], wos: [], closed: {}, maint: [], permits: [], runs: [], incs: [], moves: [], orders: [], procs: {}, jobs: {} };
 try { mine = Object.assign(mine, JSON.parse(localStorage.getItem('bmwdc-demo') || '{}')); } catch (e) { }
 const persist = () => { try { localStorage.setItem('bmwdc-demo', JSON.stringify(mine)); } catch (e) { } counts(); };
 const merge = (a, b) => { const m = new Map(a.map(x => [x.id, x])); (b || []).forEach(x => m.set(x.id, x)); return [...m.values()]; };
@@ -1554,16 +1808,16 @@ function picker(box, o) {
 }
 
 /* ---------- Menu and page changes ---------- */
-const PAGES = [['', 'Assets'], ['impact', 'Impact check', 1], ['permits', 'Permits', 1], ['procedures', 'Procedures', 1], ['incidents', 'Incidents', 1], ['spares', 'Spare parts', 1], ['wo', 'Work orders', 1], ['tour', 'Daily tour', 1], ['qr', 'QR labels']];
+const PAGES = [['', 'Assets'], ['calendar', 'Calendar', 1], ['impact', 'Impact check', 1], ['permits', 'Permits', 1], ['procedures', 'Procedures', 1], ['incidents', 'Incidents', 1], ['spares', 'Spare parts', 1], ['wo', 'Work orders', 1], ['tour', 'Daily tour', 1], ['qr', 'QR labels']];
 function menu() { $('nav').innerHTML = PAGES.filter(p => full || !p[2]).map(([h, t]) => `<a href="#${h}" data-v="${h}">${t}<span class="pill" hidden></span></a>`).join('') + (full ? '' : '<button data-full="1">Show the full demo</button>'); $('mode').textContent = full ? 'Demo with sample records' : 'Banque Misr West Cairo'; }
 menu();
 $('mb').onclick = () => { const o = $('nav').classList.toggle('open'); $('mb').setAttribute('aria-expanded', o); };
 function counts() {
-  const c = { permits: permits().filter(p => !['Closed', 'Rejected'].includes(p.state)).length, incidents: incs().filter(i => i.state !== 'Closed').length, spares: PARTS.filter(low).length, wo: wos().filter(w => w.status === 'Open').length };
+  const c = { calendar: full ? lateJobs().length : 0, permits: permits().filter(p => !['Closed', 'Rejected'].includes(p.state)).length, incidents: incs().filter(i => i.state !== 'Closed').length, spares: PARTS.filter(low).length, wo: wos().filter(w => w.status === 'Open').length };
   document.querySelectorAll('#nav a').forEach(a => { const s = a.querySelector('.pill'), n = c[a.dataset.v]; s.textContent = n || ''; s.hidden = !n; });
 }
 const clean = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
-const SECT = h => byTag(h) || !h ? '' : /^permit/.test(h) ? 'permits' : /^(proc|run)/.test(h) ? 'procedures' : /^incident/.test(h) ? 'incidents' : /^impact/.test(h) ? 'impact' : /^tour/.test(h) ? 'tour' : /^spare/.test(h) ? 'spares' : h;
+const SECT = h => byTag(h) || !h ? '' : /^permit/.test(h) ? 'permits' : /^(proc|run)/.test(h) ? 'procedures' : /^incident/.test(h) ? 'incidents' : /^(calendar|job)/.test(h) ? 'calendar' : /^impact/.test(h) ? 'impact' : /^tour/.test(h) ? 'tour' : /^spare/.test(h) ? 'spares' : h;
 let tick = null, F = { q: '', area: '', type: '', n: 60 };
 function route() {
   let h = clean(location.hash.slice(1));
@@ -1578,6 +1832,9 @@ function route() {
   document.title = (byTag(h) ? h + ' - ' : '') + 'BM-WDC Asset Register';
   if (!h) return viewList();
   if (byTag(h)) return viewAsset(byTag(h));
+  if (h === 'calendar') return viewCal();
+  if (/^calendar-\d{4}-(0[1-9]|1[0-2])$/.test(h)) return viewCal(id < PLAN_START.slice(0, 7) ? PLAN_START.slice(0, 7) : id);
+  if (h.startsWith('job-')) return viewJob(id);
   if (h === 'impact') return viewImpact([]);
   if (h.startsWith('impact-') && byTag(id)) return viewImpact([pick(id, 'close')]);
   if (h === 'permits') return viewPermits();
@@ -1602,11 +1859,11 @@ const go = h => { if (location.hash === '#' + h) route(); else location.hash = h
 
 /* ---------- Assets ---------- */
 const row = (a, extra) => `<a class="asset" href="#${a.tag}"><span class="band" style="background:${color(a)}"></span><span class="b"><span class="t">${a.tag}</span><span class="d">${esc(a.desc)}, ${esc(a.room || a.floor)}${extra || (a.connected ? `. ${esc(a.connected)}` : '')}</span></span></a>`;
-const plate = (a, sub) => `<div class="plate"><i class="hole"></i><span class="band" style="background:${color(a)}"></span><div><h1 class="tag">${a.tag.replace(/^((?:[A-Z]+-(?:RF|1F)-\d|CRAH-WC)-)(.+)$/, '<span class="nw">$1</span><wbr><span class="nw">$2</span>')}</h1><div class="muted">${sub || esc(a.desc)}</div></div><div class="qr" title="Opens this page">${QR.toSvg(LIVE + a.tag, { ecc: 'Q', border: 4 })}</div></div>`;
+const plate = (a, sub) => `<div class="plate"><i class="hole"></i><span class="band" style="background:${color(a)}"></span><div><h1 class="tag">${splitTag(a.tag)}</h1><div class="muted">${sub || esc(a.desc)}</div></div><div class="qr" title="Opens this page">${QR.toSvg(LIVE + a.tag, { ecc: 'Q', border: 4 })}</div></div>`;
 function viewList() {
-  const r = impact([], siteState()), act = permits(), wait = act.filter(p => p.state === 'Requested').length, live = act.filter(p => ['Approved', 'Active', 'Finished'].includes(p.state)).length, oi = incs().filter(i => i.state !== 'Closed').length, lp = PARTS.filter(low).length;
+  const r = impact([], siteState()), act = permits(), wait = act.filter(p => p.state === 'Requested').length, live = act.filter(p => ['Approved', 'Active', 'Finished'].includes(p.state)).length, oi = incs().filter(i => i.state !== 'Closed').length, lp = PARTS.filter(low).length, lt = full ? lateJobs().length : 0, wk = full ? jobsFrom(today(), shift(today(), 6)).filter(j => jobState(j) !== 'done').length : 0;
   const tile = (h, l, v, k) => `<a href="#${h}" class="${k}"><span>${l}</span><strong>${v}</strong></a>`;
-  $app.innerHTML = hd('Chilled water asset register', '', ops(`<div class="strip">${tile('impact', 'Cooling', ['Full spare', 'Spare reduced', 'No spare left', 'Rooms short'][r.level], ['', 'mid', 'mid', 'red'][r.level])}${tile('permits', 'Permits', live ? plural(live, 'open permit') : wait ? wait + ' waiting' : 'None open', live ? 'mid' : '')}${tile('incidents', 'Incidents', oi ? oi + ' open' : 'None open', oi ? 'mid' : '')}${tile('spares', 'Spare parts', lp ? lp + ' below minimum' : 'All in stock', lp ? 'mid' : '')}</div>`) +
+  $app.innerHTML = hd('Chilled water asset register', '', ops(`<div class="strip">${tile('impact', 'Cooling', ['Full spare', 'Spare reduced', 'No spare left', 'Rooms short'][r.level], ['', 'mid', 'mid', 'red'][r.level])}${tile('calendar', 'Maintenance', lt ? lt + ' late' : wk ? wk + ' this week' : 'On plan', lt ? 'mid' : '')}${tile('permits', 'Permits', live ? plural(live, 'open permit') : wait ? wait + ' waiting' : 'None open', live ? 'mid' : '')}${tile('incidents', 'Incidents', oi ? oi + ' open' : 'None open', oi ? 'mid' : '')}${tile('spares', 'Spare parts', lp ? lp + ' below minimum' : 'All in stock', lp ? 'mid' : '')}</div>`) +
     `<div class="srch"><input id="q" type="search" placeholder="Tag, type or room" aria-label="Search the register" value="${esc(F.q)}"><button id="sc">Scan a tag</button></div>`) + `<div class="chips" id="ca">${[['', 'All areas'], ['R', 'Roof'], ['1', 'Level 01'], ['E', 'Machines']].map(g => `<button class="chip${F.area === g[0] ? ' on' : ''}" data-a="${g[0]}">${g[1]}</button>`).join('')}</div><div class="chips" id="ct"><button class="chip${!F.type ? ' on' : ''}" data-t="">All types</button>${Object.keys(TYPES).map(t => `<button class="chip${F.type === t ? ' on' : ''}" data-t="${t}" title="${TYPES[t][0]}"><i style="background:${TYPES[t][1]}"></i>${t}</button>`).join('')}</div><p class="muted small" id="cnt"></p><div class="grid" id="list"></div><div class="row more"><button class="ghost" id="more">Show more</button></div>` + foot();
   let rows = [];
   const draw = () => {
@@ -1623,7 +1880,7 @@ function viewList() {
 addEventListener('claude:export', e => { if ($('list') && viewList.rows) e.detail.setRows('#list', viewList.rows().map(a => ({ Tag: a.tag, Type: a.desc, Area: a.room || a.floor, 'Connected to': a.connected, Size: a.size }))); });
 const foot = () => `<p class="foot small muted">${full ? 'Demo. The tags follow schedule Rev06. Permits, procedures, incidents, stock, readings and names are samples. What you enter stays on this device. <button class="link" id="reset">Reset my entries</button> <button class="link" data-full="0">Show only the tag register</button>' : 'Tags follow schedule Rev06. <button class="link" data-full="1">Show the full demo</button>'}</p>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-full]'); if (!b) return; full = b.dataset.full === '1'; try { localStorage.setItem('bmwdc-full', full ? '1' : '0'); } catch (x) { } menu(); route(); });
-document.addEventListener('click', e => { if (e.target.id !== 'reset') return; ask('Reset your entries?', '<p>This removes everything you entered on this device and brings back the samples.</p>', 'Reset', () => { mine = { readings: [], wos: [], closed: {}, maint: [], permits: [], runs: [], incs: [], moves: [], orders: [], procs: {} }; persist(); route(); toast('Entries removed'); }); });
+document.addEventListener('click', e => { if (e.target.id !== 'reset') return; ask('Reset your entries?', '<p>This removes everything you entered on this device and brings back the samples.</p>', 'Reset', () => { mine = { readings: [], wos: [], closed: {}, maint: [], permits: [], runs: [], incs: [], moves: [], orders: [], procs: {}, jobs: {} }; persist(); route(); toast('Entries removed'); }); });
 
 /* what each valve does and how it normally stands */
 function normal(a) {
@@ -1682,13 +1939,14 @@ function viewAsset(a) {
   const side = full ? R : L; if (a.eq) side.push(info);
   const own = a.eq ? ASSETS.filter(x => machineOf(x) === a.tag) : []; if (own.length) L.push(card(`On this machine: ${own.length} tags`, `<div class="own">${own.map(x => `<a href="#${x.tag}"><i style="background:${color(x)}"></i><b class="mo">${x.tag}</b><span>${esc(x.desc)}${/, (.+)/.test(x.connected) ? ', ' + esc(x.connected.match(/, (.+)/)[1]) : x.type === 'IV' ? { S: ', supply', R: ', return', B: ', bypass', M: ', make-up water' }[x.sys] : ''}</span></a>`).join('')}</div>`));
   if (a.eq) R.push(card('Data sheet', kv(SPEC_FIELDS.map(k => [k, esc(a.spec[k] || '')])) + '<p class="small muted">From the approved submittal.</p>'));
+  if (full) L.push(planCard(a));
   const ps = S(PARTS).filter(p => p.fits(a)); if (ps.length) L.push(card('Spare parts', table(['Part', 'In stock', 'Shelf'], ps.map(p => [`<a href="#spare-${p.id}">${esc(p.name)}</a>${p.crit ? ' ' + chip('Critical') : ''}`, `<b class="${low(p) ? 'bad' : 'ok'}">${stock(p)}</b> <span class="muted">of ${p.min} minimum</span>${onOrder(p).length ? `<br><span class="small muted">${onOrder(p)[0].q} on order, due ${onOrder(p)[0].due}</span>` : ''}`, p.shelf]), 1)));
   const pr = S(procs()).filter(p => p.asset === a.tag || p.also.includes(a.tag)); if (pr.length) L.push(card('Procedures', pr.map(p => `<p><a href="#proc-${p.id}"><b class="nw">${p.id}</b> ${whole(p.title)}</a> ${p.state !== 'Approved' ? chip(p.state, 'w') : ''}</p>`).join('')));
   const ic = incs().filter(i => i.tag === a.tag); if (ic.length) L.push(card('Incidents and near misses', ic.map(i => `<p><a href="#incident-${i.id}"><b class="nw">${i.id}</b> ${whole(i.title)}</a> ${chip(i.state, i.state === 'Closed' ? '' : 'w')}<br><span class="small muted">${i.at}</span></p>`).join('')));
   const rs = readings().filter(r => r.tag === a.tag), last = rs[rs.length - 1];
   if (a.eq && full) R.push(card('Latest tour readings', last ? `<p class="small muted">${esc(last.time)}, ${esc(last.user)}</p>` + table(['Check', 'Value', 'Range'], last.vals.map(v => [esc(v.f), `<b class="${v.st === 'OUT' ? 'bad' : 'ok'}">${esc(v.v)} ${esc(v.u)}</b>`, v.min !== '' && v.min != null ? `<span class="muted">${v.min} to ${v.max} ${esc(v.u)}</span>` : '']), 1) : '<p class="muted">No readings yet.</p>'));
-  const rec = [...pt.map(p => [p.from.slice(0, 10), `<a href="#permit-${p.id}">${p.id}</a>`, esc(p.work), p.state]), ...runs().filter(r => { const p = PROCS.find(x => x.id === r.proc); return p.asset === a.tag || p.also.includes(a.tag); }).map(r => [r.start.slice(0, 10), `<a href="#run-${r.id}">${r.proc}</a>`, 'Procedure run by ' + esc(r.by), r.state]), ...maints().filter(x => x.tag === a.tag).map(x => [x.date, esc(x.kind), `${esc(x.work)}<br><span class="small muted">${esc(x.by)}</span>`, x.status])].sort((x, y) => x[0] < y[0] ? 1 : -1);
-  if (full && rec.length) L.push(card('History', table(['Date', 'Record', 'Work', 'Status'], rec.map(x => [`<span class="nw">${x[0]}</span>`, x[1], x[2], x[3] === 'Open' ? `<b class="bad">Open</b>` : x[3]]))));
+  const rec = [...pt.map(p => [p.from.slice(0, 10), `<a href="#permit-${p.id}">${p.id}</a>`, esc(p.work), p.state]), ...runs().filter(r => { const p = PROCS.find(x => x.id === r.proc); return p.asset === a.tag || p.also.includes(a.tag); }).map(r => [r.start.slice(0, 10), `<a href="#run-${r.id}">${r.proc}</a>`, 'Procedure run by ' + esc(r.by), r.state]), ...maints().filter(x => x.tag === a.tag).map(x => [x.date, esc(x.kind), `${esc(x.work)}<br><span class="small muted">${esc(x.by)}</span>`, x.status]), ...(full ? doneRows(a) : [])].sort((x, y) => x[0] < y[0] ? 1 : -1);
+  if (full && rec.length) L.push(card('History', table(['Date', 'Record', 'Work', 'Status'], rec.map(x => [`<span class="nw">${x[0]}</span>`, x[1], x[2], x[3] === 'Open' ? `<b class="bad">Open</b>` : x[3]]).slice(0, 12))));
   const w = wos().filter(x => x.tag === a.tag); if (w.length) L.push(card('Work orders', w.map(x => `<p><b>${esc(x.title)}</b> ${chip(x.status, x.status === 'Open' ? 'w' : '')}<br><span class="small">${esc(x.detail)}</span><br><span class="small muted">${x.id}, ${x.opened}</span></p>`).join('') + '<a href="#wo">All work orders</a>'));
   $app.innerHTML = `<div class="hd">${plate(a)}${acts}</div>${top}<div class="cols"><div>${L.join('')}</div><div>${R.join('')}</div></div>` + foot();
   if ($('rec')) $('rec').onclick = () => viewRead(a.tag, () => viewAsset(a));
@@ -1696,7 +1954,7 @@ function viewAsset(a) {
 }
 function viewMaint(a) {
   window.scrollTo(0, 0);
-  $app.innerHTML = `<div class="hd">${plate(a)}</div>` + card('Log maintenance', `<label for="md">Date</label><input id="md" type="date" value="${today()}"><label for="mk">Type</label><select id="mk">${['PPM - monthly', 'PPM - quarterly', 'PPM - semi-annual', 'PPM - annual', 'Corrective', 'Inspection', 'Calibration', 'Functional test'].map(x => `<option>${x}</option>`).join('')}</select><label for="mw">Work done</label><textarea id="mw" rows="4"></textarea><span class="lab">Done by</span>${who('mb')}<label for="ms">Status</label><select id="ms"><option>Closed</option><option>Open</option></select><div class="row"><button id="msave">Save</button><button class="ghost" id="mcancel">Cancel</button></div>`);
+  $app.innerHTML = `<div class="hd">${plate(a)}</div>` + card('Log maintenance', `<p class="muted">For work that was not planned. Close planned work in the <a href="#calendar">calendar</a>.</p><label for="md">Date</label><input id="md" type="date" value="${today()}"><label for="mk">Type</label><select id="mk">${['Corrective', 'Inspection', 'Calibration', 'Functional test'].map(x => `<option>${x}</option>`).join('')}</select><label for="mw">Work done</label><textarea id="mw" rows="4"></textarea><span class="lab">Done by</span>${who('mb')}<label for="ms">Status</label><select id="ms"><option>Closed</option><option>Open</option></select><div class="row"><button id="msave">Save</button><button class="ghost" id="mcancel">Cancel</button></div>`);
   $('mcancel').onclick = () => viewAsset(a);
   $('msave').onclick = () => { const r = { tag: a.tag, date: $('md').value, kind: $('mk').value, work: $('mw').value.trim(), by: $('mb').value, status: $('ms').value }; if (!r.work || !r.by) return toast('Write the work done and choose who did it'); mine.maint.push(r); persist(); toast('Maintenance saved'); viewAsset(a); };
 }
@@ -1746,8 +2004,8 @@ function viewPermits() {
   $app.innerHTML = hd('Permits to work', 'No work starts until every isolation point is locked and the tag on it has been scanned.', '<div class="row"><a class="btn" href="#permit-new">Request a permit</a></div>') + '<div class="pg">' + card('Open', open.map(item).join('') || '<p class="muted">No open permits.</p>') + card('Closed', old.map(item).join('') || '<p class="muted">None yet.</p>') + '</div>' + foot();
 }
 function viewPermitNew(a) {
-  const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 0); const e = new Date(+t + 3 * 36e5), dt = d => stamp(d).replace(' ', 'T'); let sel = a && (a.eq || isValve(a)) ? a : null;
-  $app.innerHTML = hd('Request a permit', '', '', '<a href="#permits">Permits</a>') + `<div class="cols"><div><section class="card"><span class="lab">Machine or valve</span><div id="pp" class="pick"></div><label for="pw">Work to do</label><textarea id="pw" rows="2"></textarea><div id="pwo"></div><div class="two"><div><label for="pf">Start</label><input id="pf" type="datetime-local" value="${dt(t)}"></div><div><label for="pt">End</label><input id="pt" type="datetime-local" value="${dt(e)}"></div></div><span class="lab">Requested by</span>${who('pb')}<div class="row"><button id="ps">Send for approval</button><a class="btn ghost" href="#permits">Cancel</a></div></section></div><div id="pv"></div></div>`;
+  const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 0); const e = new Date(+t + 3 * 36e5), dt = d => stamp(d).replace(' ', 'T'); let sel = a && (a.eq || isValve(a)) ? a : null; const pj = F.pj && a && F.pj.tag === a.tag ? F.pj : null; F.pj = null;
+  $app.innerHTML = hd('Request a permit', '', '', '<a href="#permits">Permits</a>') + `<div class="cols"><div><section class="card"><span class="lab">Machine or valve</span><div id="pp" class="pick"></div><label for="pw">Work to do</label><textarea id="pw" rows="2">${pj ? esc(pj.work) : ''}</textarea><div id="pwo"></div><div class="two"><div><label for="pf">Start</label><input id="pf" type="datetime-local" value="${pj ? pj.from : dt(t)}"></div><div><label for="pt">End</label><input id="pt" type="datetime-local" value="${pj ? pj.to : dt(e)}"></div></div><span class="lab">Requested by</span>${who('pb')}<div class="row"><button id="ps">Send for approval</button><a class="btn ghost" href="#permits">Cancel</a></div></section></div><div id="pv"></div></div>`;
   const draw = () => {
     if (!sel) { $('pv').innerHTML = card('What it affects', '<p class="muted">Choose a machine or valve first.</p>'); $('pwo').innerHTML = ''; return; }
     const r = impact([pick(sel.tag, 'work')], siteState()), w = wos().filter(x => x.status === 'Open' && x.tag === sel.tag), miss = PARTS.filter(p => p.fits(sel) && p.crit && stock(p) < 1), same = permits().find(p => p.asset === sel.tag && !['Closed', 'Rejected'].includes(p.state));
