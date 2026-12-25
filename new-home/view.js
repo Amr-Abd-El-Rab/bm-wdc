@@ -1,6 +1,7 @@
-/* New home: the roof cooling plant in 3D: two chillers, tanks, pumps, pipes and the steel platforms with their stairs. Needs three.js r128 (three.min.js beside this file).
+/* The cooling plant in 3D: two chillers, tanks, pumps, pipes and the steel platforms with their stairs, and the first floor. Needs three.js r128 (three.min.js beside this file).
    chiller3d(box, options) draws inside the given box. Tapping a machine brings it close and shows its tags; tapping a tag opens its page.
-   options: start (group to open first), page (tag -> address), blank (open pages in a new tab), moved (called with the group when the visitor changes the view).
+   options: start (group to open first), page (tag -> address), blank (open pages in a new tab), moved (called with the group when the visitor changes the view),
+   check (tags -> what still has cooling and how the water runs, see check3d in net.js; it moves the arrows and brings the impact check).
    Returns { show(group), sleep(), wake(), stop() }. */
 window.chiller3d = (() => {
 'use strict';
@@ -28,6 +29,7 @@ const basis = d => { const A = unit(cross(Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 
 /* ------------------------------------------------------------ mesh builder
    Every part goes into a bin per material, so the whole model is a few draw calls. */
 let bins = {};
+let WAY = -1;                                                 // the stretch of pipe being drawn, only for the arrows
 let F = null;                                                 // local frame: [origin, x axis, y axis, z axis]
 const inFrame = (o, x, y, fn, k = 1) => { const keep = F; F = [o, mul(unit(x), k), mul(unit(y), k), mul(cross(unit(x), unit(y)), k)]; fn(); F = keep; };
 const inFrameIn = (o, x, fn) => { const k = Math.hypot(...F[1]); inFrame(pt(o), nv(x), F[2], fn, k); };
@@ -42,6 +44,7 @@ function quad(m, a, b, c, d, n, uv) {
   const face = cross(add(c, a, -1), add(d, b, -1));
   const order = dot(face, mid) >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
   for (const i of order) { g.p.push(...pt(P[i])); g.n.push(...nv(N[i])); g.u.push(...U[i]); }
+  if (WAY >= 0) (g.w || (g.w = [])).push(WAY, WAY, WAY, WAY, WAY, WAY);
 }
 
 function box(m, x0, x1, y0, y1, z0, z1, c = .006) {           // box with small chamfers, so edges catch the light
@@ -99,11 +102,25 @@ function route(p, R = .229, g = 5) {                          // corner points -
   }
   out.push(p[p.length - 1]); return out;
 }
+/* The water. A stretch of pipe between two tees has a name: the valve or machine its water runs through (a sum if there are more), with "-" where the pipe is
+   drawn against the way that valve is counted in net.js. "" is a line where the water stands still. TRACKS keeps their centre lines. */
+const WAYS = [], TRACKS = []; let FLOORED = 0;
+function arrows(m, c, r, uv, cuts = '') {                     // the moving arrows on a centre line, cut at the tees: a name, or [[name, tee], ..., [last name]]
+  const L = Array.isArray(cuts) ? cuts : [[cuts]]; let rest = c, v = uv.v0 || 0;
+  L.forEach(([name, tee], k) => {
+    let part = rest; if (tee) {
+      let near = 1e9, at; for (let i = 0; i < rest.length - 1; i++) { const d = add(rest[i + 1], rest[i], -1), l = Math.hypot(...d), t = Math.max(0, Math.min(l, dot(add(tee, rest[i], -1), unit(d)))), x = add(rest[i], unit(d), t), g = Math.hypot(...add(tee, x, -1)); if (g < near) { near = g; at = [i, x]; } }
+      part = [...rest.slice(0, at[0] + 1), at[1]]; rest = [at[1], ...rest.slice(at[0] + 1)];
+    }
+    part = part.filter((q, i) => !i || Math.hypot(...add(q, part[i - 1], -1)) > .001); if (part.length < 2) return;
+    let i = WAYS.indexOf(name); if (i < 0) i = WAYS.push(name) - 1; WAY = i; v = pipe(m, part, r, { ...uv, v0: v }); WAY = -1; TRACKS.push({ way: i, p: part, floor: FLOORED, net: m });
+  });
+}
 const bead = (m, P, d, r = PR) => turn(m, add(P, unit(d), -.016), d, [[0, r - .001], [.008, r + .005], [.024, r + .005], [.032, r - .001]], 20, true);
-function clad(m, arrows, p, v0 = 0, R) {                      // painted cladding, joint beads and the moving arrows on top
+function clad(m, way, p, R) {                                 // painted cladding, joint beads and the moving arrows on top
   const c = route(p, R);
-  const v = pipe(m, c, PR, { v0 });
-  if (arrows) pipe(arrows, c, PR + .0035, { v0, us: 3, vs: .82 });
+  const v = pipe(m, c, PR);
+  if (way !== undefined) arrows(m === 'blue' ? 'flowS' : 'flowR', c, PR + .0035, { us: 3, vs: .82 }, way);
   for (let i = 0; i < c.length - 1; i++) {
     const d = add(c[i + 1], c[i], -1), l = Math.hypot(...d);
     if (i) bead(m, c[i], add(unit(d), unit(add(c[i], c[i - 1], -1))), PR);
@@ -123,8 +140,9 @@ function butterfly() {                                        // butterfly valve
   flange(-.056); flange(.032); bolts(-.078, .078);
   turn('dark', [-.03, 0, 0], [1, 0, 0], [[0, .07], [0, .148], [.06, .148], [.06, .07]], 28);
   cyl('dark', [0, .14, 0], [0, .235, 0], .03, 14); cyl('zinc', [0, .235, 0], [0, .25, 0], .065, 18); cyl('zinc', [0, .25, 0], [0, .285, 0], .02, 10);
-  box('zinc', -.035, .17, .262, .276, -.017, .017, .003); box('dark', .16, .34, .253, .285, -.021, .021, .009);
+  LEVERS.push({ tag: NOW, F, floor: FLOORED });
 }
+const LEVERS = [], leverShape = () => { box('zinc', -.035, .17, .262, .276, -.017, .017, .003); box('dark', .16, .34, .253, .285, -.021, .021, .009); }; let NOW = '';      // NOW: the tag being drawn
 function gate() {                                             // gate valve with a rising stem and a handwheel
   flange(-.135); flange(.111); bolts(-.16, -.09); bolts(.09, .16);
   turn('dosing', [-.111, 0, 0], [1, 0, 0], [[0, .126], [.06, .128], [.111, .152], [.162, .128], [.222, .126]], 24, true);
@@ -375,45 +393,50 @@ function pumpSet(x, z) {
 }
 
 const PUMPS = [[a(333, 1015), a(387, 1015), a(273, 1015)], [a(333, 1087), a(387, 1087), a(273, 1087)], [b(757, 1083), b(699, 1083), b(810, 1083)], [b(757, 1152), b(699, 1152), b(810, 1152)]], PY = 1.42;
+const pumpTag = c => { const k = PUMPS.findIndex(p => p[0] === c); return `CHWP-WC-0${k < 2 ? 1 : 2}${'AB'[k % 2]}`; };
 for (const [c, i, o] of PUMPS) {
   const [x, , z] = c; box('conc', x - .24, x + .24, DECK, DECK + .1, z - .24, z + .24, .01); pumpSet(x, z);
   for (const q of [i, o]) {                                   // DN80 pieces next to the pump, then a reducer up to the DN150 riser
     const e = Math.sign(q[0] - x); inFrame([x + e * .329, PY, z], [e, 0, 0], [0, 1, 0], () => flexible(.2), .70); pipe('red', [[x + e * .49, PY, z], [q[0] - e * .13, PY, z]], .072, { seg: 18 });
-    turn('red', [q[0], PY + .13, z], [0, 1, 0], [[0, .072], [.03, .074], [.15, PR], [.17, PR]], 24, true); clad('red', 'flowR', q === i ? [q, [q[0], PY + .29, z]] : [[q[0], PY + .29, z], q]);
+    turn('red', [q[0], PY + .13, z], [0, 1, 0], [[0, .072], [.03, .074], [.15, PR], [.17, PR]], 24, true); clad('red', pumpTag(c), q === i ? [q, [q[0], PY + .29, z]] : [[q[0], PY + .29, z], q]);
   }
 }
 
 /* chilled water, side A */
-const blue = (p, v = 0) => clad('blue', 'flowS', p, v), red = (p, v = 0) => clad('red', 'flowR', p, v), calm = (m, p, R) => clad(m, null, p, 0, R);
+const blue = (p, way) => clad('blue', way, p), red = (p, way) => clad('red', way, p), calm = (m, p, R, way = '') => clad(m, way, p, R);
 const out = (c, z) => [c.x + z, CONN, 0], cs = CH.map(c => [c.x + ZC, CONN, c.z - SX]), cr = CH.map(c => [c.x + ZC, CONN, c.z - RX]);
 const at = (p, y) => [p[0], y, p[2]], to = (p, q) => [q[0], p[1], p[2]];                      // same place, other level; same line, other x
 for (const [i, s, r] of [[0, a(489, 706), a(522, 503)], [1, b(892, 706), b(927, 503)]]) { collar('blue', add(cs[i], [-.045, 0, 0]), [1, 0, 0]); collar('red', add(cr[i], [-.045, 0, 0]), [1, 0, 0]); s[2] = cs[i][2]; r[2] = cr[i][2];
-  blue([cs[i], at(s, CONN), s, ...(i ? [b(892, 1403)] : [a(489, 925), a(489, 950, JUMP), a(489, 1002, JUMP), a(489, 1027), a(489, 1445)])]); red([...(i ? [b(810, 1152), b(810, 1040), b(810, 1015, JUMP), b(927, 1015, JUMP), b(927, 990), b(927, 940)] : [a(273, 1087), a(273, 960), a(522, 960)]), r, at(r, CONN), cr[i]]);
+  blue([cs[i], at(s, CONN), s, ...(i ? [b(892, 1403)] : [a(489, 925), a(489, 950, JUMP), a(489, 1002, JUMP), a(489, 1027), a(489, 1445)])], [[`IV-RF-${i + 1}-CHWS-01`, i ? b(892, 978) : a(489, 911)], ['']]);
+  red([...(i ? [b(810, 1152), b(810, 1040), b(810, 1015, JUMP), b(927, 1015, JUMP), b(927, 990), b(927, 940)] : [a(273, 1087), a(273, 960), a(522, 960)]), r, at(r, CONN), cr[i]], [[`CHWP-WC-0${i + 1}B`, i ? b(810, 1083) : a(273, 1015)], [`CHWP-WC-0${i + 1}A CHWP-WC-0${i + 1}B`]]);
   for (const p of [s, r]) { drain([p[0], CONN - PR, p[2]]); } }
-blue([a(489, 911), a(489, 911, 3.72), a(581, 911, 3.72)]);
-blue([a(581, 1520), a(581, 1188), a(581, 1155, WAY3), a(581, 1071, WAY3), a(581, 1038), a(581, 911), a(581, 911, OVER), a(1590, 911, OVER), b(-330, 901, OVER), b(435, 901, OVER), b(435, 805, OVER), b(538, 805, OVER), b(538, 805)]);
-blue([a(659, 911, OVER), a(659, 911, TOPP), a(659, 788, TOPP), a(587, 788, TOPP), a(587, 788), a(587, 238), a(1033, 238), a(1033, 339), a(1103, 339), a(1103, 339, 0)]);
-blue([a(526, 1550), a(581, 1550), a(581, 1500)]);
-red([a(1103, 316, 0), a(1103, 316), a(1060, 316), a(1060, 213), a(557, 213), a(557, 991), a(387, 991), a(387, 1087)]);
-red([b(567, 785), b(567, 785, OVER), b(415, 785, OVER), b(415, 880, OVER), a(557, 890, OVER), a(557, 890)]);
-calm('red', [a(557, 985), a(557, 1113), a(581, 1113), a(581, 1113, WAY3 - .24)]); calm('blue', [a(489, 855, HIGH + .02), a(489, 855, HIGH + .37), a(465, 879, HIGH + .37), a(465, 930, HIGH + .37)], .19); calm('red', [a(465, 930, HIGH + .37), a(465, 991, HIGH + .37), a(465, 991)], .19);
-calm('red', [a(988, 213), a(988, 167), a(845, 167), a(845, 213)]);
+blue([a(489, 911), a(489, 911, 3.72), a(581, 911, 3.72)], 'MV-RF-1-CHWS-01');
+blue([a(581, 1520), a(581, 1188), a(581, 1155, WAY3), a(581, 1071, WAY3), a(581, 1038), a(581, 911), a(581, 911, OVER), a(1590, 911, OVER), b(-330, 901, OVER), b(435, 901, OVER), b(435, 805, OVER), b(538, 805, OVER), b(538, 805)],
+  [['', a(581, 911, 3.72)], ['IV-RF-1-CHWS-06', a(659, 911, OVER)], ['IV-RF-1-CHWS-07']]);           // the last stretch is the link between the two sides
+blue([a(659, 911, OVER), a(659, 911, TOPP), a(659, 788, TOPP), a(587, 788, TOPP), a(587, 788), a(587, 238), a(1033, 238), a(1033, 339), a(1103, 339), a(1103, 339, 0)], 'IV-RF-1-CHWS-08');
+blue([a(526, 1550), a(581, 1550), a(581, 1500)], '');
+red([a(1103, 316, 0), a(1103, 316), a(1060, 316), a(1060, 213), a(557, 213), a(557, 991), a(387, 991), a(387, 1087)],
+  [['-IV-RF-1-CHWR-09', a(988, 213)], ['-IV-RF-1-CHWR-01', a(845, 213)], ['-IV-RF-1-CHWR-09', a(557, 890)], ['-IV-RF-1-CHWR-11', a(465, 991)], ['-IV-RF-1-CHWR-13', a(387, 1015)], ['CHWP-WC-01B']]);
+red([b(567, 785), b(567, 785, OVER), b(415, 785, OVER), b(415, 880, OVER), a(557, 890, OVER), a(557, 890)], '-IV-RF-1-CHWR-10');
+calm('red', [a(557, 985), a(557, 1113), a(581, 1113), a(581, 1113, WAY3 - .24)]); calm('blue', [a(489, 855, HIGH + .02), a(489, 855, HIGH + .37), a(465, 879, HIGH + .37), a(465, 930, HIGH + .37)], .19, 'MV-RF-1-CHWB-01'); calm('red', [a(465, 930, HIGH + .37), a(465, 991, HIGH + .37), a(465, 991)], .19, 'MV-RF-1-CHWB-01');
+calm('red', [a(988, 213), a(988, 167), a(845, 167), a(845, 213)], undefined, '-IV-RF-1-CHWR-02');
 // Valve loop at each tank, one size bigger. Each tank line leaves its side between the two motorised valves, rises leaning inward at 45 degrees and passes over the loop.
-const FAT = .162, LIFT = .37, fat = p => { const c = route(p, .3); pipe('blue', c, FAT); for (let i = 1; i < c.length - 1; i++) bead('blue', c[i], add(unit(add(c[i + 1], c[i], -1)), unit(add(c[i], c[i - 1], -1))), FAT); };
+const FAT = .162, LIFT = .37, fat = p => { const c = route(p, .3); pipe('blue', c, FAT); arrows('flowS', c, FAT + .0035, { us: 3, vs: .82 }); for (let i = 1; i < c.length - 1; i++) bead('blue', c[i], add(unit(add(c[i + 1], c[i], -1)), unit(add(c[i], c[i - 1], -1))), FAT); };
 const loop = (f, x0, x1, z0, z1, zm, e0, e1, nx, t) => {
   const m = (x0 + x1) / 2, L = f(x0, zm), R = f(x1, zm), l = [L[0] + LIFT, HIGH + LIFT, L[2]], r = [R[0] - LIFT, HIGH + LIFT, R[2]], n = f(nx, 0)[0], za = f(0, e0)[2], zb = f(0, e1)[2];
   fat([f(m, z0), f(x0, z0), f(x0, z1), f(m, z1)]); fat([f(m, z0), f(x1, z0), f(x1, z1), f(m, z1)]);
-  blue([L, l, [l[0], l[1], za], [n, l[1], za], [n, 2.32, za], [n, 2.32, t.z + 4.2]]);
-  blue([[n, 1.72, t.z + 4.1], [n, 1.72, zb], [n, r[1], zb], [r[0], r[1], zb], r, R]);
+  blue([L, l, [l[0], l[1], za], [n, l[1], za], [n, 2.32, za], [n, 2.32, t.z + 4.2]], '');
+  blue([[n, 1.72, t.z + 4.1], [n, 1.72, zb], [n, r[1], zb], [r[0], r[1], zb], r, R], '');
 };
 loop(a, 453, 526, 1445, 1580, 1505, 1827, 1862, 357, TANKS[0]); loop(b, 856, 927, 1403, 1543, 1473, 1808, 1842, 775, TANKS[1]);
 
 /* side B */
-blue([b(892, 978), b(538, 978)]);
-blue([b(538, 1010), b(538, 237), b(143, 237), b(143, 322), b(20, 322), b(20, 322, 0)]);
-blue([b(927, 1497), b(954, 1497), b(954, 1231), b(954, 1196, WAY3), b(538, 1196, WAY3), b(538, 1161), b(538, 1010)]);
-red([b(20, 298, 0), b(20, 298), b(123, 298), b(123, 212), b(567, 212), b(567, 932), b(567, 957, JUMP), b(567, 985, JUMP), b(699, 985, JUMP), b(699, 1010), b(699, 1152)]);
-calm('red', [b(596, 985, JUMP), b(596, 1000, JUMP), b(596, 1025), b(596, 1196), b(596, 1196, WAY3 - .24)]); calm('blue', [b(892, 943), b(780, 943)]); calm('red', [b(780, 943), b(630, 943), b(630, 943, JUMP), b(630, 985, JUMP)], .19); calm('red', [b(168, 212), b(168, 161), b(291, 161), b(291, 212)]);
+blue([b(892, 978), b(538, 978)], 'MV-RF-2-CHWS-01');
+blue([b(538, 1010), b(538, 237), b(143, 237), b(143, 322), b(20, 322), b(20, 322, 0)], [['', b(538, 978)], ['IV-RF-2-CHWS-06', b(538, 805)], ['IV-RF-2-CHWS-08']]);
+blue([b(927, 1497), b(954, 1497), b(954, 1231), b(954, 1196, WAY3), b(538, 1196, WAY3), b(538, 1161), b(538, 1010)], '');
+red([b(20, 298, 0), b(20, 298), b(123, 298), b(123, 212), b(567, 212), b(567, 932), b(567, 957, JUMP), b(567, 985, JUMP), b(699, 985, JUMP), b(699, 1010), b(699, 1152)],
+  [['-IV-RF-2-CHWR-09', b(168, 212)], ['-IV-RF-2-CHWR-01', b(291, 212)], ['-IV-RF-2-CHWR-09', b(567, 785)], ['-IV-RF-2-CHWR-10', b(630, 985, JUMP)], ['-IV-RF-2-CHWR-13', b(699, 1083)], ['CHWP-WC-02B']]);
+calm('red', [b(596, 985, JUMP), b(596, 1000, JUMP), b(596, 1025), b(596, 1196), b(596, 1196, WAY3 - .24)]); calm('blue', [b(892, 943), b(780, 943)], undefined, 'MV-RF-2-CHWB-01'); calm('red', [b(780, 943), b(630, 943), b(630, 943, JUMP), b(630, 985, JUMP)], .19, 'MV-RF-2-CHWB-01'); calm('red', [b(168, 212), b(168, 161), b(291, 161), b(291, 212)], undefined, '-IV-RF-2-CHWR-02');
 for (const p of [a(1103, 327, 0), b(20, 310, 0)]) box('conc', p[0] - .3, p[0] + .3, 0, .25, p[2] - .5, p[2] + .5, .02);
 
 /* pipe supports: a frame across the lines, standing on the platform or on the roof */
@@ -467,7 +490,7 @@ const GROUPS = [], NAMES = { IV: 'Isolation valve', MV: 'Motorized control valve
 {
   const UP = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1]; let g;
   const group = (id, name, tag, o) => GROUPS.push(g = { id, name, tag, spots: [], ...o }), spot = (tag, p) => g.spots.push({ tag, p });
-  const fit = (tag, p, along, up, shape, h = .27, k = 1.12) => { inFrame(p, along, up, shape, k); spot(tag, add(p, unit(up), h * k)); };              // a part in the pipe
+  const fit = (tag, p, along, up, shape, h = .27, k = 1.12) => { NOW = tag; inFrame(p, along, up, shape, k); NOW = ''; spot(tag, add(p, unit(up), h * k)); };              // a part in the pipe
   const tap = (tag, p, face, shape, h = .12, r = PR) => { const f = unit(face), o = add(p, f, r); shape(o, f); spot(tag, add(o, f, h)); };                // a part on the skin of the pipe
   const lever = () => butterfly();
   for (const s of [1, 2]) {
@@ -555,12 +578,13 @@ const FL = .585, MY = .30, BY = .487, MR = .109, FLOOR = [[-25.2, 9.55, -7.5, 44
 const COLUMNS = [[[265, 182, 286, 207], [265, 452, 286, 492], [265, 799, 286, 839], [265, 1146, 286, 1186], [265, 1431, 286, 1457], [562, 182, 583, 207], [560, 452, 594, 476], [560, 807.5, 596, 829], [560, 1160, 594, 1184], [562, 1431, 583, 1455]],
   [[1040, 172, 1061, 197], [1040, 442, 1061, 482], [1040, 789, 1061, 829], [1040, 1136, 1061, 1176], [1040, 1421, 1061, 1447], [743, 172, 764, 197], [733, 442, 767, 466], [728, 798, 767, 822.6], [733, 1154, 767, 1177], [743, 1421, 764, 1445]]];   // concrete columns: the pipes bend round the three in the corridor
 function firstFloor() {
-  const keep = bins; bins = {}; const units = [], caps = [], UP = [0, 1, 0], N = [0, 0, -1], S = [0, 0, 1], E = [1, 0, 0], W = [-1, 0, 0], neg = v => mul(v, -1);
+  FLOORED = 1; const keep = bins; bins = {}; const units = [], caps = [], UP = [0, 1, 0], N = [0, 0, -1], S = [0, 0, 1], E = [1, 0, 0], W = [-1, 0, 0], neg = v => mul(v, -1);
   const read = (x0, z0, k, e, g) => (x, z, y = BY) => [(x0 + x / k - e) * .025904, y, (z0 + z / k - g) * .025904 + 27];
   const a1 = read(500, 250, 4.7115, 1200, 819), a2 = read(510, 480, 6.282, 1200, 819), a3 = read(510, 820, 5.833, 1200, 819), a4 = read(230, 1160, 4.263, 1200, 819), am = read(0, 0, 1, 1200, 819);
   const b1 = read(420, 240, 4.7115, 126, 809), b2 = read(670, 450, 5.833, 126, 809), b3 = read(670, 790, 5.160, 126, 809), b4 = read(590, 1180, 4.263, 126, 809), bm = read(0, 0, 1, 126, 809);
   const cap = (a, b, r, own, net) => caps.push({ a, b, r, own, net }), lay = (p, r, own, net) => { for (let i = 0; i < p.length - 1; i++) cap(p[i], p[i + 1], r, own, net); };
-  const line = (net, p, r, R, own) => { const c = route(p, R, 4), m = net === 'S' ? 'blue' : 'red', big = r > .08; pipe(m, c, r, { seg: big ? 20 : 14 }); pipe('flow' + net, c, r + .0025, { seg: big ? 20 : 14, us: big ? 3 : 2, vs: big ? .72 : .42 }); lay(c, r, own, net);
+  const go = (net, c, r, way) => { const big = r > .08; arrows('flow' + net, c, r + .0025, { seg: big ? 20 : 14, us: big ? 3 : 2, vs: big ? .72 : .42 }, way); };
+  const line = (net, p, r, R, own, way) => { const c = route(p, R, 4), m = net === 'S' ? 'blue' : 'red', big = r > .08; pipe(m, c, r, { seg: big ? 20 : 14 }); if (way !== undefined) go(net, c, r, way); lay(c, r, own, net);
     if (big) for (let i = 1; i < c.length - 1; i++) bead(m, c[i], add(unit(add(c[i + 1], c[i], -1)), unit(add(c[i], c[i - 1], -1))), r); };
   const align = (p, q, ax) => { const o = [...q]; o[ax] = p[ax]; return o; };
 
@@ -570,14 +594,20 @@ function firstFloor() {
     S: [[As[0], TOPP1, As[2]], As, [xs, y, As[2]], [xs, y, zs], [a4(2046, 0)[0], y, zs], [a4(2046, 0)[0], y, ms], [bm(332, 0)[0], y, ms], [bm(332, 0)[0], y, bm(0, 913)[2]], [b4(168, 0)[0], y, bm(0, 913)[2]], [b4(168, 0)[0], y, ys], [bs, y, ys], [bs, y, Bs[2]], Bs, [Bs[0], TOPP1, Bs[2]]],
     R: [[Ar[0], TOPP1, Ar[2]], Ar, [xr, y, Ar[2]], [xr, y, a3(0, 40)[2] - .37], [a3(598, 0)[0], y, a3(0, 40)[2] - .37], [a3(598, 0)[0], y, a3(0, 108)[2]], [xr, y, a3(0, 108)[2]], [xr, y, zr], [a4(2097, 0)[0], y, zr], [a4(2097, 0)[0], y, mr], [bm(320, 0)[0], y, mr], [bm(320, 0)[0], y, bm(0, 933)[2]], [b4(107, 0)[0], y, bm(0, 933)[2]], [b4(107, 0)[0], y, yr], [b3(299, 0)[0], y, yr],
       [b3(299, 0)[0], y, b3(0, 2025)[2]], [b3(276, 0)[0], y, b3(0, 1985)[2]], [b3(276, 0)[0], y, b3(0, 1890)[2]], [br, y, b3(0, 1845)[2]], [br, y, b3(0, 255)[2]], [b3(236, 0)[0], y, b3(0, 255)[2]], [b3(236, 0)[0], y, b2(0, 1985)[2]], [br, y, b2(0, 1985)[2]], [br, y, b2(0, 205)[2]], [b2(283, 0)[0], y, b2(0, 135)[2]], [b2(283, 0)[0], y, b1(0, 940)[2]], [b1(1453, 0)[0], y, b1(0, 890)[2]], [b1(1453, 0)[0], y, Br[2]], Br, [Br[0], TOPP1, Br[2]]] };
-  for (const [net, R] of [['S', .2], ['R', .15]]) {            // each side has its own chiller, so the water of the two sides meets in the middle of the corridor
-    const L = ring[net], i = L.findIndex((p, k) => k && L[k - 1][0] < 0 && p[0] > 0), mid = [0, MY, L[i][2]], halves = [[...L.slice(0, i), mid], [...L.slice(i).reverse(), mid]]; for (const h of halves) line(net, net === 'S' ? h : h.reverse(), MR, R, 'ring');
+  const HALF = [], TEES = { S: [], R: [] };                    // the ring in its two halves, side A first, each drawn the way its water runs when everything is in service
+  for (const [net, R] of [['S', .2], ['R', .15]]) {
+    const L = ring[net], i = L.findIndex((p, k) => k && L[k - 1][0] < 0 && p[0] > 0), mid = [0, MY, L[i][2]]; [[...L.slice(0, i), mid], [...L.slice(i).reverse(), mid]].forEach((h, s) => { if (net === 'R') h.reverse(); line(net, h, MR, R, 'ring'); HALF.push([net, h, R, s === (net === 'S' ? 0 : 1) ? 1 : -1]); });
   }
+  const ringArrows = () => { for (const [net, h, R, way] of HALF) {      // way 1: drawn from side A to side B. Between two units the water is that of the valve on that side of the unit before.
+    const c = route(h, R, 4), at = T => { let s = 0, m = 9, u; for (let i = 0; i < c.length - 1; i++) { const d = add(c[i + 1], c[i], -1), l = Math.hypot(...d), t = Math.max(0, Math.min(l, dot(add(T, c[i], -1), unit(d)))), g = Math.hypot(...add(T, add(c[i], unit(d), t), -1)); if (g < m) { m = g; u = s + t; } s += l; } return m < .01 ? u : null; };
+    const on = TEES[net].map(t => ({ ...t, u: at(t.T) })).filter(t => t.u !== null).sort((p, q) => p.u - q.u), v = (t, i) => (way > 0 ? '' : '-') + t.v[i];
+    go(net, c, MR, [[v(on[0], way > 0 ? 0 : 1), on[0].T], ...on.map((t, i) => [v(t, way > 0 ? 1 : 0), i + 1 < on.length ? on[i + 1].T : undefined])]);
+  } };
   const onRing = (net, p) => { let b, m = 9; const L = ring[net]; for (let i = 1; i < L.length - 2; i++) { const u = add(L[i + 1], L[i], -1), l = Math.hypot(...u), t = Math.max(0, Math.min(l, dot(add(p, L[i], -1), unit(u)))), q = add(L[i], unit(u), t), d = Math.hypot(q[0] - p[0], q[2] - p[2]); if (d < m) { m = d; b = { q, u: unit(u) }; } } return b; };
 
   let g; const spot = (tag, p) => g.spots.push({ tag, p });
   const disc = (p, n, r, h, own) => { const [A, B] = basis(unit(n)); for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; cap(p, add(add(p, A, (r - h) * Math.cos(t)), B, (r - h) * Math.sin(t)), h, own); } };
-  const valve = (tag, p, along, face, k) => { inFrame(p, along, face, butterfly, k); spot(tag, add(p, unit(face), .27 * k)); disc(p, along, .148 * k, .078 * k, tag); const h = add(p, unit(face), .27 * k); cap(p, h, .03 * k, tag); cap(h, add(h, unit(along), .33 * k), .025 * k, tag); };
+  const valve = (tag, p, along, face, k) => { NOW = tag; inFrame(p, along, face, butterfly, k); NOW = ''; spot(tag, add(p, unit(face), .27 * k)); disc(p, along, .148 * k, .078 * k, tag); const h = add(p, unit(face), .27 * k); cap(p, h, .03 * k, tag); cap(h, add(h, unit(along), .33 * k), .025 * k, tag); };
   const wheel = (tag, p, along, face, r) => { inFrame(p, along, face, () => ball(r)); spot(tag, add(p, unit(face), r + .12)); cap(p, p, r * 1.5, tag); cap(p, add(p, unit(face), r + .13), .03, tag); disc(add(p, unit(face), r + .118), face, .057, .008, tag); };
   const hose = (p, d, r) => { const l = .17; turn('rubber', add(p, d, -l / 2), d, [[0, r * .9], [.03, r * .9], [.045, r * 1.04], [.125, r * 1.04], [.14, r * .9], [l, r * .9]], 18, true); for (const q of [-1, 1]) cyl('zinc', add(p, d, q * .07 - .012), add(p, d, q * .07 + .012), r * 1.06, 18); };
   const near = (P, p) => { let b, m = 9; for (let i = 0; i < P.length - 1; i++) { const u = add(P[i + 1], P[i], -1), l = Math.hypot(...u); if (l < .01 || Math.abs(u[1]) > .5 * l) continue; const t = Math.max(0, Math.min(l, dot(add(p, P[i], -1), unit(u)))), q = add(P[i], unit(u), t), d = Math.hypot(q[0] - p[0], q[2] - p[2]); if (d < m) { m = d; b = { q, u: unit(u) }; } } return b; };
@@ -590,7 +620,7 @@ function firstFloor() {
     g.box = [[A[0], FL, A[2]], [B[0], FL + 1.97, B[2]]]; g.pin = [(A[0] + B[0]) / 2, FL + 1.97, (A[2] + B[2]) / 2]; const c = [(A[0] + B[0]) / 2, FL + 1.99, (A[2] + B[2]) / 2]; spot('CRAH-WC-' + name, c);
     const path = {}; for (const net of ['S', 'R']) {
       const P = lay0(o[net]), tee = onRing(net, P[0]), T = [tee.q[0], MY, tee.q[2]]; for (let i = 1; i < P.length; i++) { const ax = Math.abs(P[i][0] - P[i - 1][0]) > Math.abs(P[i][2] - P[i - 1][2]) ? 2 : 0; if (i === 1) P[0] = [T[0], BY, T[2]]; P[i] = align(P[i - 1], P[i], ax); }
-      path[net] = P; const L = [T, ...P, [P[P.length - 1][0], FL + .02, P[P.length - 1][2]]]; line(net, net === 'S' ? L : [...L].reverse(), r, .07, own);
+      path[net] = P; const L = [T, ...P, [P[P.length - 1][0], FL + .02, P[P.length - 1][2]]]; const me = 'CRAH-WC-' + name, both = `${me} IV-1F-${s}-CHWB-${n2(k + 1)}`, cut = near(P, f(...o.by[net === 'S' ? 0 : o.by.length - 1])).q; line(net, net === 'S' ? L : [...L].reverse(), r, .07, own, net === 'S' ? [[both, cut], [me]] : [[me, cut], [both]]); TEES[net].push({ T, v: [t('CHW' + net, 1), t('CHW' + net, 3)] });
       cyl(net === 'S' ? 'blue' : 'red', [T[0], MY + MR - .012, T[2]], [T[0], MY + MR + .03, T[2]], r * 1.55, 18, r * 1.05);   // weldolet on the ring
       for (const [i, x, z, face] of o['v' + net]) { const q = onRing(net, x.at || f(x, z)), d = add(T, q.q, -1); valve(t('CHW' + net, i), [q.q[0], MY, q.q[2]], mul(q.u, Math.sign(dot(d, q.u)) || 1), face, .84); }
       const [ix, iz, iface] = o['i' + net], q = near(P, f(ix, iz)), along = mul(q.u, -1); (r > .05 ? (a, b, c, d) => valve(a, b, c, d, .5) : (a, b, c, d) => wheel(a, b, c, d, r))(t('CHW' + net, 2), q.q, along, iface);
@@ -601,7 +631,7 @@ function firstFloor() {
     const [sx, sz] = o.st, q = near(path.S, f(sx, sz)); inFrame(q.q, q.u, UP, () => inFrameIn([0, 0, 0], [1, 0, 0], strainerDown), r / .115); spot(`ST-1F-${s}-CHWS-${n2(k + 1)}`, add(q.q, UP, r + .01)); cap(q.q, q.q, .15 * r / .115, 'ST' + name); cap(q.q, add(add(q.q, q.u, .145 * r / .115), UP, -.21 * r / .115), .1 * r / .115, 'ST' + name);
     const Y = lay0(o.by); { const s0 = near(path.S, Y[0]).q, s1 = near(path.R, Y[Y.length - 1]).q; Y[0] = s0; for (let i = 1; i < Y.length; i++) Y[i] = align(Y[i - 1], i === Y.length - 1 ? s1 : Y[i], Math.abs(o.by[i][0] - o.by[i - 1][0]) > Math.abs(o.by[i][1] - o.by[i - 1][1]) ? 2 : 0);
       const V = near(Y, f(...o.bv)), iV = Y.findIndex((p, i) => i < Y.length - 1 && dot(add(V.q, p, -1), V.u) >= -.001 && dot(add(Y[i + 1], V.q, -1), V.u) >= -.001 && Math.hypot(...cross(add(V.q, p, -1), V.u)) < .01);
-      pipe('blue', route([...Y.slice(0, iV + 1), V.q], .07, 4), r, { seg: 14 }); pipe('red', [V.q, ...Y.slice(iV + 1)], r, { seg: 14 }); lay(route(Y, .07, 4), r, own, 'B'); const tag = `IV-1F-${s}-CHWB-${n2(k + 1)}`; if (r > .05) valve(tag, V.q, V.u, o.bv2, .42); else wheel(tag, V.q, V.u, o.bv2, r); }
+      const tag = `IV-1F-${s}-CHWB-${n2(k + 1)}`; for (const [m, net, c] of [['blue', 'S', route([...Y.slice(0, iV + 1), V.q], .07, 4)], ['red', 'R', [V.q, ...Y.slice(iV + 1)]]]) { pipe(m, c, r, { seg: 14 }); go(net, c, r, tag); } lay(route(Y, .07, 4), r, own, 'B'); if (r > .05) valve(tag, V.q, V.u, o.bv2, .42); else wheel(tag, V.q, V.u, o.bv2, r); }
     g.see = [g.box[0], g.box[1]]; [g.wide, g.tall] = o.eye;
   };
   const D65 = .054, D50 = .047, D40 = .042;
@@ -640,7 +670,7 @@ function firstFloor() {
   unitAt('LV-B-01', 2, 17, 2, D50, 2, b1, { box: [1497, 338, 1815, 500], front: N, eye: [[-128, 50], [-120, 56]], S: [[760, 756], [760, 225], [1796, 225], [1796, 366]], R: [[822, 673], [822, 309], [1732, 309], [1732, 414], [1796, 414], [1796, 387]], vS: [[1, 831, 756, S], [3, 624, 756, S]], vR: [[1, 875, 673, N], [3, 610, 673, N]], iS: [760, 436, W], iR: [822, 432, E], by: [[760, 604], [822, 604]], bv: [791, 604], bv2: N, st: [760, 362], pS: [1734, 225, N], tS: [1684, 225, N], pR: [1690, 309, N], tR: [1630, 309, N], hS: [1796, 293], hR: [1732, 360] });
   function inA(from, x, z) { const p = from(x, z); return [{ at: p }, 0]; }
 
-  const out = { bins, groups: units, caps }; bins = keep; return out;
+  ringArrows(); const out = { bins, groups: units, caps }; bins = keep; FLOORED = 0; return out;
 }
 
 /* ============================================================ three.js scene */
@@ -730,11 +760,25 @@ const mats = {
   wall: S('#b9b4a8', .9, 0), wallTop: S('#9a9b97', .95, 0), door: S('#59656f', .5, .3), tank: S('#c4cacf', .30, .45), pump: S('#b3201b', .38, .1), vrf: S('#d5d4cc', .5, .05), breaker: S('#cfd3d5', .45, .1), dosing: S('#2f6db3', .5, 0), screen: S('#123a5c', .25, 0, { emissive: C('#1d6fae') }),
   fanNeck: S(PAINT, .46, .05), fanRing: S('#1a1d20', .5, .05), fanWell: S('#07090a', 1, 0), fanHub: S('#3a4147', .45, .3), blade: S('#6f7a83', .42, .25, { side: THREE.DoubleSide })
 };
-const flow = { flowS: arrowT.clone(), flowR: arrowT.clone() };
-for (const k in flow) { flow[k].needsUpdate = true; mats[k] = new THREE.MeshBasicMaterial({ map: flow[k], transparent: true, opacity: .95, depthWrite: false, toneMapped: false }); }
-const geo = b => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); return g; };
+/* The arrows. Each stretch of pipe keeps its place in the pattern, its speed before and after the last change and its colour, so the water can slow down, turn round
+   and start again. s = seconds since the change, m = 1 in the impact check (pipes with still water turn grey), px = size of a screen pixel one metre away. */
+const TURN = 1.3, water = { map: { value: arrowT }, s: { value: 99 }, m: { value: 0 }, px: { value: .001 } }, FLOWS = [];
+mats.flowS = mats.flowR = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: water,
+  vertexShader: `attribute vec4 way; uniform float s; varying vec2 u; varying float a, c;
+    void main(){ float T=${TURN.toFixed(2)}, k=clamp(s/T,0.,1.), e=k*k*(3.-2.*k), v=mix(way.y,way.z,e), p=way.x+way.y*s+(way.z-way.y)*(s<T?T*(k*k*k-.5*k*k*k*k):s-.5*T);
+      u=vec2(uv.x,(v<0.?-1.:1.)*(uv.y-fract(p))); a=smoothstep(.05,.34,abs(v)); c=mix(mod(way.w,2.),floor(way.w*.5),e); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D map; uniform float m; varying vec2 u; varying float a, c;
+    void main(){ float w=texture2D(map,u).a*a*.95, g=(1.-a)*m*.72, o=w+g*(1.-w); if(o<.004) discard; gl_FragColor=vec4((mix(vec3(1.),vec3(1.,.82,.28),c)*w+vec3(.33,.39,.44)*g*(1.-w))/o,o); }` });
+/* an amber edge round the pipes whose water changed direction or started, the same width on screen from near and from far */
+mats.halo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, uniforms: water,
+  vertexShader: `attribute vec4 way; uniform float s, m, px; varying float c;
+    void main(){ float k=clamp(s/${TURN.toFixed(2)},0.,1.); c=m*mix(mod(way.w,2.),floor(way.w*.5),k*k*(3.-2.*k)); vec4 v=modelViewMatrix*vec4(position,1.); v.xyz+=normalMatrix*normal*c*2.6*px*-v.z; gl_Position=projectionMatrix*v; }`,
+  fragmentShader: `varying float c; void main(){ if(c<.01) discard; gl_FragColor=vec4(1.,.72,.14,c*.95); }` });
+const geo = b => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
+  if (b.w) { const way = new THREE.BufferAttribute(new Float32Array(b.w.length * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('way', way); FLOWS.push({ of: Uint16Array.from(b.w), way }); } return g; };
 const many = new Set(['fanNeck', 'fanRing', 'fanWell', 'fanHub', 'blade']);
-const show = (k, g, mat, m4) => { const m = new THREE.Mesh(g, mat); m.castShadow = !/^(flow|roof|tag|screen|sheet|slab|glass|cap|leaf|aisle|led)/.test(k); m.receiveShadow = !/^flow/.test(k); if (m4) m.matrix.copy(m4); m.matrixAutoUpdate = false; if (/^flow/.test(k)) m.renderOrder = 2; if (k === 'glass' || k === 'leaf' || k === 'aisle') m.renderOrder = 4; if (k === 'cap') m.renderOrder = 5; world.add(m); };
+const halos = [];
+const show = (k, g, mat, m4) => { const m = new THREE.Mesh(g, mat); m.castShadow = !/^(flow|roof|tag|screen|sheet|slab|glass|cap|leaf|aisle|led)/.test(k); m.receiveShadow = !/^flow/.test(k); if (m4) m.matrix.copy(m4); m.matrixAutoUpdate = false; if (/^flow/.test(k)) { m.renderOrder = 2; const h = new THREE.Mesh(g, mats.halo); h.matrixAutoUpdate = false; h.renderOrder = 2; h.visible = false; halos.push(h); world.add(h); } if (k === 'glass' || k === 'leaf' || k === 'aisle') m.renderOrder = 4; if (k === 'cap') m.renderOrder = 5; world.add(m); };
 for (const k in roofBins) show(k, geo(roofBins[k]), mats[k]);
 const seat = CH.map(c => new THREE.Matrix4().set(0, 0, 1, c.x, 0, 1, 0, 0, -1, 0, 0, c.z, 0, 0, 0, 1)), M = new THREE.Matrix4(), V1 = new THREE.Vector3(), Q0 = new THREE.Quaternion(), inst = {};
 for (const k in chBins) if (!many.has(k)) { const g = geo(chBins[k]); seat.forEach((m, i) => show(k, g, k === 'tag' ? new THREE.MeshStandardMaterial({ map: tagTs[i], roughness: .4 }) : mats[k], m)); }
@@ -742,7 +786,17 @@ const fans = []; CH.forEach(c => { for (let i = 0; i < 10; i++) for (const z of 
 const put = (t, a) => M.compose(V1.set(t[0], t[1], t[2]), Q0.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), new THREE.Vector3(t[3], t[3], t[3]));
 for (const k of many) { const m = inst[k] = new THREE.InstancedMesh(geo(chBins[k]), mats[k], fans.length); m.castShadow = k === 'fanRing' || k === 'fanNeck'; m.receiveShadow = true; m.frustumCulled = false; fans.forEach((t, i) => m.setMatrixAt(i, put(t, 0))); world.add(m); }
 { const g = new THREE.CircleGeometry(.5, 32); g.rotateX(-Math.PI / 2); g.translate(0, .346, 0); const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: guardT, transparent: true, depthWrite: false, roughness: .5, side: THREE.DoubleSide }), fans.length); m.frustumCulled = false; fans.forEach((t, i) => m.setMatrixAt(i, put(t, 0))); m.renderOrder = 1; world.add(m); }
-const spin = t => { fans.forEach((f, i) => inst.blade.setMatrixAt(i, put(f, -(t * 7.4 + i * 1.7)))); inst.blade.instanceMatrix.needsUpdate = true; };
+const run = [1, 1, 1], angle = [0, 0, 0], want = [1, 1, 1]; let spun = 0;      // chiller 1, chiller 2, the small units: how fast the fans turn now and what they are going to
+const spin = t => { const d = Math.max(0, t - spun); spun = t; run.forEach((r, k) => { run[k] = r + Math.max(-d / 1.8, Math.min(d / 1.8, want[k] - r)); angle[k] += d * 7.4 * run[k]; }); fans.forEach((f, i) => inst.blade.setMatrixAt(i, put(f, -(angle[i < 20 ? 0 : i < big ? 1 : 2] + i * 1.7)))); inst.blade.instanceMatrix.needsUpdate = true; air.on.value.set(run[0], run[1]); };
+
+/* levers of the hand valves: along the pipe when open, across it when closed */
+const turns = LEVERS.map(() => 0), hands = []; let leverGeo = null;
+function hang() {                                             // hangs the levers of one level in the picture
+  if (!leverGeo) { const keep = bins; bins = {}; leverShape(); leverGeo = bins; bins = keep; }
+  const list = LEVERS.map((l, i) => i).filter(i => LEVERS[i].floor === levels.indexOf(world)), meshes = Object.keys(leverGeo).map(k => { const m = new THREE.InstancedMesh(geo(leverGeo[k]), mats[k], list.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; world.add(m); return m; }); hands.push({ list, meshes }); swing(hands[hands.length - 1]);
+}
+function swing(h) { h.list.forEach((l, i) => { const [o, x, y, z] = LEVERS[l].F, a = (turns[l] || 0) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), X = add(mul(x, c), z, -s), Z = add(mul(x, s), z, c); M.set(X[0], y[0], Z[0], o[0], X[1], y[1], Z[1], o[1], X[2], y[2], Z[2], o[2], 0, 0, 0, 1); for (const m of h.meshes) m.setMatrixAt(i, M); }); for (const m of h.meshes) m.instanceMatrix.needsUpdate = true; }
+hang();
 
 /* soft contact shadows, drawn once */
 const shade = (x0, x1, z0, z1, y, blur, a) => {
@@ -759,19 +813,19 @@ const noiseT = tex(256, 256, (g, w, h) => {                   // soft vertical s
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 150; i++) { const x = rnd() * w, y = rnd() * h, a = 5 + rnd() * 13, b = 34 + rnd() * 74, k = .10 + rnd() * .22; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { g.save(); g.translate(x + dx, y + dy); g.scale(a, b); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, `rgba(255,255,255,${k})`); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(-1, -1, 2, 2); g.restore(); } }
 }, { encoding: THREE.LinearEncoding });
-const air = { t: { value: 0 }, n: { value: noiseT } };
+const air = { t: { value: 0 }, n: { value: noiseT }, on: { value: new THREE.Vector2(1, 1) } };      // on: a stopped chiller moves no air
 {
   const R = 2.15, g = new THREE.CylinderGeometry(1, 1, 1, 36, 18, true); g.translate(0, .5, 0);
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: air,
-    vertexShader: `uniform float t; varying vec2 w; varying float h,e;
-      void main(){ vec4 o=instanceMatrix*vec4(0.,0.,0.,1.); float id=o.x*1.7+o.z*3.1; h=position.y; float r=mix(.43,.70,pow(h,.8));
+    vertexShader: `uniform float t; uniform vec2 on; varying vec2 w; varying float h,e,l;
+      void main(){ vec4 o=instanceMatrix*vec4(0.,0.,0.,1.); float id=o.x*1.7+o.z*3.1; h=position.y; l=o.x<0.?on.x:on.y; float r=mix(.43,.70,pow(h,.8));
         vec3 p=vec3(position.x*r,h*${R.toFixed(2)},position.z*r); p.x+=(-.34*h+.07*sin(h*5.-t*1.6+id))*h; p.z+=.06*sin(h*4.-t*1.3+id*2.)*h;
         vec4 v=viewMatrix*(o+vec4(p,0.)); vec3 n=normalize(mat3(viewMatrix)*vec3(position.x,.12,position.z)); e=abs(dot(n,normalize(-v.xyz)));
         w=vec2(uv.x*2.+id*.13,h*.62-t*.30+id*.21); gl_Position=projectionMatrix*v; }`,
-    fragmentShader: `uniform sampler2D n; varying vec2 w; varying float h,e;
-      void main(){ float k=texture2D(n,w).r*.75+texture2D(n,w*vec2(1.7,1.9)+.37).r*.45; float up=max(0.,1.-h), a=smoothstep(.02,.26,h)*up*sqrt(up)*pow(max(e,0.),1.7)*(.13+k*.42);
-        gl_FragColor=vec4(mix(vec3(1.,.74,.54),vec3(1.,.93,.86),smoothstep(.05,.7,h)),min(a,.36)); }`
+    fragmentShader: `uniform sampler2D n; varying vec2 w; varying float h,e,l;
+      void main(){ if(l<.01) discard; float k=texture2D(n,w).r*.75+texture2D(n,w*vec2(1.7,1.9)+.37).r*.45; float up=max(0.,1.-h), a=smoothstep(.02,.26,h)*up*sqrt(up)*pow(max(e,0.),1.7)*(.13+k*.42);
+        gl_FragColor=vec4(mix(vec3(1.,.74,.54),vec3(1.,.93,.86),smoothstep(.05,.7,h)),min(a,.36)*l); }`
   });
   const q = new THREE.InstancedMesh(g, m, big); q.frustumCulled = false; q.renderOrder = 5; fans.slice(0, big).forEach(([x, , z], i) => q.setMatrixAt(i, M.makeTranslation(x, TOP + .30, z))); world.add(q);
 }
@@ -782,10 +836,10 @@ const air = { t: { value: 0 }, n: { value: noiseT } };
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const at = (k, a) => g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(a), 3)); at('a', A); at('b', B); at('q', P); g.instanceCount = A.length / 3;
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: air,
-    vertexShader: `attribute vec3 a,b,q; uniform float t; varying float s,u; varying vec2 w;
-      void main(){ u=position.x; s=position.y; vec4 p=modelViewMatrix*vec4(mix(a,b,u),1.), p1=modelViewMatrix*vec4(b,1.), p0=modelViewMatrix*vec4(a,1.);
+    vertexShader: `attribute vec3 a,b,q; uniform float t; uniform vec2 on; varying float s,u,l; varying vec2 w;
+      void main(){ u=position.x; s=position.y; l=a.x<0.?on.x:on.y; vec4 p=modelViewMatrix*vec4(mix(a,b,u),1.), p1=modelViewMatrix*vec4(b,1.), p0=modelViewMatrix*vec4(a,1.);
         vec2 d=normalize(p1.xy/-p1.z-p0.xy/-p0.z); p.xy+=vec2(-d.y,d.x)*s*mix(q.y,q.z,smoothstep(0.,.8,u)); w=vec2(s*.11+q.x,u*.9-t*.42+q.x); gl_Position=projectionMatrix*p; }`,
-    fragmentShader: `uniform sampler2D n; varying float s,u; varying vec2 w; void main(){ float k=texture2D(n,w).r; float e=1.-s*s; gl_FragColor=vec4(.70,.88,1.,e*e*smoothstep(0.,.42,u)*(1.-smoothstep(.84,1.,u))*(.10+k*.85)*.85); }`
+    fragmentShader: `uniform sampler2D n; varying float s,u,l; varying vec2 w; void main(){ float k=texture2D(n,w).r; float e=1.-s*s; gl_FragColor=vec4(.70,.88,1.,e*e*smoothstep(0.,.42,u)*(1.-smoothstep(.84,1.,u))*(.10+k*.85)*.85*l); }`
   });
   const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 5; world.add(q);
 }
@@ -844,7 +898,7 @@ function openFloor() {
   for (const z of [FLOOR[2][1], FLOOR[2][3]]) { edge(FLOOR[2][0], z, FLOOR[2][2], z); wall(FLOOR[2][0], z, FLOOR[2][2], z); }
   const tileT = tex(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = 'rgba(206,222,234,.13)'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(232,241,247,.55)'; g.lineWidth = 5; g.strokeRect(0, 0, w, w); }); tileT.repeat.set(1 / .6, 1 / .6);
   mats.sheet = new THREE.MeshBasicMaterial({ map: tileT, transparent: true, depthWrite: false, toneMapped: false }); for (const [x0, z0, x1, z1] of FLOOR) quad('sheet', [x0, FL, z0], [x1, FL, z0], [x1, FL, z1], [x0, FL, z1], UP1);
-  for (const b of [bins, f.bins]) for (const k in b) show(k, geo(b[k]), mats[k]); breeze(PUFFS, DRIFTS); bins = keep; world = was; addPins();
+  for (const b of [bins, f.bins]) for (const k in b) show(k, geo(b[k]), mats[k]); breeze(PUFFS, DRIFTS); hang(); bins = keep; world = was; addPins(); stream();
 }
 /* air in the data halls: the same smoke as over the chillers, wide and thin, no lines.
    puffs = soft columns [o base, r radius below and above, h height, st stretch along the row, lean sideways at the top, hot, a strength, dir 1 up or -1 drawn down]
@@ -885,13 +939,13 @@ const UP1 = [0, 1, 0];
 /* ================================================================== camera */
 const D2R = Math.PI / 180, V = p => new THREE.Vector3(...p), view0 = () => ({ az: 0, el: 0, d: 20, t: new THREE.Vector3() });
 const cam = view0(), home = view0(), near = view0(), q = c => root.querySelector(c), headBox = q('.nh-head'), title = headBox.querySelector('h1'), words = headBox.querySelector('p'), note = q('.nh-foot p'), backBtn = q('.nh-back'), first = [title.textContent, words.textContent, note.textContent];
-let focus = null;                                             // the group in close-up, null for the whole roof
+let focus = null, trial = false, picks = [];                  // the group in close-up, null for the whole roof; the impact check and what is closed in it
 const frames = [[[-25.7, 1, 9.6], [25.75, 1, 9.6], [-25.7, 0, 45.5], [25.75, 0, 45.5], [-20.7, 5.4, 13], [20.8, 5.4, 13]].map(V), [[-25.2, .3, 9.5], [25.2, .3, 9.5], [-25.2, .3, 44.5], [25.2, .3, 44.5]].map(V)], on = g => (g.floor || 0) === level;
 
 /* names on the whole roof: pins with a stem of fixed height on screen */
 const labelBox = q('.nh-labels'), PIN = { 'Chiller': ['#ffc24b', 58], 'Pumps': ['#ff7a6b', 22], 'Cold water tank': ['#dfe6ec', 26] };
 const makePins = L => [...L].sort((a, b) => (a.minor || 0) - (b.minor || 0) || b.pin[2] - a.pin[2]).map(g => {
-  const n = document.createElement('a'), [c, h] = g.floor ? [g.hall ? '#9fd3ff' : '#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b></span>`; n.setAttribute('aria-label', g.hall ? `${g.name}: show it close` : `${g.name} ${g.tag}: show its tags`);
+  const n = document.createElement('a'), [c, h] = g.floor ? [g.hall ? '#9fd3ff' : '#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b><em>${g.id.startsWith('CHWP') ? 'both stopped' : /^(CH|TES)/.test(g.id) ? 'stopped' : 'out'}</em></span>`; n.setAttribute('aria-label', g.hall ? `${g.name}: show it close` : `${g.name} ${g.tag}: show its tags`);
   n.addEventListener('click', ev => { ev.preventDefault(); go(g); if (!ev.detail) backBtn.focus({ preventScroll: true }); }); labelBox.append(n); return { g, h, n, v: V(g.pin) };
 }), pins = makePins(GROUPS);
 
@@ -903,17 +957,21 @@ function dress() {                                            // words, buttons 
   root.classList.toggle('in', !!focus); tagBox.textContent = ''; dots.textContent = ''; rows = []; seenKey = '';
   backBtn.hidden = !focus && !touched; backBtn.textContent = focus ? level ? 'Whole floor' : 'Whole roof' : 'Reset view'; for (const p of pins) p.n.hidden = !on(p.g);
   for (const [i, b] of tabs.entries()) b.setAttribute('aria-pressed', i === level);
+  tell(); if (!focus && trial) { title.textContent = 'Impact check'; words.textContent = ''; root.classList.remove('list', 'tight', 'tiny'); return; }
   if (!focus) { [title.textContent, words.textContent, note.textContent] = level ? ['First floor cooling', 'Blue air is cold: it runs under the floor to the cold aisles. Orange air is hot: it goes back to the cooling units.', first[2]] : first; root.classList.remove('list', 'tight', 'tiny'); return; }
   const own = t => /^(CH|CHWP|TES|AS|PU|CD|CRAH)-WC-/.test(t), rest = focus.spots.filter(k => !own(k.tag)), only = rest.every(k => /^(IV|MV|MTWV|CV|FTV)-/.test(k.tag));
-  title.innerHTML = `${focus.name} <span>${focus.tag}</span>`; words.textContent = focus.hall ? '50 racks, two cold aisles. Blue: cold air, about 24 °C. Orange: hot air, about 36 °C.' : `${focus.tag[0].toUpperCase() + focus.tag.slice(1)}: ${rest.length} valves${only ? '' : ' and sensors'}. Tap a tag to open its page.`; note.textContent = focus.hall ? 'Illustration: air paths and aisle doors are assumed.' : 'Illustration, not live readings.';
-  rows = focus.spots.map(k => {
-    const n = document.createElement('a'), c = svg('circle', { r: 4.5 }), x = svg('text', { 'text-anchor': 'middle', dy: '.35em' }); n.className = 'nh-tag' + (own(k.tag) ? ' own' : ''); n.href = options.page ? options.page(k.tag) : '#' + k.tag; if (options.blank) { n.target = '_blank'; n.rel = 'noopener'; } n.draggable = false;
+  title.innerHTML = `${focus.name} <span>${focus.tag}</span>`; words.textContent = focus.hall ? '50 racks, two cold aisles. Blue: cold air, about 24 °C. Orange: hot air, about 36 °C.' : `${focus.tag[0].toUpperCase() + focus.tag.slice(1)}: ${rest.length} valves${only ? '' : ' and sensors'}. Tap a tag to open its page.`; if (!trial) note.textContent = focus.hall ? 'Illustration: air paths and aisle doors are assumed.' : 'Illustration, not live readings.'; else words.textContent = focus.hall ? 'Tap a cooling unit to stop it.' : focus.id.startsWith('PIPES') ? 'Tap a valve to close it.' : 'Tap a valve to close it, or the machine to stop it.';
+  rows = focus.spots.filter(k => !trial || /^IV-|-WC-/.test(k.tag)).map(k => {      // the impact check works with hand valves and machines
+    const n = document.createElement(trial ? 'button' : 'a'), c = svg('circle', { r: 4.5 }), x = svg('text', { 'text-anchor': 'middle', dy: '.35em' }); n.className = 'nh-tag' + (own(k.tag) ? ' own' : ''); n.draggable = false;
+    if (trial) { n.type = 'button'; n.addEventListener('click', () => act(k.tag)); } else { n.href = options.page ? options.page(k.tag) : '#' + k.tag; if (options.blank) { n.target = '_blank'; n.rel = 'noopener'; } }
     n.innerHTML = `<i></i><small>${NAMES[k.tag.split('-')[0]]}</small><b>${k.tag}</b>`; tagBox.append(n); dots.append(c, x); const r = { tag: k.tag, n, c, nt: x, v: V(k.p), own: own(k.tag) };
     for (const [e, on] of [['mouseenter', 1], ['mouseleave', 0], ['focus', 1], ['blur', 0]]) n.addEventListener(e, () => hot(on ? r : null)); return r;
   });
+  if (trial) mark();
 }
 function hot(r) { for (const k of rows) { k.n.classList.toggle('hot', k === r); k.c.classList.toggle('hot', k === r); } }
 
+const ABOVE = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
 let W = 0, H = 0, sized = '', lid = 0;                                     // lid: labels stay below this line while the title is showing
 const dirOf = (az, el) => new THREE.Vector3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)), axes = (az, el) => { const d = dirOf(az, el), r = new THREE.Vector3(d.z, 0, -d.x).normalize(); return [d, r, new THREE.Vector3().crossVectors(d, r)]; };
 function layout() {
@@ -921,15 +979,16 @@ function layout() {
   if (sized !== W + 'x' + H + '@' + ratio) { sized = W + 'x' + H + '@' + ratio; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); }
   const a = W / H, tall = a < .8; camera.aspect = a; camera.fov = tall ? 34 : 25; camera.updateProjectionMatrix();
   if (focus) { root.classList.toggle('list', W < 620); root.classList.remove('tight', 'tiny'); }
-  const at = root.getBoundingClientRect(), rel = c => { const r = q(c).getBoundingClientRect(); return { top: r.top - at.top, bottom: r.bottom - at.top, right: r.right - at.left }; }, head = rel('.nh-head'), foot = rel('.nh-foot'), over = head.top < H / 3;
-  if (!focus || home.d === 20 || home.of !== level) whole(tall, head, foot, over); if (focus) { shelve(head, foot, over); closeUp(); }
+  if (trial) root.style.setProperty('--foot', q('.nh-foot').offsetHeight + 'px');
+  const at = root.getBoundingClientRect(), rel = c => { const r = q(c).getBoundingClientRect(); return { top: r.top - at.top, bottom: r.bottom - at.top, right: r.right - at.left }; }, head = rel('.nh-head'), foot = rel('.nh-foot'), over = ABOVE.matches;      // over: the words stand above the picture, not beside it
+  if (!focus || home.d === 20 || home.of !== level + (trial ? 2 : 0)) whole(tall, head, foot, over); if (focus) { shelve(head, foot, over); closeUp(); }
 }
 function whole(tall, head, foot, over) {                      // the whole roof beside the title and the buttons
-  const a = W / H; home.of = level; home.az = (level ? tall ? 0 : 64 : tall ? 14 : 66) * D2R; home.el = (level ? tall ? 60 : 46 : tall ? 46 : 36) * D2R; lid = over ? head.bottom - 2 : -2;
-  const x0 = tall ? -.97 : -.94, x1 = -x0; let y1 = over ? 1 - 2 * (head.bottom + 14) / H : .95, y0 = over ? -1 + 2 * (H - foot.top + 12) / H : -.92;
-  if (y1 - y0 < 1.05) { y1 = Math.min(.95, Math.max(y1, y0 + 1.05)); y0 = y1 - 1.05; }   // very short windows: let the picture run under the words
-  const mine = pins.filter(p => on(p.g)); for (const p of mine) { p.stem = Math.round(p.h * (over ? .8 : 1) * Math.min(1, H / 700)); p.now = 0; p.w = p.n.lastChild.offsetWidth; }
-  const spots = frames[level].map(v => [v, 0, 0]).concat(mine.filter(p => !p.g.minor).map(p => [p.v, 0, Math.min(.3 * (y1 - y0), 2 * (p.stem + 36) / H), tall ? 0 : p.w / W]));
+  const a = W / H; home.of = level + (trial ? 2 : 0); home.az = (tall && trial ? 80 : level ? tall ? 0 : 64 : tall ? 14 : 66) * D2R; home.el = (tall && trial ? 52 : level ? tall ? 60 : 46 : tall ? 46 : 36) * D2R;      // on a phone the check leaves a low window: the long side lies across it lid = over ? head.bottom - 2 : -2;
+  const side = trial && !over, x1 = tall ? .97 : .94, x0 = side ? 2 * (head.right + 24) / W - 1 : -x1; let y1 = over ? 1 - 2 * (head.bottom + 14) / H : .95, y0 = over ? -1 + 2 * (H - foot.top + 12) / H : -.92;
+  const least = trial ? .8 : 1.05; if (y1 - y0 < least) { y1 = Math.min(.95, Math.max(y1, y0 + least)); y0 = y1 - least; }   // very short windows: let the picture run under the words
+  const mine = pins.filter(p => on(p.g)); for (const p of mine) { p.minor = p.g.minor && !(trial && /^PIPES/.test(p.g.id)) || trial && over && /^TES/.test(p.g.id) && !p.n.classList.contains('dead'); p.n.classList.toggle('minor', !!p.minor); p.n.classList.remove('bare'); p.stem = Math.round(p.h * (over ? .8 : 1) * Math.min(1, H / 700)); p.now = 0; p.w = p.n.lastChild.offsetWidth; }
+  const spots = frames[level].map(v => [v, 0, 0]).concat(mine.filter(p => !p.minor).map(p => [p.v, 0, Math.min(.3 * (y1 - y0), 2 * (p.stem + 36) / H), tall ? 0 : p.w / W]));
   const [d, r, u] = axes(home.az, home.el), tv = Math.tan(camera.fov * D2R / 2), th = tv * a, T = new THREE.Vector3(0, 1, 27); let D = 80;
   for (let k = 0; k < 16; k++) {                                // size and centre the model inside the free area
     let a0 = 9, a1 = -9, b0 = 9, b1 = -9; for (const [p, ex, ey, ew = 0] of spots) { const e = p.clone().sub(T), z = D - e.dot(d), X = e.dot(r) / z / th, Y = e.dot(u) / z / tv; a0 = Math.min(a0, X - ex); a1 = Math.max(a1, X + ew); b0 = Math.min(b0, Y); b1 = Math.max(b1, Y + ey); }
@@ -945,7 +1004,7 @@ function shelve(head, foot, over) {                           // where the label
     size('list'); const c = Math.max(1, Math.min(3, Math.floor((W - 12) / 158))), k = Math.ceil(n / c), h = Math.max(24, Math.min(38, (y1 - y0) * .52 / k)), w = (W - 24 - 8 * (c - 1)) / c, top = y1 - k * h;
     plan = { list, free: [30, y0 + 26, W - 30, top - 26], stay: [13, y0 + 4, W - 13, top - 14] }; rows.forEach((r, i) => { r.X = 12 + Math.floor(i / k) * (w + 8); r.Y = top + (i % k) * h; r.n.style.width = w + 'px'; r.n.style.height = h - 4 + 'px'; r.cx = null; });
   } else {
-    const L1 = over ? y1 : head.top - 14; let w, h, cap, gap = 6; for (const c of ['', 'tight', 'tiny']) { [w, h] = size(c); gap = c === 'tiny' ? 2 : 6; cap = [Math.floor((L1 - y0 + gap) / (h + gap)), Math.floor((y1 - y0 + gap) / (h + gap))]; if (cap[0] + cap[1] >= n && (c || cap[1] * 2 >= n - 1)) break; }
+    const L1 = over ? y1 : head.top - 14; let w, h, cap, gap = 6; for (const c of ['', 'tight', 'tiny']) { [w, h] = size(c); gap = c === 'tiny' ? 2 : 6; cap = [Math.floor((L1 - y0 + gap) / (h + gap)), Math.floor((y1 - y0 + gap) / (h + gap))]; if (trial && n <= cap[1]) { cap[0] = 0; break; } /* in the check all labels stand on the right, clear of the result */ if (cap[0] + cap[1] >= n && (c || cap[1] * 2 >= n - 1)) break; }
     for (const r of rows) r.n.style.height = ''; const x = [16 + w, W - 16 - w]; plan = { x, top: [y0, y0], bot: [L1, y1], cap, h, gap, free: [Math.max(x[0] + 34, over ? 0 : Math.min(W * .3, head.right - 10)), y0 + 22, x[1] - 34, y1 - 22] };
   }
   for (const r of rows) { r.side = null; r.cx = r.cy = null; } seenKey = '';
@@ -955,7 +1014,7 @@ function closeUp() {                                          // camera for the 
   const F = [x0 / W * 2 - 1, 1 - y1 / H * 2, x1 / W * 2 - 1, 1 - y0 / H * 2], E = plan.list ? [-.96, F[1], .96, F[3]] : [-.98, -.97, .98, .97], pts = rows.map(k => [k.v, F]).concat((focus.see || []).map(p => [V(p), focus.hall ? [F[0], plan.list ? F[1] : -.95, F[2], F[3]] : E])), T = rows.reduce((t, k) => t.addScaledVector(k.v, 1 / rows.length), new THREE.Vector3()); let D = 18;
   for (let k = 0; k < 30; k++) {
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [p, B] of pts) { const e = p.clone().sub(T), z = Math.max(.5, D - e.dot(d)), X = e.dot(r) / z / th, Y = e.dot(u) / z / tv; a0 = Math.min(a0, X - B[0] + F[0]); a1 = Math.max(a1, X - B[2] + F[2]); b0 = Math.min(b0, Y - B[1] + F[1]); b1 = Math.max(b1, Y - B[3] + F[3]); }
-    D = Math.min(70, Math.max(6, D * Math.pow(Math.max((a1 - a0) / (F[2] - F[0]), (b1 - b0) / (F[3] - F[1])), .8)));
+    D = Math.min(70, Math.max(trial ? 9 : 6, D * Math.pow(Math.max((a1 - a0) / (F[2] - F[0]), (b1 - b0) / (F[3] - F[1])), .8)));
     T.addScaledVector(r, ((a0 + a1) / 2 - (F[0] + F[2]) / 2) * D * th * .8).addScaledVector(u, ((b0 + b1) / 2 - (F[1] + F[3]) / 2) * D * tv * .8);
   }
   near.d = D; near.t.copy(T);
@@ -999,6 +1058,7 @@ const name = () => focus ? focus.id : level ? 'first-floor' : '';
 const P0 = new THREE.Vector3(), onScreen = v => { P0.copy(v).project(camera); return [(P0.x + 1) / 2 * W, (1 - P0.y) / 2 * H, P0.z < 1]; };
 function label() { if (focus) tags(); else names(); }
 function names() {
+  for (const m of marks) { const [x, y, front] = onScreen(m.v), ok = m.floor === level && front && glide < .4 && !(m.pin && m.pin.n.style.opacity === '1' && !m.pin.n.classList.contains('bare')); /* a machine with its name in red needs no cross */ m.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; m.n.style.opacity = ok ? 1 : 0; }
   const done = [], eyes = level ? pins.filter(p => on(p.g)).map(p => { const [x, y] = onScreen(p.v); return { p, l: x - 7, r: x + 7, t: y - 7, b: y + 7 }; }) : [];
   for (const p of pins) if (on(p.g)) {
     const [x, y, front] = onScreen(p.v), ok = front && x > 0 && x < W && y > 0 && y < H + 40 && (touched || intro > .82) && glide < .4, top = root.classList.contains('near') ? -2 : lid;
@@ -1009,7 +1069,7 @@ function names() {
     }
     const left = Math.min(W - 8 - p.w, Math.max(8, x - p.w / 2)); let h = p.stem, hit = false;
     if (ok) for (const b of done) if (left < b.r + 6 && left + p.w > b.l - 6 && y - h > b.t - 6 && y - h - 32 < b.b + 6) { hit = true; h = y - b.t + 6; }
-    const bare = p.g.minor && (!root.classList.contains('near') || hit), show = ok && (bare || y - h - 32 >= top); if (ok && !bare && show) done.push({ l: left, r: left + p.w, t: y - h - 32, b: y - h });
+    const bare = p.minor && (!root.classList.contains('near') || hit), show = ok && (bare || y - h - 32 >= top); if (ok && !bare && show) done.push({ l: left, r: left + p.w, t: y - h - 32, b: y - h });
     p.now = p.now && playing ? p.now + (h - p.now) * .2 : h;
     p.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.n.style.setProperty('--h', (bare ? 0 : p.now).toFixed(1) + 'px'); p.n.lastChild.style.transform = `translateX(${(left - x).toFixed(1)}px)`; p.n.classList.toggle('bare', !!bare); p.n.style.opacity = show ? 1 : 0; p.n.style.visibility = show ? '' : 'hidden';
   }
@@ -1047,10 +1107,10 @@ function spread() {                                           // phone: number b
 function tags() {
   const on = glide < .35; labelBox.classList.toggle('on', on); const key = on + cam.t.toArray().concat(cam.az, cam.el, cam.d, W, H).map(v => typeof v === 'number' ? v.toFixed(4) : v).join(); if (key === seenKey && !busy) return; const moved = key !== seenKey; seenKey = key; busy = false;
   if (moved) { for (const r of rows) { const [x, y, front] = onScreen(r.v); r.x = x; r.y = y; r.ok = front && x > 0 && x < W && y > 0 && y < H; }
-    if (plan.list) { if (!rows[0].num) [...rows].sort((a, b) => (b.own - a.own) || a.y - b.y || a.x - b.x).forEach((r, i) => { r.num = i + 1; }); const o = [...rows].sort((a, b) => a.num - b.num), spots = o.map((r, i) => [rows[i].X, rows[i].Y]); if (!plan.set) { plan.set = 1; o.forEach((r, i) => { [r.X, r.Y] = spots[i]; r.n.firstChild.textContent = r.num; tagBox.append(r.n); }); } spread(); } else solve(); }
+    if (plan.list) { if (!rows[0].num) [...rows].sort((a, b) => (b.own - a.own) || a.y - b.y || a.x - b.x).forEach((r, i) => { r.num = i + 1; }); const o = [...rows].sort((a, b) => a.num - b.num), spots = o.map((r, i) => [rows[i].X, rows[i].Y]); if (!plan.set) { plan.set = 1; o.forEach((r, i) => { [r.X, r.Y] = spots[i]; r.n.firstChild.textContent = r.bad ? '✕' : r.num; tagBox.append(r.n); }); } spread(); } else solve(); }
   let A = ''; const N = v => v.toFixed(1);
   for (const r of rows) {
-    if (plan.list) { r.n.style.transform = `translate(${N(r.X)}px,${N(r.Y)}px)`; r.c.setAttribute('cx', N(r.cx)); r.c.setAttribute('cy', N(r.cy)); r.c.setAttribute('r', 9.5); r.nt.setAttribute('x', N(r.cx)); r.nt.setAttribute('y', N(r.cy)); r.nt.textContent = r.num; if (r.ok) A += `M${N(r.cx)} ${N(r.cy)}L${N(r.x)} ${N(r.y)}`; r.c.style.opacity = r.nt.style.opacity = r.ok ? 1 : 0; continue; }
+    if (plan.list) { r.n.style.transform = `translate(${N(r.X)}px,${N(r.Y)}px)`; r.c.setAttribute('cx', N(r.cx)); r.c.setAttribute('cy', N(r.cy)); r.c.setAttribute('r', 9.5); r.nt.setAttribute('x', N(r.cx)); r.nt.setAttribute('y', N(r.cy)); r.nt.textContent = r.bad ? '✕' : r.num; if (r.ok) A += `M${N(r.cx)} ${N(r.cy)}L${N(r.x)} ${N(r.y)}`; r.c.style.opacity = r.nt.style.opacity = r.ok ? 1 : 0; continue; }
     const X = plan.x[r.k], tx = r.k ? X : X - r.w, k = r.cx === null || !on ? 1 : .24; r.cx = r.cx === null ? tx : r.cx + (tx - r.cx) * k; r.cy = r.cy === null ? r.Y : r.cy + (r.Y - r.cy) * k; if (Math.abs(tx - r.cx) + Math.abs(r.Y - r.cy) > .3) busy = true;
     r.n.style.transform = `translate(${N(r.cx)}px,${N(r.cy - plan.h / 2)}px)`; r.n.classList.toggle('off', !r.ok); r.c.setAttribute('cx', N(r.x)); r.c.setAttribute('cy', N(r.y)); r.c.setAttribute('r', r.own ? 6 : 4.5); r.nt.textContent = ''; r.c.style.opacity = r.ok ? 1 : 0;
     if (r.ok) { const e = r.k ? r.cx : r.cx + r.w, s = r.k ? -12 : 12; A += `M${N(e)} ${N(r.cy)}h${s}L${N(r.x)} ${N(r.y)}`; }
@@ -1090,13 +1150,93 @@ canvas.addEventListener('contextmenu', ev => ev.preventDefault());
 canvas.addEventListener('wheel', ev => { ev.preventDefault(); if (glide > .04) return; cam.d *= Math.exp(Math.sign(ev.deltaY) * Math.min(.18, Math.abs(ev.deltaY) * .0014)); keepIn(); grab(); }, { passive: false });
 canvas.addEventListener('keydown', ev => { const k = { ArrowLeft: [.09, 0, 1], ArrowRight: [-.09, 0, 1], ArrowUp: [0, .06, 1], ArrowDown: [0, -.06, 1], '+': [0, 0, .88], '=': [0, 0, .88], '-': [0, 0, 1.14] }[ev.key]; if (!k) return; ev.preventDefault(); cam.az += k[0]; cam.el += k[1]; cam.d *= k[2]; keepIn(); grab(); });
 
+/* ============================================================== impact check
+   Close a valve or stop a machine: the levers turn, the fans stop and the arrows show where the water goes now. What still has cooling and how the water runs
+   comes from options.check. The same model gives the arrows of the normal picture, with nothing closed. */
+const ask = options.check, usual = ask ? ask([]) : null, state = [], marks = [], EPS = .004, SEEN = .015, LINK = .04; let now = usual, since = -9, swinging = false;
+const sum = (w, r) => w ? w.split(' ').reduce((t, k) => t + (k[0] === '-' ? -(r.q[k.slice(1)] || 0) : r.q[k] || 0), 0) : 0;
+function amount(w) {                                          // [water now, water in normal running]. A trickle in a line that normally stands still doesn't count, least of all in the link on the roof.
+  if (!usual) return w && !/^IV-1F-\d-CHWB|MV-|^-IV-RF-\d-CHWR-02$/.test(w) ? [.5, .5] : [0, 0];
+  const r = sum(w, usual), v = sum(w, now), same = Math.abs(r) > EPS && v * r > 0; return [Math.abs(v) > (same ? EPS : /RF-1-CHW(S-07|R-10)$/.test(w) ? LINK : SEEN) ? v : 0, Math.abs(r) > EPS ? r : 0];
+}
+const newWay = w => { const [v, r] = amount(w); return v !== 0 && v * r <= 0; };
+function stream(jump) {                                       // hands the new speeds and colours to the arrows; they go on from where they are
+  const s = Math.max(0, clock - since), k = Math.min(1, s / TURN), e = k * k * (3 - 2 * k);
+  WAYS.forEach((w, i) => {
+    const [v, r] = amount(w), speed = v ? Math.sign(v) * Math.min(1.6, Math.max(.5, .95 * Math.sqrt(Math.abs(v / (r || .5))))) : 0, c = newWay(w) ? 1 : 0, o = state[i]; if (!o) { state[i] = [0, speed, speed, c, c]; return; }
+    const p = o[0] + o[1] * s + (o[2] - o[1]) * (s < TURN ? TURN * (k ** 3 - .5 * k ** 4) : s - .5 * TURN); state[i] = [p - Math.floor(p), jump ? speed : o[1] + (o[2] - o[1]) * e, speed, jump ? c : o[4], c];
+  });
+  since = clock; for (const f of FLOWS) { const a = f.way.array; for (let i = 0, j = 0; i < f.of.length; i++) { const o = state[f.of[i]]; a[j++] = o[0]; a[j++] = o[1]; a[j++] = o[2]; a[j++] = o[3] + 2 * o[4]; } f.way.needsUpdate = true; } lanes();
+  want[0] = now && now.off.has('CH-WC-01') ? 0 : 1; want[1] = now && now.off.has('CH-WC-02') ? 0 : 1; swinging = true; if (jump) levers(9);
+}
+function levers(dt) {                                         // hand levers on their way to open or closed
+  let busy = false; for (const h of hands) { let some = false; for (const l of h.list) { const t = LEVERS[l].tag, d = (t && now && !now.open(t) ? 1 : 0) - turns[l]; if (d) { turns[l] = Math.abs(d) <= dt / .9 ? turns[l] + d : turns[l] + Math.sign(d) * dt / .9; some = true; } } if (some) { swing(h); busy = true; } }
+  if (swinging && !busy) { swinging = false; renderer.shadowMap.needsUpdate = true; }
+}
+
+/* from far the arrows on a pipe are too small to read, so arrowheads of a fixed size run along the pipes that changed */
+const HEADS = 260, herd = (() => {
+  const g = new THREE.InstancedBufferGeometry(), A = [[0, 1], [-.84, -.78], [0, -.38], [.84, -.78]], at = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(HEADS * k), k).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...A.flatMap(([x, y]) => [x * 1.62, (y + .1) * 1.55 - .1, 0]), ...A.flatMap(([x, y]) => [x, y, 1])], 3)); g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); const o = at('o', 3), w = at('w', 3), e = at('e', 3), l = at('l', 1), half = { value: new THREE.Vector2(1, 1) }, size = { value: 7 };
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { half2: half, size },
+    vertexShader: `attribute vec3 o, w, e; attribute float l; uniform vec2 half2; uniform float size; varying float k, a;
+      vec2 way(vec4 A, vec3 q){ vec4 B=projectionMatrix*viewMatrix*vec4(o+q*.3,1.); vec2 d=(B.xy/B.w-A.xy/A.w)*half2; float n=length(d); return n>1e-4?d/n:vec2(0.); }
+      void main(){ vec4 A=projectionMatrix*viewMatrix*vec4(o,1.); vec2 d=way(A,w), f=way(A,e); if(dot(d,d)<.5) d=vec2(0.,1.); A.xy+=(vec2(d.y,-d.x)*position.x+d*position.y+f*.85)*size/half2*A.w; k=position.z; a=l; gl_Position=A; }`,
+    fragmentShader: `varying float k, a; void main(){ gl_FragColor=vec4(mix(vec3(.05,.09,.13),vec3(1.,.78,.24),k),a*mix(.85,1.,k)); }` })); m.frustumCulled = false; m.renderOrder = 9; m.visible = false; scene.add(m); return { g, m, o, w, e, l, half, size };
+})();
+function lanes() {                                            // cold and warm pipes run side by side: their arrowheads move apart, so both directions can be read
+  const L = TRACKS.filter(t => state[t.way][4]); for (const t of L) t.away = t.p.slice(1).map((q, i) => {
+    const m = mul(add(q, t.p[i]), .5); let b = null, n = 1.4; for (const o of L) if (o.net !== t.net && o.floor === t.floor) for (let j = 0; j < o.p.length - 1; j++) { const u = add(o.p[j + 1], o.p[j], -1), l = Math.hypot(...u) || 1, x = Math.max(0, Math.min(l, dot(add(m, o.p[j], -1), mul(u, 1 / l)))), d = add(m, add(o.p[j], u, x / l), -1), r = Math.hypot(...d); if (r < n && r > .05) { n = r; b = mul(d, 1 / r); } }
+    return b || [0, 0, 0]; });
+}
+function march() {
+  const mpp = 2 * cam.d * Math.tan(camera.fov * D2R / 2) / H, k = Math.max(0, Math.min(1, (13 - .27 / mpp) / 5)); water.px.value = 2 * Math.tan(camera.fov * D2R / 2) / H; herd.m.visible = false; if (!trial || !picks.length || !k) return;
+  const gap = Math.max(1.5, 30 * 2 * home.d * Math.tan(camera.fov * D2R / 2) / H), up = Math.min(1, Math.max(0, (clock - since) / TURN)); let n = 0; herd.half.value.set(W / 2, H / 2); herd.size.value = Math.min(W, H) < 560 ? 6 : 7;
+  for (const t of TRACKS) if (t.floor === level && state[t.way][4]) {
+    if (!t.at) { let s = 0; t.at = t.p.map((q, i) => s += i ? Math.hypot(...add(q, t.p[i - 1], -1)) : 0); } const L = t.at[t.at.length - 1]; if (L < .8) continue; const c = Math.max(1, Math.round(L / gap)), step = L / c, back = state[t.way][2] < 0, f = clock * 1.9 / step % 1;
+    for (let j = 0; j < c && n < HEADS; j++) { let s = (j + f) * step; if (back) s = L - s; let i = 1; while (i < t.at.length - 1 && t.at[i] < s) i++; const d = unit(add(t.p[i], t.p[i - 1], -1)), q = add(t.p[i - 1], d, s - t.at[i - 1]); herd.o.setXYZ(n, ...q); herd.w.setXYZ(n, ...(back ? mul(d, -1) : d)); herd.e.setXYZ(n, ...t.away[i - 1]); herd.l.setX(n++, k * up * Math.min(1, s / .5, (L - s) / .5)); }
+  }
+  herd.g.instanceCount = n; herd.m.visible = n > 0; herd.o.needsUpdate = herd.w.needsUpdate = herd.e.needsUpdate = herd.l.needsUpdate = true;
+}
+
+/* words, buttons and marks of the check */
+const verdict = q('.nh-verdict'), chips = q('.nh-picks'), checkBtn = q('.nh-check'), openBtn = q('.nh-open');
+const TRY = [[['CH-WC-01', 'Stop chiller 01'], ['CHWP-WC-01A', 'Stop pump 01A'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CH-WC-02', 'Stop chiller 02']], [['IV-1F-1-CHWS-13', 'Close a ring valve'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CRAH-WC-DH1-01', 'Stop unit DH1-01'], ['CH-WC-01', 'Stop chiller 01']]];
+const did = t => /^IV-/.test(t) ? now.nc(t) ? 'opened' : 'closed' : /^(CH|CHWP|CRAH)-/.test(t) ? 'stopped' : 'out';
+function tell() {
+  root.classList.toggle('trial', trial); if (!ask) return; verdict.hidden = chips.hidden = !trial; openBtn.hidden = !trial || !picks.length; openBtn.textContent = `Open all (${picks.length})`; checkBtn.textContent = trial ? 'Done' : 'Impact check';
+  tabs.forEach((b, i) => b.classList.toggle('hit', trial && i !== level && (i ? Object.keys(now.q).some(t => /^IV-1F-\d-CHW[SR]/.test(t) && newWay(t)) : ['IV-RF-1-CHWS-07', 'IV-RF-1-CHWR-10', 'CHWP-WC-01B', 'CHWP-WC-02B'].some(newWay))));
+  for (const p of pins) p.n.classList.toggle('dead', trial && picks.length > 0 && (p.g.hall ? !now.rooms['DH' + p.g.id.slice(-1)] : p.g.id.startsWith('CHWP') ? now.off.has(p.g.id + 'A') && now.off.has(p.g.id + 'B') : now.off.has(p.g.id)));
+  if (!trial) return; const from = (v, t) => `${t} now crosses the roof from side ${v > 0 ? 'A to side B' : 'B to side A'}.`, S = amount('IV-RF-1-CHWS-07')[0], R = amount('IV-RF-1-CHWR-10')[0], ring = Object.keys(now.q).filter(t => /^IV-1F-\d-CHW[SR]/.test(t) && newWay(t)).length;
+  const lines = picks.length ? [...(Math.abs(S) > .05 ? [from(S, 'Cold water')] : Math.abs(R) > .05 ? [from(R, 'Warm water')] : []), ...(ring > 8 ? ['In part of the ring under the floor it runs the other way.'] : []), ...now.lines].slice(0, 3) : ['The arrows then show where the water goes. Tap a machine to see its valves, or try one of these.'];
+  verdict.className = 'nh-verdict ' + (picks.length ? 'v' + now.level : ''); verdict.innerHTML = `<strong>${picks.length ? now.title : 'Close a valve or stop a machine'}</strong><span>${lines.join(' ')}</span>`;
+  note.innerHTML = '<i></i>as usual <i class="a"></i>new direction <i class="g"></i>still<span>Simplified model, not live readings.</span>';
+  const held = chips.contains(document.activeElement) && document.activeElement.dataset.t; chips.innerHTML = picks.map(t => `<button type="button" class="on" data-t="${t}" aria-label="${t} is ${did(t)}. Put it back">${t} ${did(t)}<i>✕</i></button>`).join('') + TRY[level].filter(([t]) => !picks.includes(t)).map(([t, n]) => `<button type="button" data-t="${t}">${n}</button>`).join(''); if (held) { const b = chips.querySelector(`[data-t="${held}"]`); if (b) b.focus({ preventScroll: true }); }
+  while (marks.length) marks.pop().n.remove(); for (const t of picks) for (const g of GROUPS) if (!g.hall) for (const s of g.spots) if (s.tag === t) { const n = document.createElement('span'); n.className = 'nh-x'; n.setAttribute('aria-hidden', 'true'); n.textContent = '✕'; labelBox.append(n); marks.push({ n, v: V(s.p), floor: g.floor || 0, pin: pins.find(p => p.g.id === t) }); }
+}
+function mark() {                                             // open or closed, running or stopped, on the labels of the close-up
+  for (const r of rows) {
+    const t = r.tag, mine = picks.includes(t), hand = /^IV-/.test(t), nc = hand && now.nc(t), shut = hand && !now.open(t), off = !hand && now.off.has(t);
+    const txt = hand ? shut ? nc ? 'normally closed' : 'closed' : nc ? 'opened' : 'open' : /^CHWP/.test(t) ? off ? 'stopped' : now.duty.includes(t) ? 'running' : 'standby' : /^CRAH/.test(t) ? off ? mine ? 'stopped' : 'no cold water' : 'running' : /^CH-/.test(t) ? off ? 'stopped' : 'running' : off ? 'out of service' : 'in service';
+    r.bad = shut && !nc || off || nc && !shut; r.n.classList.toggle('bad', r.bad); r.n.classList.toggle('rest', shut && nc); r.c.classList.toggle('bad', r.bad); r.nt.classList.toggle('bad', r.bad); r.n.setAttribute('aria-pressed', mine); r.n.querySelector('small').textContent = `${NAMES[t.split('-')[0]]}, ${txt}`; if (r.num) r.n.firstChild.textContent = r.bad ? '✕' : r.num;
+  }
+  seenKey = '';
+}
+function reframe() {                                          // the words changed their size: the camera moves to the new place instead of jumping
+  const was = { az: cam.az, el: cam.el, d: cam.d, t: cam.t.clone(), fade }, a = focus ? near : home, d0 = a.d, t0 = a.t.clone(); layout(); if (!touched && (intro < 1 || Math.abs(a.d - d0) > .15 || a.t.distanceTo(t0) > .1)) { from = was; glide = 1; intro = 1; sway = 0; }
+}
+function settle() { now = picks.length ? ask(picks) : usual; for (const h of halos) h.visible = trial && picks.length > 0; stream(!playing); tell(); if (trial && focus) mark(); reframe(); last = 0; draw(); }
+function act(t) { picks = picks.includes(t) ? picks.filter(k => k !== t) : [...picks, t]; settle(); }
+function tryOut(on) { trial = on; picks = []; const keep = focus; now = usual; stream(!playing); for (const h of halos) h.visible = false; dress(); if (keep) seenKey = ''; reframe(); last = 0; draw(); }
+if (ask) { checkBtn.hidden = false; checkBtn.addEventListener('click', () => tryOut(!trial)); openBtn.addEventListener('click', () => { picks = []; settle(); }); chips.addEventListener('wheel', ev => { if (chips.scrollWidth > chips.clientWidth + 1) { chips.scrollLeft += ev.deltaX + ev.deltaY; ev.preventDefault(); } }, { passive: false }); chips.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) act(b.dataset.t); }); }
+
 /* draw loop */
 const btn = q('.nh-play'), setBtn = () => { btn.textContent = playing ? 'Pause' : 'Play'; };
 let last = 0, slow = 0, seen = 0, queued = 0, ended = false, asleep = false;
-function paint() { if (!level) spin(clock); flow.flowS.offset.y = -(clock * .95 % 1); flow.flowR.offset.y = -(clock * .95 % 1); air.t.value = clock; place(); if (level) walls(); renderer.render(scene, camera); label(); }
+function paint() { if (!level) spin(clock); water.s.value = clock - since; air.t.value = clock; place(); if (level) walls(); march(); renderer.render(scene, camera); label(); }
 function tick(now) {
   queued = 0; if (ended || asleep) return; const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
-  if (glide > 0) glide = Math.max(0, glide - dt / 2.2);
+  if (glide > 0) glide = Math.max(0, glide - dt / 2.2); if (swinging) levers(dt); const grey = trial ? 1 : 0; if (water.m.value !== grey) water.m.value = playing ? Math.max(0, Math.min(1, water.m.value + (grey ? dt : -dt) / .7)) : grey;
   if (playing) {
     clock += dt; if (glide <= 0 && !focus) { if (intro < 1) intro = Math.min(1, intro + dt / 5.2); else if (!touched) sway += dt; }
     if (++seen > 20 && dt) { slow = slow * .92 + dt * .08; if (seen > 60 && slow > .036 && ratio > 1) { ratio = Math.max(1, ratio * .8); seen = 0; slow = 0; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); } }
@@ -1109,7 +1249,7 @@ const again = () => { if (!ended && !asleep) { layout(); draw(); } }; addEventLi
 const byId = id => { if (/^(CRAH|DATA-HALL)/.test(id)) openFloor(); return GROUPS.find(g => g.id === id) || null; };
 const tabs = [...root.querySelectorAll('.nh-level button')]; tabs.forEach((b, i) => b.addEventListener('click', () => go(null, false, i)));
 focus = byId(options.start); if (/^first-floor$/i.test(options.start) || focus && focus.floor) { openFloor(); level = 1; levels.forEach((w, i) => { w.visible = i === 1; }); } if (focus || level) intro = 1;
-setBtn(); dress(); layout(); renderer.shadowMap.needsUpdate = true; q('.nh-msg').remove(); draw();
+setBtn(); stream(); levers(9); dress(); layout(); renderer.shadowMap.needsUpdate = true; q('.nh-msg').remove(); draw();
 if (document.fonts) document.fonts.ready.then(again);
 
 return {
@@ -1118,7 +1258,7 @@ return {
   wake: () => { asleep = false; playing = true; setBtn(); last = 0; seen = 0; hot(null); layout(); draw(); },
   stop: () => {                                               // called when the visitor leaves the page
     ended = true; cancelAnimationFrame(queued); removeEventListener('resize', again);
-    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const k in mats) { if (mats[k].map) mats[k].map.dispose(); mats[k].dispose(); }
+    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); arrowT.dispose(); for (const k in mats) { if (mats[k].map) mats[k].map.dispose(); mats[k].dispose(); }
     renderer.dispose(); renderer.forceContextLoss();
   }
 };

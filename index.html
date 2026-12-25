@@ -138,6 +138,8 @@ details.card{padding:0}details.card>div{padding:0 16px 16px}summary{cursor:point
 /* permits, procedures */
 .flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 6px;margin-top:18px}.flow li{border-top:6px solid #3d5163;padding-top:6px;color:#9fb0bd;font-size:15px}.flow .done{border-color:#4fc08a;color:#dce5ec}.flow .now{border-color:var(--amb);color:#fff;font-weight:600}
 @media(max-width:560px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.flow.f5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts .on{background:var(--ink);color:#fff}.quick .opts{grid-template-columns:1fr 1fr}.quick .opts button{padding:10px 12px;line-height:1.2;text-align:left}.quick .who span{display:none}.quick .want{padding:9px 14px}.quick .chk{margin:12px 0 0}.quick>.small{margin:12px 0 0}.want .mo{font-size:22px}
 .prog{height:12px;background:#3d5163;border-radius:3px;margin-top:16px;overflow:hidden}.prog i{display:block;height:100%;background:#4fc08a}
 .now.card{border:2px solid var(--ink)}.now .step{font-size:clamp(20px,2.6vw,24px);line-height:1.35;font-weight:600;margin:2px 0 14px}.now.red{border-color:var(--bad)}.nxt{margin-top:-4px}.now+.row,.nxt+.row{margin-bottom:20px}
 .rdg{display:flex;align-items:center;gap:12px}.rdg input{font-size:24px;font-weight:600;max-width:220px}.rdg span{font-size:20px}
@@ -145,6 +147,7 @@ details.card{padding:0}details.card>div{padding:0 16px 16px}summary{cursor:point
 
 /* maintenance calendar: one blue, darker for a bigger service; green, amber and red are only for done, due and late */
 .fq{display:inline-grid;place-items:center;position:relative;flex:none;width:24px;height:24px;border-radius:5px;font:700 14px/1 "IBM Plex Sans",system-ui,sans-serif;color:#fff;text-decoration:none;vertical-align:middle}
+.fV{background:var(--bad)}.yp a.fq+a.fV,.yp a.fV{width:22px;margin-left:3px}.ev.visit{background:#fbe3e1}.ev.visit.sdone{background:none}
 .fM{background:#86b5e4;color:var(--ink)}.fQ{background:#2b76c6}.fS{background:#0d4a8c}.fA{background:#081f3d}.hd .fA,.hd .fS{box-shadow:0 0 0 1px #7f95a8}
 .fq.sdone::after,.ev.sdone::after{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3L12.5 5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E") center/11px no-repeat}.fq.sdone::after{position:absolute;right:-8px;bottom:-6px;box-shadow:0 0 0 2px #fff}.ev.sdone::after{margin:3px 0 0 auto}.ev.sdone{gap:5px}
 .fq.sdue{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--amb)}.fq.slate{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--bad)}
@@ -216,6 +219,23 @@ dialog{border:0;border-radius:12px;padding:20px;width:min(540px,calc(100vw - 24p
 @media(max-width:480px){.nh-foot a{flex:1 1 auto}.nh-lb b{display:none}}
 @media(max-height:600px){.nh-head p{display:none}}@media(max-height:600px) and (min-width:761px) and (min-aspect-ratio:1/1){.nh-head{bottom:116px}.nh-shade{height:260px}}
 .list .nh-head p,.list .nh-foot p,.list .nh-shade{display:none}.nh-lb:not(.minor){z-index:1}.list .nh-head{padding:9px 14px 10px;max-width:none;right:0;background:#0e1820e6}.list .nh-head h1{font-size:20px}.list .nh-head h1 span{display:inline;color:var(--amb);font-size:16px;margin-left:2px}
+/* impact check in the 3D picture */
+.nh-verdict{margin:12px 0 0;border-radius:9px;padding:11px 14px 12px;background:#22323ff2;color:#fff}.nh-verdict strong{display:block;font-size:18px;line-height:1.25;text-wrap:balance}.nh-verdict span{display:block;margin-top:5px;font-size:15px;line-height:1.4;text-wrap:pretty}
+.nh-verdict.v0{background:#17734a}.nh-verdict.v1{background:#0b5cad}.nh-verdict.v2{background:#ffc24b;color:#14202b}.nh-verdict.v3{background:#c62828}
+.nh-picks{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}.nh-foot .nh-picks button{min-height:40px;min-width:0;padding:8px 14px;font-size:15px;border-radius:20px;background:#0e1820d9;box-shadow:inset 0 0 0 1.5px #5b7083}.nh-foot .nh-picks button:hover{background:#33475a}.nh-foot .nh-picks .on{background:#b3261e;box-shadow:none}.nh-foot .nh-picks .on:hover{background:#cf382f}.nh-picks i{font-style:normal;margin-left:9px}.in .nh-picks{display:none}
+.nh-foot p span{display:block}.trial.in .nh-play{display:none}.trial .nh-foot a{display:none}.trial .nh-head{max-width:430px}.trial .nh-foot{max-width:430px}.trial:not(.in) .nh-head p{display:none}.trial .nh-shade{height:min(760px,100%)}
+.nh-foot p i{font-style:normal;font-weight:700;color:#fff;margin:0 5px 0 14px}.nh-foot p i:first-child{margin-left:0}.nh-foot p i::before{content:"\00bb"}.nh-foot p .a{color:#ffc24b}.nh-foot p .g{color:#8fa0ae}.nh-foot p .g::before{content:"\2014"}
+.nh-level .hit::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffc24b;margin-left:8px;vertical-align:1px}
+.nh-lb em{display:none;font-style:normal;margin-left:6px}.nh-lb.dead span{background:#a3231bf0}.nh-lb.dead b{color:#fff}.nh-lb.dead em{display:inline}.nh-lb.dead::after{background:#ff5a4d}
+.nh-x{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#d8362c;color:#fff;font-size:12px;font-weight:700;line-height:1;display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 2px 8px #0009;transition:opacity .3s;z-index:2}.in .nh-x{display:none}
+.nh button.nh-tag{font:inherit;line-height:1.25;text-align:left;justify-content:flex-start;min-height:0;border:0;cursor:pointer}.nh button.nh-tag:hover{filter:none}.nh-tag.rest{background:#40505ee6}.nh-tag.bad,.nh-tag.bad:hover,.nh-tag.bad.hot{background:#b3261e}.nh-tag.bad small,.nh-tag.rest small{color:#fff}.nh-tag.bad b{color:#fff}.nh-wires circle.bad{fill:#d8362c}.nh-wires text.bad{fill:#fff}.list .nh-tag.bad i{background:#fff;color:#b3261e}
+@media(min-width:761px) and (min-aspect-ratio:1/1){.trial .nh-head{bottom:calc(var(--foot,120px) + 14px)}}
+@media(max-width:760px),(max-aspect-ratio:1/1){.trial .nh-head,.trial .nh-foot{max-width:none}.trial:not(.in) .nh-head{right:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.trial:not(.in) .nh-head h1{font-size:20px;margin:0 0 12px}.trial .nh-verdict{flex:1 1 100%;margin:0}.trial .nh-shade{height:auto}.nh-verdict strong{font-size:17px}.nh-verdict span{font-size:14.5px}.nh-picks{order:-2;flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:0 18px;flex-basis:calc(100% + 36px);scrollbar-width:none}.nh-picks::-webkit-scrollbar{display:none}.nh-foot .nh-picks button{white-space:nowrap}}
+@media(max-width:480px){.nh-foot a,.nh-foot button{padding:11px 14px;min-width:0}.nh-foot p{flex-basis:100%}.trial .nh-foot p{font-size:13.5px}}
+.trial.list .nh-verdict{margin-top:8px;padding:7px 11px 8px}.trial.list .nh-verdict strong{font-size:15px}.trial.list .nh-verdict span{display:none}
+@media(max-height:760px) and (min-width:761px) and (min-aspect-ratio:1/1){.nh-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),#0000);padding-right:26px}.nh-picks::-webkit-scrollbar{display:none}.nh-foot .nh-picks button{white-space:nowrap}}
+@media(max-height:600px){.nh-verdict span{display:none}.nh-verdict{margin-top:8px;padding:8px 12px}}
+@media(max-height:600px) and (min-width:761px) and (min-aspect-ratio:1/1){.trial .nh-head{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.trial .nh-level{margin:0}.trial .nh-head h1{font-size:19px}.trial .nh-head p{display:none}.trial .nh-verdict{flex:1 1 100%}.trial .nh-verdict strong{font-size:16px}.trial .nh-foot{gap:9px 10px;padding-bottom:12px}.trial .nh-foot p{font-size:13px;line-height:1.3}}
 </style>
 </head>
 <body>
@@ -1106,6 +1126,7 @@ const machineOf = a => { const m = String(a.connected || '').match(/(?:CRAH-WC-[
 /* Turns a pick into a state change. mode "work" means the valve itself is being serviced or replaced. */
 function pickState(tag, type, mode) {
   const st = newState();
+  if (mode === 'stop') { st.out.add(tag); return st; }          // it stops by itself or by hand; its valves stay as they are
   if (mode === 'work' && !isolation(tag)) { st.closed.add(tag); around(tag).filter(v => !NC.has(v)).forEach(v => st.closed.add(v)); passes(tag).forEach(m => st.out.add(m)); return st; }
   if (NC.has(tag)) { st.opened.add(tag); return st; }
   const iso = isolation(tag);
@@ -1144,6 +1165,76 @@ function impact(picks, base) {
   if (now.short.length) level = 3;
   return { level, now, ref, nf, noTank, unitsOut, pumpsOut, aux, opened, st };
 }
+
+/* Which way the water runs. Every open valve and machine is a pipe with a resistance, the pump on duty pushes, and the pressures are solved
+   (Kirchhoff). It gives directions and relative amounts, not litres a second. Both chillers share the load; if one side stops, the other side carries it. */
+function flows(st) {
+  const now = evaluate(st), isOpen = t => NC.has(t) ? st.opened.has(t) : !st.closed.has(t), E = [], id = new Map(), num = x => { if (!id.has(x)) id.set(x, id.size); return id.get(x); };
+  const pipe = (key, a, b, g, head = 0) => E.push({ key, a: num(a), b: num(b), g, head }), duty = {};
+  for (const [t, a, b] of [...SUP, ...RET]) if (t.startsWith('AS-') ? !st.out.has(t) : isOpen(t)) pipe(t, a, b, /^IV-1F/.test(t) ? 22 : /^IV-RF-\d-CHWR-02$/.test(t) ? 10 : 30);      // the way round the air separator is as long as the way through it
+  for (const s of [1, 2]) {
+    const p = now.plants[s - 1], run = p.ready && p.serves ? p.pumps[0] : null; duty[s] = run; if (run) { pipe(run, 'P' + s, 'C' + s, 2, 1); }      // the first pump that can run is on duty, the other one waits
+    if (isOpen(`MV-RF-${s}-CHWB-01`)) pipe(`MV-RF-${s}-CHWB-01`, 'S1' + s, 'R1' + s, 4);
+  }
+  const draw = []; for (const u of RING) { const U = UNIT[u], x = now.rooms.find(q => q.r.units.includes(u)), r = { load: x.r.load, run: x.run.length || 1 }; if (now.units[u].ok) draw.push([U.tag, num(U.st), num(U.rt), r.load / r.run / TOTAL_LOAD]); if (isOpen(U.by)) pipe(U.by, U.st, U.rt, .8); }
+  const n = id.size, A = Array.from({ length: n }, () => new Float64Array(n + 1)); for (let i = 0; i < n; i++) A[i][i] = 1e-9;
+  for (const e of E) { A[e.a][e.a] += e.g; A[e.b][e.b] += e.g; A[e.a][e.b] -= e.g; A[e.b][e.a] -= e.g; A[e.a][n] -= e.g * e.head; A[e.b][n] += e.g * e.head; }
+  for (const [, a, b, v] of draw) { A[a][n] -= v; A[b][n] += v; }      // each unit takes the water its room needs
+  for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k; [A[i], A[p]] = [A[p], A[i]]; for (let k = i + 1; k < n; k++) { const f = A[k][i] / A[i][i]; if (f) for (let j = i; j <= n; j++) A[k][j] -= f * A[i][j]; } }
+  const x = new Float64Array(n); for (let i = n - 1; i >= 0; i--) { let v = A[i][n]; for (let j = i + 1; j < n; j++) v -= A[i][j] * x[j]; x[i] = v / A[i][i]; }
+  const q = {}; for (const e of E) q[e.key] = e.g * (x[e.a] - x[e.b] + e.head); for (const [t, , , v] of draw) q[t] = v; return { q, duty, now };
+}
+
+/* ---------- What the result means, in words ---------- */
+const num = n => Math.round(n).toLocaleString('en-US');
+const andList = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const sideName = s => 'side ' + (s === 1 ? 'A' : 'B');
+function reasons(r) {
+  const n = r.now, c = [], both = n.plants.every(p => p.serves);
+  [1, 2].forEach(s => {
+    const p = n.plants[s - 1], o = n.plants[2 - s];
+    if (!p.serves && o.serves) c.push(`${PLANT[o.s].ch} carries the whole ${num(TOTAL_LOAD)} kW alone. It can give ${num(CHILLER_KW)} kW.`);
+    else if (p.serves && p.pumps.length === 1) c.push(`${sideName(s).replace('s', 'S')} runs on ${p.pumps[0]} with no standby pump.${o.serves ? ` ${sideName(o.s).replace('s', 'S')} can still take over.` : ''}`);
+  });
+  n.rooms.forEach(x => { if (x.short <= 0 && x.spare <= 0) c.push(`${x.r.name} runs on ${x.run.length} of ${x.r.units.length} units, with no spare unit.`); });
+  if (both && r.nf.some(f => f.kind === 'ring')) c.push('The ring is open at one point, so water reaches the units from one direction only.');
+  if (n.tanks.length === 1) c.push(`${n.tanks[0]} is the only tank ready for a power cut: about ${TANK_MIN} minutes at full load.`);
+  if (!n.tanks.length) c.push('No tank can cool the rooms in a power cut.');
+  r.aux.forEach(t => c.push(`${t.replace(/\d$/, d => d === '1' ? '2' : '1')} holds the system pressure alone.`));
+  r.opened.forEach(t => c.push(UNIT_BY.has(t) ? `${t} is normally closed. Open, it sends supply water back without cooling the unit.` : /CHWR-02$/.test(t) ? `${t} is normally closed. Open, water skips the air separator. Cooling is not affected.` : `${t} is a motorized valve that the BMS opens and closes by itself.`));
+  return c;
+}
+function verdict(r) {
+  const sh = r.now.short;
+  if (r.level === 3) {
+    const dry = sh.filter(x => !x.run.length), part = sh.filter(x => x.run.length);
+    const t = dry.length === ROOMS.length ? 'No room has cooling' : [...part.map(x => `${x.r.name} is ${num(x.short)} kW short`), ...(dry.length ? [`${andList(dry.map(x => x.r.name))} ${dry.length === 1 ? 'has' : 'have'} no cooling`] : [])].slice(0, 3).join('. ');
+    return { t, s: ['The rooms need this cooling. Don\'t do it as planned work.'] };
+  }
+  const s = reasons(r);
+  if (r.level === 2) return { t: 'Cooling is kept, but no spare is left', s };
+  if (r.level === 1) return { t: 'Cooling is kept, and one more failure is covered', s };
+  return { t: 'No effect on cooling', s: s.length ? s : ['Every room keeps its spare unit, and either chiller can carry the full load.'] };
+}
+const nextText = r => r.nf.map(f => {
+  const w = f.res.short, all = w.length === ROOMS.length && w.every(x => !x.run.length);
+  if (f.kind === 'plant') return `If ${f.label} stops, ${all ? 'every room loses cooling' : andList(w.map(x => x.r.name)) + ' runs short'}.${r.now.tanks.length ? ` ${andList(r.now.tanks)} then ${r.now.tanks.length === 1 ? 'gives' : 'give'} about ${TANK_MIN} minutes.` : ' There is no stored cooling.'}`;
+  if (f.kind === 'unit') { const x = w.find(y => y.r.id === f.label); return `If one more unit stops in ${x.r.name}, the room is ${num(x.short)} kW short.`; }
+  return `If one more section of the ring is closed, up to ${plural(w.length, 'room')} can run short.`;
+});
+
+/* ---------- For the 3D page ----------
+   The floor plans put the two units of each 3rd party room in the other order along the ring than the schematic. The 3D page is drawn from the plans,
+   so it is checked with their order: the arrows then always agree with the valves on the picture. */
+const PLAN_RING = RING.slice(); [[7, 8], [9, 10]].forEach(([a, b]) => { PLAN_RING[a] = RING[b]; PLAN_RING[b] = RING[a]; });
+const layRing = order => order.forEach((u, i) => { const U = UNIT[u], k = 3 * U.k; for (const [L, x, p, t] of [[SUP, 'CHWS', 'SL', U.st], [RET, 'CHWR', 'RL', U.rt]]) for (const [n, a, b] of [[1, p + i, t], [3, t, p + (i + 1)]]) { const tag = `IV-1F-${U.side}-${x}-${p2(k + n)}`, e = L.find(q => q[0] === tag); e[1] = a; e[2] = b; } });
+const asPlan = fn => { layRing(PLAN_RING); try { return fn(); } finally { layRing(RING); } };
+/* tags = what is closed or stopped by hand. Chillers, pumps and cooling units stop and keep their valves open; the other machines are taken out with their valves. */
+const check3d = tags => asPlan(() => {
+  const r = impact(tags.map(t => ({ tag: t, type: t.split('-')[0], mode: /^(CH|CHWP|CRAH)-WC-/.test(t) ? 'stop' : isolation(t) ? 'work' : 'close' }))), f = flows(r.st), v = verdict(r);
+  return { level: r.level, title: v.t, lines: v.s, q: f.q, duty: Object.values(f.duty).filter(Boolean), open: t => NC.has(t) ? r.st.opened.has(t) : !r.st.closed.has(t), nc: t => NC.has(t), off: new Set(stopped(r.st)), rooms: Object.fromEntries(r.now.rooms.map(x => [x.r.id, x.run.length])) };
+});
 
 
 /* ---------- Simplified schematic, drawn from the ring model ----------
@@ -1377,6 +1468,11 @@ const SAMPLE_PERMITS = [
     log: [['2026-12-09 08:40', 'Permit requested', 'Ahmed'], ['2026-12-09 09:05', 'Approved', 'Karim'], ['2026-12-09 09:22', 'Breaker locked, L-07', 'Ahmed'], ['2026-12-09 09:31', 'Wrong tag scanned: IV-RF-2-CHWR-16. Nothing was closed.', 'Ahmed'], ['2026-12-09 09:35', 'IV-RF-1-CHWR-16 closed and locked, L-08', 'Ahmed'], ['2026-12-09 09:41', 'IV-RF-1-CHWR-14 closed and locked, L-09', 'Ahmed'], ['2026-12-09 09:48', 'Dead supply and zero pressure proved', 'Ahmed'], ['2026-12-09 09:50', 'Work started', 'Ahmed'], ['2026-12-09 11:20', 'Work finished', 'Ahmed'], ['2026-12-09 11:31', 'All locks off, valves open', 'Ahmed'], ['2026-12-09 11:36', 'Permit closed', 'Karim']] }
 ];
 
+/* ---------- Suppliers ----------
+   Who to call for which machine. contract: a visit every 3 months, and a visit when something fails. The phone number is a sample. */
+const SUPPLIERS = { CHWP: { name: 'Armstrong service', contract: 1 }, CH: { name: 'Vertiv service', contract: 1 }, CRAH: { name: 'Vertiv service', contract: 1 }, TES: { name: 'API Energy service' }, AS: { name: 'Reflex service' }, PU: { name: 'Reflex service' }, CD: { name: 'System Technique service', contract: 1 } };
+const SUP_PHONE = '0100 000 0000', CONTRACT = 'A visit every 3 months, and a visit when something fails.';
+
 /* ---------- Incidents and near misses ---------- */
 const CAUSES = ['Not known yet', 'Procedure not followed', 'Procedure missing or unclear', 'Equipment failure', 'Labels or layout', 'Installation or commissioning', 'Maintenance not done', 'Controls or BMS', 'Outside contractor'];
 const SEV = { 1: 'Cooling or IT load lost', 2: 'Spare capacity lost', 3: 'One machine affected', 4: 'Minor, no effect' };
@@ -1418,7 +1514,8 @@ const SAMPLE_ORDERS = [{ id: 'ORD-26-018', part: 'SP-08', q: 2, at: '2026-11-24'
    Sample plan. One line per machine, per room of CRAH units, or per group of valves and sensors.
    cyc = January to December: M monthly, Q quarterly, S semi-annual, A annual, - nothing.
    A bigger service includes the smaller ones, so each month has one visit at most.
-   Side A works in the first half of the month and side B in the second half. */
+   Side A works in the first half of the month and side B in the second half. Only the pump supplier does both sides in one visit of two days, every 3 months:
+   first the A pumps, then the B pumps, so each side always has a pump. */
 const FREQ = { M: 'Monthly', Q: 'Quarterly', S: 'Semi-annual', A: 'Annual' }, PLAN_START = '2026-10-01';
 const HOLIDAYS = ['01-07', '01-25', '04-25', '05-01', '06-30', '07-23', '10-06'];   // fixed dates only, Eid moves every year
 
@@ -1431,7 +1528,7 @@ const WORK = {
     Q: ['Wash the condenser coils with the power off.', 'Check the oil level and the oil heaters of both compressors.', 'Check the power connections and the contactors.', 'Check the condenser fans: bearings, rotation and cable glands.'],
     S: ['Clean strainer {ST}.', 'Check the flow switch and the air vents.', 'Test the safety devices.'],
     A: ['Take an oil sample from each compressor.', 'Check the calibration of the refrigerant leak sensor.', 'Check the capacitors and the fans of the compressor box.', 'Search the refrigerant circuit for leaks.'] },
-  CHWP: { stop: 'QSA', h: { Q: 1, S: 2, A: 3 }, by: 'Ahmed',
+  CHWP: { stop: 'QSA', h: { Q: 1, S: 2, A: 3 }, by: 'Armstrong service engineer',
     found: { Q: 'Drive fan cleaned.', S: 'Suction guide strainer was clean.', A: 'Coupling aligned, connections tight.' },
     Q: ['Clean the cooling fan and the air path of the drive.', 'Check the coupling guard and the bolts.'],
     S: ['Clean the strainer in suction guide {SG}.', 'Check the position of the Flo-Trex valve.'],
@@ -1481,7 +1578,7 @@ function lines() {
   for (const s of [1, 2]) {
     const g = 'Plant, side ' + 'AB'[s - 1], n = '0' + s, one = (k, t, at, cyc, more) => { const m = `${t}-WC-${n}${k}`; add(t.toLowerCase() + s + k.toLowerCase(), g, m, t, s, [at], cyc, [m, ...own(m, more || [])]); };
     one('', 'CH', 1, s === 1 ? cy.feb : cy.mar, ['ST']);                                 // the annual service falls in November and December, when it is cooler
-    one('A', 'CHWP', 3, no(s === 1 ? cy.jan : cy.feb), ['SG', 'FTV']); one('B', 'CHWP', 5, no(s === 1 ? cy.mar : cy.jan), ['SG', 'FTV']);
+    one('A', 'CHWP', 1, no(cy.jan), ['SG', 'FTV']); one('B', 'CHWP', 2, no(cy.jan), ['SG', 'FTV']);
     one('', 'TES', 7, s === 1 ? '---S-----A--' : '-----S-----A'); one('', 'AS', 2, s === 1 ? 'MMMMMMMMMAMM' : 'MMMMMMMMMMAM');
     one('', 'PU', 4, no(s === 1 ? cy.jan : cy.feb)); one('', 'CD', 6, s === 1 ? cy.mar : cy.jan);
   }
@@ -1515,12 +1612,13 @@ function plannedIn(k) {   // k = '2027-02'
   const half = Math.ceil(days.length / 2);
   if (k + '-01' >= PLAN_START) for (const l of lines()) {
     const f = l.cyc[+k.slice(5) - 1]; if (f === '-') continue;
-    const each = l.units && f !== 'M', off = l.side === 2 ? half : 0;                     // one CRAH unit a day, unless it is only the monthly look
+    const each = l.units && f !== 'M', off = l.side === 2 && l.type !== 'CHWP' ? half : 0;                     // one CRAH unit a day, unless it is only the monthly look
     (each ? l.units : [null]).forEach((u, i) => out.push({ id: `${l.id}-${k}${each ? '-' + (i + 1) : ''}`, line: l, f, unit: u, plan: days[off + l.at[each ? i : 0]], name: u || l.name, month: k }));
   }
   JOBS.set(k, out); return out;
 }
 const jobById = id => { const m = /-(\d{4}-\d\d)(?:-\d+)?$/.exec(id); return m && plannedIn(m[1]).find(j => j.id === id); };
+const byOf = j => j.f === 'M' && !/contractor/.test(workOf(j).by) ? 'Site team' : workOf(j).by, bySup = j => j.f !== 'M' && (SUPPLIERS[j.line.type] || {}).contract;      // the monthly look is done by the site team, the bigger services by the supplier
 const workOf = j => WORK[j.line.type], stops = j => workOf(j).stop.includes(j.f), mainTag = j => j.unit || (j.line.units ? '' : byTag(j.line.name) ? j.line.name : ''), jobTags = j => j.unit ? j.line.tags.filter(t => t === j.unit || machineOf(byTag(t)) === j.unit) : j.line.tags;
 const jobKind = j => `${FREQ[j.f].toLowerCase()} ${j.f === 'M' || workOf(j).check ? 'check' : 'service'}`, jobTitle = j => `${j.name}: ${jobKind(j)}`;
 const jobDate = j => (mine.jobs[j.id] || {}).to || j.plan, hrs = h => h < 1 ? h * 60 + '\u00a0min' : h + '\u00a0h';
@@ -1561,8 +1659,9 @@ const stateChip = j => { const s = jobState(j); return chip(s === 'late' ? plura
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const jobItem = (j, one) => `<a class="item" href="#job-${j.id}">${fq(j.f)}<span>${one === true ? `<b>${cap(jobKind(j))}</b>` : `<b class="${mainTag(j) ? 'mo' : ''}">${esc(jobName(j))}</b>`}<br><span class="small muted">${one === true ? '' : FREQ[j.f] + ', '}${nice(jobDate(j))}, ${hrs(workOf(j).h[j.f])}</span></span>${stateChip(j)}</a>`;
 
+const visits = () => incs().filter(i => i.call).map(i => ({ i, tag: i.tag, d: i.call.visit.slice(0, 10), over: i.state === 'Closed' || repaired(i) }));      // the supplier comes because something failed
 function viewCal(k) {
-  const t = today(), cur = t.slice(0, 7); if (k) { CAL.view = 'month'; CAL.month = k; }
+  const t = today(), cur = t.slice(0, 7), vis = CAL.f ? [] : visits(); if (k) { CAL.view = 'month'; CAL.month = k; }
   CAL.view = CAL.view || (innerWidth < 760 ? 'month' : 'year'); CAL.month = CAL.month || cur;
   const mon = jobsIn(cur), done = mon.filter(j => jobState(j) === 'done').length, late = lateJobs(), week = jobsFrom(t, shift(t, 6)).filter(j => jobState(j) !== 'done'), show = f => !CAL.f || CAL.f === f;
   const head = hd('Maintenance calendar', `${MONTH[+cur.slice(5) - 1]}: ${done} of ${mon.length} jobs done${late.length ? `, ${late.length} late` : ''}.`);
@@ -1576,20 +1675,21 @@ function viewCal(k) {
   if (CAL.view === 'year') {
     const from = CAL.year ? CAL.year + '-01' : cur, months = [...Array(12)].map((x, i) => addM(from, i)); let g = '';
     const cell = (l, k) => {
-      const js = plannedIn(k).filter(j => j.line === l); if (!js.length || !show(js[0].f)) return '<td></td>';
+      const call = vis.filter(v => v.d.slice(0, 7) === k && (l.units ? l.units.includes(v.tag) : l.name === v.tag)).map(v => `<a class="fq fV" href="#incident-${v.i.id}" title="Supplier visit on ${nice(v.d)}: ${esc(v.i.title)}" aria-label="Supplier visit on ${nice(v.d)}">!</a>`).join('');
+      const js = plannedIn(k).filter(j => j.line === l); if (!js.length || !show(js[0].f)) return `<td>${call}</td>`;
       const st = js.map(jobState), s = st.includes('late') ? 'late' : st.every(x => x === 'done') ? 'done' : st.includes('due') ? 'due' : 'plan', open = js.find((j, i) => st[i] !== 'done') || js[0], n = st.filter(x => x === 'done').length;
-      return `<td><a class="fq f${js[0].f} s${s}" href="#job-${open.id}" title="${esc(jobTip(open))}${js.length > 1 ? `. ${n} of ${js.length} units done` : ''}" aria-label="${esc(jobTip(open))}">${js[0].f}</a></td>`;
+      return `<td><a class="fq f${js[0].f} s${s}" href="#job-${open.id}" title="${esc(jobTip(open))}${js.length > 1 ? `. ${n} of ${js.length} units done` : ''}" aria-label="${esc(jobTip(open))}">${js[0].f}</a>${call}</td>`;
     };
-    body = `<div class="yr scroll"><table class="yp"><thead><tr><th scope="col"><b>Machine or group</b></th>${months.map(k => `<th scope="col" class="${k === cur ? 'cur' : ''}"><a href="#calendar-${k}">${MONTH[+k.slice(5) - 1].slice(0, 3)}<small>${k.slice(0, 4)}</small></a></th>`).join('')}</tr></thead><tbody>${lines().map(l => (l.group !== g ? (g = l.group, `<tr class="g"><th scope="rowgroup">${g}</th><td colspan="12"></td></tr>`) : '') + `<tr><th scope="row">${byTag(l.name) ? link(l.name) : `${esc(l.name)}${l.units ? `<small>${l.units.length} units</small>` : ''}`}</th>${months.map(k => cell(l, k)).join('')}</tr>`).join('')}</tbody></table></div><p class="small muted key">Darker means a bigger service. ${fq('M', 'sdone')} done ${fq('M', 'sdue')} next 7 days ${fq('M', 'slate')} late. Tap a month name to open it, or a letter to open the job.</p>`;
+    body = `<div class="yr scroll"><table class="yp"><thead><tr><th scope="col"><b>Machine or group</b></th>${months.map(k => `<th scope="col" class="${k === cur ? 'cur' : ''}"><a href="#calendar-${k}">${MONTH[+k.slice(5) - 1].slice(0, 3)}<small>${k.slice(0, 4)}</small></a></th>`).join('')}</tr></thead><tbody>${lines().map(l => (l.group !== g ? (g = l.group, `<tr class="g"><th scope="rowgroup">${g}</th><td colspan="12"></td></tr>`) : '') + `<tr><th scope="row">${byTag(l.name) ? link(l.name) : `${esc(l.name)}${l.units ? `<small>${l.units.length} units</small>` : ''}`}</th>${months.map(k => cell(l, k)).join('')}</tr>`).join('')}</tbody></table></div><p class="small muted key">Darker means a bigger service. ${fq('M', 'sdone')} done ${fq('M', 'sdue')} next 7 days ${fq('M', 'slate')} late${vis.length ? ' <i class="fq fV">!</i> supplier visit after a fault' : ''}. Tap a month name to open it, or a letter to open the job.</p>`;
   } else {
     const k = CAL.month, js = jobsIn(k).filter(j => show(j.f)).sort((a, b) => 'ASQM'.indexOf(a.f) - 'ASQM'.indexOf(b.f)), by = {}; js.forEach(j => (by[jobDate(j)] = by[jobDate(j)] || []).push(j));
     const lead = day(k + '-01').getDay(), cells = []; for (let i = 0; i < lead; i++) cells.push('<div class="no"></div>');
-    for (let d = k + '-01'; d.slice(0, 7) === k; d = shift(d, 1)) { const l = by[d] || [], hol = HOLIDAYS.includes(d.slice(5)); cells.push(`<div class="${isOff(d) ? 'off' : ''}${d === t ? ' today' : ''}${l.length || hol ? '' : ' no'}"><b class="dn"><span>${WDAY[day(d).getDay()]} </span><em>${+d.slice(8)}</em>${hol ? '<small>Public holiday</small>' : ''}</b>${l.map(j => `<a class="ev s${jobState(j)}" href="#job-${j.id}" title="${esc(jobTip(j))}">${fq(j.f)}<span>${jobLabel(j)}</span></a>`).join('')}</div>`); }
+    for (let d = k + '-01'; d.slice(0, 7) === k; d = shift(d, 1)) { const l = by[d] || [], hol = HOLIDAYS.includes(d.slice(5)), vs = vis.filter(v => v.d === d); cells.push(`<div class="${isOff(d) ? 'off' : ''}${d === t ? ' today' : ''}${l.length || hol || vs.length ? '' : ' no'}"><b class="dn"><span>${WDAY[day(d).getDay()]} </span><em>${+d.slice(8)}</em>${hol ? '<small>Public holiday</small>' : ''}</b>${vs.map(v => `<a class="ev visit${v.over ? ' sdone' : ''}" href="#incident-${v.i.id}"><i class="fq fV">!</i><span>Supplier visit, ${splitTag(v.tag)}</span></a>`).join('')}${l.map(j => `<a class="ev s${jobState(j)}" href="#job-${j.id}" title="${esc(jobTip(j))}">${fq(j.f)}<span>${jobLabel(j)}</span></a>`).join('')}</div>`); }
     while (cells.length % 7) cells.push('<div class="no"></div>');
     body = `<div class="mg">${WDAY.map(w => `<div class="wd">${w.slice(0, 3)}</div>`).join('')}${cells.join('')}</div>${js.length ? '' : `<p class="muted">${k + '-01' < PLAN_START ? 'The plan starts in ' + monthName(PLAN_START.slice(0, 7)) + '.' : 'Nothing planned.'}</p>`}`;
   }
-  const nx = [...late, ...week].slice(0, 9);
-  $app.innerHTML = head + bar + body + card('Late and next 7 days', nx.length ? `<div class="jl">${nx.map(j => jobItem(j)).join('')}</div>` : '<p class="muted">Nothing due.</p>') + '<p class="small muted">Sample plan. A bigger service includes the smaller ones. Check the intervals against the O&amp;M manuals before use.</p>' + foot();
+  const nx = [...late, ...week].slice(0, 9), soon = visits().filter(v => !v.over && v.d <= shift(t, 6)).map(v => `<a class="item" href="#incident-${v.i.id}"><i class="fq fV">!</i><span><b class="mo">${v.tag}</b><br><span class="small muted">Supplier visit, ${nice(v.d)}, ${v.i.call.visit.slice(11)}</span></span>${chip(v.d === t ? 'Today' : v.d < t ? 'Not repaired yet' : 'Fault', v.d < t ? 'r' : 'w')}</a>`).join('');
+  $app.innerHTML = head + bar + body + card('Late and next 7 days', nx.length || soon ? `<div class="jl">${soon}${nx.map(j => jobItem(j)).join('')}</div>` : '<p class="muted">Nothing due.</p>') + '<p class="small muted">Sample plan. A bigger service includes the smaller ones. Check the intervals against the O&amp;M manuals before use.</p>' + foot();
 
   $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { CAL.view = b.dataset.w; viewCal(); });
   $app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { CAL.month = b.dataset.g === '0' ? cur : addM(CAL.month, +b.dataset.g); viewCal(); });
@@ -1603,7 +1703,7 @@ function viewJob(id) {
   const t = today(), w = workOf(j), d = jobDate(j), dn = jobDone(j), st = jobState(j), tag = mainTag(j), rec = mine.jobs[j.id] || {}, stop = stops(j), tags = jobTags(j), need = partsFor(j), pr = procFor(j);
   const same = stop ? stopPicks(d, j.id) : [], r = stop && !dn ? impact([pick(tag, 'work'), ...same], siteState()) : null, pm = tag && permits().find(p => p.asset === tag && !['Closed', 'Rejected'].includes(p.state));
   const status = dn ? `<div class="verdict v0"><strong>Done</strong><p>${nice(dn.on)}, by ${esc(dn.by)}</p>${dn.note ? `<p>${esc(dn.note)}</p>` : ''}</div>`
-    : `<section class="card now">${st === 'late' ? `<p class="bad">${plural(daysBetween(d, t), 'day')} late</p>` : ''}<p class="step">${nice(d)}</p><p class="muted">${hrs(w.h[j.f])}, ${esc(w.by)}${rec.to ? `. Moved from ${nice(j.plan)}` : ''}</p><div class="row"><button id="jdone"${d > t ? ' class="ghost"' : ''}>Mark as done</button><button class="ghost" id="jmove">Move to another day</button></div></section>`;
+    : `<section class="card now">${st === 'late' ? `<p class="bad">${plural(daysBetween(d, t), 'day')} late</p>` : ''}<p class="step">${nice(d)}</p><p class="muted">${hrs(w.h[j.f])}, ${esc(byOf(j))}${bySup(j) ? ', contract visit' : ''}${rec.to ? `. Moved from ${nice(j.plan)}` : ''}</p><div class="row"><button id="jdone"${d > t ? ' class="ghost"' : ''}>Mark as done</button><button class="ghost" id="jmove">Move to another day</button></div></section>`;
   const steps = card('What to do', `<ol class="steps rd">${stepsOf(j).map(x => `<li>${tagLinks(x)}</li>`).join('')}</ol>` + (pr ? `<p style="margin-top:12px">Procedure: ${tagLinks(pr)}</p>` : ''));
   const fx = r ? card('Permit', vbox(r, 1) + (same.length ? `<p>Also stopped that day: ${andList(same.map(x => link(x.tag)))}.</p>` : '') + (pm ? `<p>Permit <a href="#permit-${pm.id}">${pm.id}</a>: ${pState(pm).toLowerCase()}.</p>` : '<p>This job stops the machine, so it needs a permit.</p><div class="row"><button id="jperm">Request a permit</button></div>')) : '';
   const pt = need.length ? card('Parts', table(['Part', 'Needed', 'In stock'], need.map(([i, q]) => { const p = PARTS.find(x => x.id === i), s = stock(p); return [`<a href="#spare-${i}">${esc(p.name)}</a>`, q, `<b class="${s < q ? 'bad' : 'ok'}">${s}</b>`]; }), 1)) : '';
@@ -1664,10 +1764,8 @@ const $app = document.getElementById('app'), $ = id => document.getElementById(i
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const pad = n => ('0' + n).slice(-2), stamp = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const now = () => stamp(new Date()), today = () => now().slice(0, 10), yy = () => now().slice(2, 4);
-const num = n => Math.round(n).toLocaleString('en-US'), kw = n => (n % 1 ? n.toFixed(1) : n) + ' kW';
+const kw = n => (n % 1 ? n.toFixed(1) : n) + ' kW';
 const during = (a, b) => a + ' to ' + (a.slice(0, 10) === b.slice(0, 10) ? b.slice(11) : b);
-const andList = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
-const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const link = t => byTag(t) ? `<a class="mo" href="#${t}">${t}</a>` : esc(t);
 const TAG = /\b(?:IV|MV|MTWV|CV|FTV|ST|SG|PG|PS|TS|TH|FM|FS|BTU|DPT)-(?:RF|1F)-\d-[A-Z-]+?-\d\d\b|\b(?:CHWP|CH|TES|AS|PU|CD)-WC-0\d[AB]?\b|\bCRAH-WC-[A-Z0-9-]+?-\d\d\b/g;
 const whole = s => esc(s).replace(TAG, '<span class="nw">$&</span>');   // tags inside titles stay on one line
@@ -1709,7 +1807,9 @@ const newWo = (tag, title, detail, by) => { const at = now(), w = { id: 'WO-' + 
 
 /* ---------- Isolation and permits: what is locked right now ---------- */
 const locked = p => p.state === 'Active' || p.state === 'Finished' || (p.state === 'Approved' && (p.pts || []).some(x => x && x.lock));
-const siteState = skip => permits().filter(p => p.id !== skip && locked(p)).reduce((s, p) => addState(s, pickState(p.asset, byTag(p.asset).type, 'work')), newState());
+const permitOf = x => x.call && permits().find(p => p.asset === x.tag && p.wo && p.wo === x.wo && p.state !== 'Rejected'), repaired = x => (permitOf(x) || {}).state === 'Closed';
+const faults = () => incs().filter(i => i.fault && i.state !== 'Closed' && !repaired(i));      // reported and not repaired yet
+const siteState = skip => permits().filter(p => p.id !== skip && locked(p)).reduce((s, p) => addState(s, pickState(p.asset, byTag(p.asset).type, 'work')), faults().filter(i => i.fault === 'stop').reduce((s, i) => (s.out.add(i.tag), s), newState()));
 const pick = (t, mode) => ({ tag: t, type: byTag(t).type, mode: isolation(t) ? 'work' : mode });
 function pointsFor(tag) {
   const iso = isolation(tag);
@@ -1720,40 +1820,6 @@ function pointsFor(tag) {
 const PT = { elec: 'Switch off and lock', open: 'Open first', close: 'Close and lock', keep: 'Check it is closed, and lock' };
 const ptText = p => p.k === 'elec' ? `${PT.elec}: ${tagLinks(p.txt)}` : `${PT[p.k]} ${link(p.tag)}${byTag(p.tag).size ? ` <span class="muted">${byTag(p.tag).size}</span>` : ''}`;
 
-const sideName = s => 'side ' + (s === 1 ? 'A' : 'B');
-function reasons(r) {
-  const n = r.now, c = [], both = n.plants.every(p => p.serves);
-  [1, 2].forEach(s => {
-    const p = n.plants[s - 1], o = n.plants[2 - s];
-    if (!p.serves && o.serves) c.push(`${PLANT[o.s].ch} carries the whole ${num(TOTAL_LOAD)} kW alone. It can give ${num(CHILLER_KW)} kW.`);
-    else if (p.serves && p.pumps.length === 1) c.push(`${sideName(s).replace('s', 'S')} runs on ${p.pumps[0]} with no standby pump.${o.serves ? ` ${sideName(o.s).replace('s', 'S')} can still take over.` : ''}`);
-  });
-  n.rooms.forEach(x => { if (x.short <= 0 && x.spare <= 0) c.push(`${x.r.name} runs on ${x.run.length} of ${x.r.units.length} units, with no spare unit.`); });
-  if (both && r.nf.some(f => f.kind === 'ring')) c.push('The ring is open at one point, so water reaches the units from one direction only.');
-  if (n.tanks.length === 1) c.push(`${n.tanks[0]} is the only tank ready for a power cut: about ${TANK_MIN} minutes at full load.`);
-  if (!n.tanks.length) c.push('No tank can cool the rooms in a power cut.');
-  r.aux.forEach(t => c.push(`${t.replace(/\d$/, d => d === '1' ? '2' : '1')} holds the system pressure alone.`));
-  r.opened.forEach(t => c.push(UNIT_BY.has(t) ? `${t} is normally closed. Open, it sends supply water back without cooling the unit.` : /CHWR-02$/.test(t) ? `${t} is normally closed. Open, water skips the air separator. Cooling is not affected.` : `${t} is a motorized valve that the BMS opens and closes by itself.`));
-  return c;
-}
-function verdict(r) {
-  const sh = r.now.short;
-  if (r.level === 3) {
-    const dry = sh.filter(x => !x.run.length), part = sh.filter(x => x.run.length);
-    const t = dry.length === ROOMS.length ? 'No room has cooling' : [...part.map(x => `${x.r.name} is ${num(x.short)} kW short`), ...(dry.length ? [`${andList(dry.map(x => x.r.name))} ${dry.length === 1 ? 'has' : 'have'} no cooling`] : [])].slice(0, 3).join('. ');
-    return { t, s: ['This isolation stops cooling that the rooms need. Don\'t do it as planned work.'] };
-  }
-  const s = reasons(r);
-  if (r.level === 2) return { t: 'Cooling is kept, but no spare is left', s };
-  if (r.level === 1) return { t: 'Cooling is kept, and one more failure is covered', s };
-  return { t: 'No effect on cooling', s: s.length ? s : ['Every room keeps its spare unit, and either chiller can carry the full load.'] };
-}
-const nextText = r => r.nf.map(f => {
-  const w = f.res.short, all = w.length === ROOMS.length && w.every(x => !x.run.length);
-  if (f.kind === 'plant') return `If ${f.label} stops, ${all ? 'every room loses cooling' : andList(w.map(x => x.r.name)) + ' runs short'}.${r.now.tanks.length ? ` ${andList(r.now.tanks)} then ${r.now.tanks.length === 1 ? 'gives' : 'give'} about ${TANK_MIN} minutes.` : ' There is no stored cooling.'}`;
-  if (f.kind === 'unit') { const x = w.find(y => y.r.id === f.label); return `If one more unit stops in ${x.r.name}, the room is ${num(x.short)} kW short.`; }
-  return `If one more section of the ring is closed, up to ${plural(w.length, 'room')} can run short.`;
-});
 const vbox = (r, small) => { const v = verdict(r); return `<div class="verdict v${r.level}${small ? ' sm' : ''}"><strong>${v.t}</strong>${v.s.map(x => `<p>${tagLinks(x)}</p>`).join('')}</div>`; };
 
 /* ---------- Dialog, names, tag scan ---------- */
@@ -1817,7 +1883,7 @@ function picker(box, o) {
 }
 
 /* ---------- Menu and page changes ---------- */
-const PAGES = [...(HERE ? [['new-home', 'New home']] : []), ['', 'Assets'], ['calendar', 'Calendar', 1], ['impact', 'Impact check', 1], ['permits', 'Permits', 1], ['procedures', 'Procedures', 1], ['incidents', 'Incidents', 1], ['spares', 'Spare parts', 1], ['wo', 'Work orders', 1], ['tour', 'Daily tour', 1], ['qr', 'QR labels']];
+const PAGES = [...(HERE ? [['new-home', 'Live Show']] : []), ['', 'Assets'], ['calendar', 'Calendar', 1], ['impact', 'Impact check', 1], ['permits', 'Permits', 1], ['procedures', 'Procedures', 1], ['incidents', 'Incidents', 1], ['spares', 'Spare parts', 1], ['wo', 'Work orders', 1], ['tour', 'Daily tour', 1], ['qr', 'QR labels']];
 function menu() { $('nav').innerHTML = PAGES.filter(p => full || !p[2]).map(([h, t]) => `<a href="#${h}" data-v="${h}">${t}<span class="pill" hidden></span></a>`).join('') + (full ? '' : '<button data-full="1">Show the full demo</button>'); $('mode').textContent = full ? 'Demo with sample records' : 'Banque Misr West Cairo'; }
 menu();
 $('mb').onclick = () => { const o = $('nav').classList.toggle('open'); $('mb').setAttribute('aria-expanded', o); };
@@ -1839,7 +1905,7 @@ function route() {
   counts(); window.scrollTo(0, 0);
   if (!full && (PAGES.find(p => p[0] === s) || [])[2]) { $app.innerHTML = hd((PAGES.find(p => p[0] === s))[1]) + card('', '<p>This page is part of the full demo.</p><button data-full="1">Show the full demo</button>'); return; }
   const id = h.replace(/^[a-z]+-/, '');
-  document.title = (byTag(h) ? h + ' - ' : /^new-home/.test(h) ? 'New home - ' : '') + 'BM-WDC Asset Register';
+  document.title = (byTag(h) ? h + ' - ' : /^new-home/.test(h) ? 'Data Center Live Show - ' : '') + 'BM-WDC Asset Register';
   if (!h) return viewList();
   if (stay) return viewHome.on.show(h.slice(9));
   if (/^new-home/.test(h) && HERE) return viewHome(h.slice(9));
@@ -1869,14 +1935,14 @@ function route() {
 window.addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
-/* ---------- New home: the roof in 3D. Its two files sit in the folder new-home and load only when this page opens. ---------- */
-const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=a1ed3b65`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
+/* ---------- Live Show: the cooling plant in 3D. Its address and its folder are still called new-home. The two files load only when this page opens. ---------- */
+const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=d3fe6ccc`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
 let files3d = null; const load3d = () => files3d || (files3d = get3d('three.min.js').then(() => get3d('view.js')).catch(e => { files3d = null; throw e; }));
 function viewHome(near = '') {                                 // near: the machine to show close, from an address like #new-home/CH-WC-01
   const kept = viewHome.kept; viewHome.kept = null; clearTimeout(viewHome.timer);
   if (kept) $app.replaceChildren(kept.box); else $app.innerHTML = `<div class="nh"><canvas tabindex="0" role="img" aria-label="3D model of the cooling plant: the chillers, tanks and pumps on the roof, and the cooling units with their pipes on the first floor. Drag to turn it, pinch or scroll to zoom. Arrow keys turn it, plus and minus zoom."></canvas><div class="nh-shade"></div><div class="nh-labels"></div>
-  <div class="nh-head"><div class="nh-level" role="group" aria-label="Level"><button type="button" aria-pressed="true">Roof</button><button type="button" aria-pressed="false">First floor</button></div><h1>The cooling plant</h1><p>Red pipes bring warm water up from the data halls. Blue pipes take it back cold.</p></div><p class="nh-msg">Loading the 3D view…</p>
-  <div class="nh-foot"><a href="#">See all tags</a><button class="nh-play" type="button">Pause</button><button class="nh-back" type="button" hidden>Reset view</button><p>Tap a machine or a dot to see its tags. Illustration, not live readings.</p></div></div>`;
+  <div class="nh-head"><div class="nh-level" role="group" aria-label="Level"><button type="button" aria-pressed="true">Roof</button><button type="button" aria-pressed="false">First floor</button></div><h1>Data Center Live Show</h1><p>Red pipes bring warm water up from the data halls. Blue pipes take it back cold.</p><div class="nh-verdict" role="status" hidden></div></div><p class="nh-msg">Loading the 3D view…</p>
+  <div class="nh-foot"><div class="nh-picks" role="group" aria-label="Closed or stopped, and things to try" hidden></div><a href="#">See all tags</a><button class="nh-check" type="button" hidden>Impact check</button><button class="nh-open" type="button" hidden>Open all</button><button class="nh-play" type="button">Pause</button><button class="nh-back" type="button" hidden>Reset view</button><p>Tap a machine or a dot to see its tags. Illustration, not live readings.</p></div></div>`;
   const box = $app.firstChild, bar = document.querySelector('.top'), fit = () => box.style.setProperty('--bar', bar.offsetHeight + 'px'), here = () => box.isConnected, say = t => { const m = box.querySelector('.nh-msg'); if (m) m.textContent = t; };
   fit(); const eye = new ResizeObserver(() => { fit(); dispatchEvent(new Event('resize')); }); eye.observe(bar); viewHome.stop = () => eye.disconnect();
   const live = view => {                                      // leaving keeps the picture asleep for three minutes, so coming back from a tag is quick
@@ -1887,7 +1953,7 @@ function viewHome(near = '') {                                 // near: the mach
     if (over(h) && from === h) history.back(); else if (!over(h) && !from && over(location.hash)) history.pushState({ near: location.hash }, '', h); else history.replaceState(over(h) ? null : history.state, '', h);
   };
   if (kept) { live(kept.view); kept.view.wake(); kept.view.show(near); return; }
-  load3d().then(() => { if (here()) live(window.chiller3d(box, { start: near, moved })); })
+  load3d().then(() => { if (here()) live(window.chiller3d(box, { start: near, moved, check: check3d })); })
     .catch(e => { if (here()) say(files3d ? 'This device could not show the 3D view.' : 'The 3D view could not load. Check the connection and open this page again.'); if (files3d) console.warn(e); });
 }
 
@@ -1959,12 +2025,15 @@ function viewAsset(a) {
     const i = pointsFor(openP.asset).findIndex(x => x.tag === a.tag), q = i >= 0 && openP.pts && openP.pts[i] || {}, done = q.lock && !q.off, t = i >= 0 ? (done ? 'Locked: do not operate' : openP.state === 'Approved' ? 'This valve is waiting to be locked' : '') : locked(openP) ? 'Under permit: do not operate' : 'A permit is approved for this work';
     if (t) top = `<div class="verdict v${/do not/.test(t) ? 3 : 2} sm"><strong>${t}</strong><p>Permit <a href="#permit-${openP.id}">${openP.id}</a> on ${link(openP.asset)}: ${esc(openP.work)}</p>${i >= 0 && !done && openP.state === 'Approved' ? `<a class="btn" href="#permit-${openP.id}">Open the permit</a>` : ''}</div>`;
   }
-  const acts = `<div class="row acts">${ops(`${a.eq || isValve(a) ? `<a class="btn" href="#impact-${a.tag}">Check the impact</a>` : ''}${a.eq ? '<button class="ghost" id="rec">Record reading</button>' : ''}<button class="ghost" id="mnt">Log maintenance</button><a class="btn ghost" href="#incident-new-${a.tag}">Report an incident</a>`)}</div>`;
+  const ft = full && faults().filter(i => i.tag === a.tag)[0]; if (ft && !top) top = `<div class="verdict v${ft.fault === 'stop' ? 3 : 2} sm"><strong>${ft.fault === 'stop' ? 'Out of service: fault reported' : 'Fault reported'}</strong><p>${ft.at}, by ${esc(ft.by)}. ${ft.call ? `The supplier comes on ${nice(ft.call.visit.slice(0, 10))}, ${ft.call.visit.slice(11)}.` : 'The supplier is not called yet.'}</p><a class="btn" href="#incident-${ft.id}">${ft.call ? 'Open the report' : 'Call the supplier'}</a></div>`;
+  const acts = `<div class="row acts">${ops(`${a.eq || isValve(a) ? `<a class="btn" href="#impact-${a.tag}">Check the impact</a>` : ''}${a.eq ? '<button class="ghost" id="rec">Record reading</button>' : ''}<button class="ghost" id="mnt">Log maintenance</button>${a.eq ? ft ? '' : '<button class="ghost" data-fault>Report a fault</button>' : `<a class="btn ghost" href="#incident-new-${a.tag}">Report an incident</a>`}`)}</div>`;
   const L = [], R = []; let repair = '';
   const info = card('Asset information', kv([['Type', `${esc(a.desc)} (${a.type})`], ['Location', `${a.room ? a.room + ', ' : ''}${a.floor}, side ${a.side}`], ['Service', esc(a.service)], ['Connected to', a.connected ? tagLinks(a.connected) : ''], ['Size', esc(a.size)]]));
   if (!a.eq) { const n = normal(a); L.push(card('Normal position', `<div class="big">${n[0]}</div><p>${tagLinks(n[1])}</p><p class="small muted">Source: ${n[2]}</p>`), info); }
   if (a.eq) {
     const iso = isolation(a.tag), r = impact([pick(a.tag)], base);
+    if (a.type === 'CHWP' && !(ft && ft.fault === 'stop')) { const two = a.tag.slice(0, -1) + (a.tag.endsWith('A') ? 'B' : 'A'), out = stopped(base).includes(two);          // the plant changes over by itself: nothing to close, nobody to wake
+      L.push(card('If this pump stops by itself', ops(vbox(r, 1)) + `<ol class="steps"><li>${out ? `${link(two)} is already out of service, so it can not take over. Act now.` : `${link(two)} starts by itself. Check that it carries the flow.`}</li><li>Leave the valves of ${link(a.tag)} as they are.</li><li>${out ? 'Call the shift engineer.' : ops('Report the fault. The supplier comes to repair it.') || 'Plan the repair for working hours.'}</li></ol>${ops('<div class="row"><button data-fault>Report a fault</button></div>')}`)); }
     L.push(card('Isolation before maintenance', ops(vbox(r, 1)) + `<ol class="steps">${iso.prep.map(x => `<li>${tagLinks(x)}</li>`).join('')}${pointsFor(a.tag).map(p => `<li>${ptText(p)}</li>`).join('')}<li>${iso.elec ? 'Prove the supply is dead. ' : ''}Drain and vent the section, and check that the gauge reads zero.</li></ol>${iso.note ? `<p>${tagLinks(iso.note)}</p>` : ''}${FROM}${ask4(a.tag)}`));
   } else if (isValve(a)) {
     const z = zone(a.tag), out = stopsFor(a.tag), r = impact([pick(a.tag, 'work')], base), c = impact([pick(a.tag, 'close')], base);
@@ -1975,6 +2044,7 @@ function viewAsset(a) {
   if (repair) R.push(repair);
   const side = full ? R : L; if (a.eq) side.push(info);
   const own = a.eq ? ASSETS.filter(x => machineOf(x) === a.tag) : []; if (own.length) L.push(card(`On this machine: ${own.length} tags`, `<div class="own">${own.map(x => `<a href="#${x.tag}"><i style="background:${color(x)}"></i><b class="mo">${x.tag}</b><span>${esc(x.desc)}${/, (.+)/.test(x.connected) ? ', ' + esc(x.connected.match(/, (.+)/)[1]) : x.type === 'IV' ? { S: ', supply', R: ', return', B: ', bypass', M: ', make-up water' }[x.sys] : ''}</span></a>`).join('')}</div>`));
+  if (full && a.eq) { const s = SUPPLIERS[a.type], nv = s.contract && jobsOfTag(a.tag, today(), shift(today(), 372)).find(j => j.f !== 'M' && jobState(j) !== 'done'); L.push(card('Supplier', kv([['Service', s.name], ['Phone', SUP_PHONE + ' <span class="muted">(sample)</span>'], ['Contract', s.contract ? CONTRACT : ''], ['Next visit', nv ? `<a href="#job-${nv.id}">${nice(jobDate(nv))}</a>, ${jobKind(nv)}` : '']]))); }
   if (a.eq) R.push(card('Data sheet', kv(SPEC_FIELDS.map(k => [k, esc(a.spec[k] || '')])) + '<p class="small muted">From the approved submittal.</p>'));
   if (full) L.push(planCard(a));
   const ps = S(PARTS).filter(p => p.fits(a)); if (ps.length) L.push(card('Spare parts', table(['Part', 'In stock', 'Shelf'], ps.map(p => [`<a href="#spare-${p.id}">${esc(p.name)}</a>${p.crit ? ' ' + chip('Critical') : ''}`, `<b class="${low(p) ? 'bad' : 'ok'}">${stock(p)}</b> <span class="muted">of ${p.min} minimum</span>${onOrder(p).length ? `<br><span class="small muted">${onOrder(p)[0].q} on order, due ${onOrder(p)[0].due}</span>` : ''}`, p.shelf]), 1)));
@@ -1988,6 +2058,7 @@ function viewAsset(a) {
   $app.innerHTML = `<div class="hd${a.eq && HERE ? ' withpic' : ''}">${plate(a)}${picture(a)}${acts}</div>${top}<div class="cols"><div>${L.join('')}</div><div>${R.join('')}</div></div>` + foot();
   if ($('rec')) $('rec').onclick = () => viewRead(a.tag, () => viewAsset(a));
   if ($('mnt')) $('mnt').onclick = () => viewMaint(a);
+  $app.querySelectorAll('[data-fault]').forEach(b => b.onclick = () => reportFault(a));
 }
 function viewMaint(a) {
   window.scrollTo(0, 0);
@@ -2046,7 +2117,7 @@ function viewPermitNew(a) {
   const draw = () => {
     if (!sel) { $('pv').innerHTML = card('What it affects', '<p class="muted">Choose a machine or valve first.</p>'); $('pwo').innerHTML = ''; return; }
     const r = impact([pick(sel.tag, 'work')], siteState()), w = wos().filter(x => x.status === 'Open' && x.tag === sel.tag), miss = PARTS.filter(p => p.fits(sel) && p.crit && stock(p) < 1), same = permits().find(p => p.asset === sel.tag && !['Closed', 'Rejected'].includes(p.state));
-    $('pwo').innerHTML = w.length ? `<label for="pwos">Work order</label><select id="pwos"><option value="">None</option>${w.map(x => `<option value="${x.id}">${esc(x.title)}, ${x.opened.slice(0, 10)}</option>`).join('')}</select>` : '';
+    $('pwo').innerHTML = w.length ? `<label for="pwos">Work order</label><select id="pwos"><option value="">None</option>${w.map(x => `<option value="${x.id}"${pj && pj.wo === x.id ? ' selected' : ''}>${esc(x.title)}, ${x.opened.slice(0, 10)}</option>`).join('')}</select>` : '';
     $('pv').innerHTML = card('What it affects', vbox(r) + (nextText(r).length && r.level < 3 ? `<ul class="plain">${nextText(r).map(x => `<li>${tagLinks(x)}</li>`).join('')}</ul>` : '')) + (same ? card('', `<p class="warn">${link(sel.tag)} already has an open permit: <a href="#permit-${same.id}">${same.id}</a>.</p>`) : '') + (miss.length ? card('Check the parts first', miss.map(p => `<p><a href="#spare-${p.id}">${esc(p.name)}</a>: <b class="bad">none in stock</b>${onOrder(p).length ? `, due ${onOrder(p)[0].due}` : ''}</p>`).join('')) : '') + card('Points to lock', `<ol class="steps">${pointsFor(sel.tag).map(p => `<li>${ptText(p)}</li>`).join('')}</ol>`);
   };
   picker($('pp'), { id: 'ppi', ph: 'Search a machine or valve', val: sel ? sel.tag : '', filter: x => x.eq || isValve(x), on: (g, inp) => { sel = byTag(g); inp.value = g; draw(); } }); draw();
@@ -2154,20 +2225,54 @@ function viewIncNew(a) {
   let edited = false; $('id').oninput = () => edited = true;
   $('isv').onclick = () => { if (!sel) return toast('Choose the machine, valve or sensor'); if (!$('it').value.trim()) { $('it').focus(); return toast('Write what happened'); } if (!$('ib').value) return toast('Choose who reports it'); const x = { id: nextNo(incs(), kind === 'Incident' ? 'INC' : 'NM'), kind, tag: sel.tag, title: $('it').value.trim(), at: edited && $('id').value ? $('id').value.replace('T', ' ') : now(), by: $('ib').value, sev, what: $('iw').value.trim(), now: $('in').value.trim(), state: 'Open', cause: 'Not known yet', why: '', acts: [], lesson: '', wo: '' }; upsert('incs', x); toast('Report sent'); go('incident-' + x.id); };
 }
+/* ---------- A fault in two taps ----------
+   Report: what is seen, and who. The app adds the place, the time, the effect on cooling and a work order. Then the page of the report leads on: call the supplier,
+   the visit, the permit for the repair, and closing. */
+const FAULTS = [['stop', 'It stopped by itself', 'stopped by itself'], ['alarm', 'Alarm, still running', 'shows an alarm'], ['noise', 'Noise or vibration', 'makes noise or vibrates'], ['leak', 'Water leak', 'leaks water']];
+function reportFault(a) {
+  const two = a.type === 'CHWP' && a.tag.slice(0, -1) + (a.tag.endsWith('A') ? 'B' : 'A'); let k = 'stop';
+  ask('Report a fault', `<div class="quick"><div class="want">${esc(a.desc)}<b class="mo">${a.tag}</b></div><span class="lab">What do you see?</span><div class="opts" id="fk">${FAULTS.map((f, i) => `<button type="button" class="ghost${i ? '' : ' on'}" data-k="${f[0]}">${f[1]}</button>`).join('')}</div>${two ? `<label class="chk" id="ftwo"><input type="checkbox" id="fc"> ${two} took over and carries the flow.</label>` : ''}<span class="lab">Reported by</span>${who('fby')}<p class="small muted">The time, the effect on cooling and a work order are added by themselves.</p></div>`, 'Send the report', () => {
+    const by = $('fby').value; if (!by) return 'Choose who reports it.';
+    const f = FAULTS.find(x => x[0] === k), r = impact([{ tag: a.tag, type: a.type, mode: 'stop' }], siteState()), v = verdict(r), at = now(), title = `${a.tag} ${f[2]}`;
+    const x = { id: nextNo(incs(), 'INC'), kind: 'Incident', fault: k, tag: a.tag, title, at, by, sev: k === 'stop' ? { 3: 1, 2: 2, 1: 3, 0: 4 }[r.level] : 4, what: k === 'stop' ? `${v.t}. ${v.s[0]}` : `${f[1]}.`, now: k === 'stop' && $('fc') && $('fc').checked ? `Checked that ${two} runs and carries the flow. The valves of ${a.tag} stay as they are.` : '', state: 'Open', cause: 'Not known yet', why: '', acts: [], lesson: '', wo: '' };
+    x.wo = newWo(a.tag, title, `From ${x.id}. ${x.what}`, by).id; upsert('incs', x); setTimeout(() => { toast('Report sent. A work order is open.'); go('incident-' + x.id); }, 0);
+  }, () => { $('fk').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; k = b.dataset.k; [...$('fk').children].forEach(c => c.classList.toggle('on', c === b)); if ($('ftwo')) $('ftwo').hidden = k !== 'stop'; }; });
+}
+const nextDay = () => { let d = shift(today(), 1); while (isOff(d)) d = shift(d, 1); return d; };      // the next working day
+function callSupplier(x, save) {
+  const a = byTag(x.tag), s = SUPPLIERS[a.type];
+  ask(`Call ${s.name}`, `<div class="want">Phone, sample number<b class="mo">${SUP_PHONE}</b></div><span class="lab">Tell them</span>${tellThem(x)}<label for="cv">Visit agreed for</label><input id="cv" type="datetime-local" value="${nextDay()}T10:00"><span class="lab">Who called</span>${who('cw2')}`, 'Save the visit', () => {
+    const v = $('cv').value.replace('T', ' '), by = $('cw2').value; if (!v || v.slice(0, 10) < today()) return 'Choose today or a later day.'; if (!by) return 'Choose who called.';
+    x.call = { at: now(), by, visit: v }; setTimeout(() => save('Saved. The visit is on the calendar.'), 0);
+  });
+}
+const tellThem = x => { const a = byTag(x.tag); return kv([['Machine', esc(a.desc)], ['Model', esc(String(a.spec.Model || '').split('\n')[0])], ['Fault', esc(FAULTS.find(f => f[0] === x.fault)[1])], ['Since', x.at]]); };
+const FSTEPS = ['Report', 'Call', 'Visit', 'Repair', 'Close'];
+function faultStep(x) {                                       // where the fault stands, and the one thing to do next
+  const s = SUPPLIERS[byTag(x.tag).type], pm = permitOf(x), at = x.state === 'Closed' ? 5 : repaired(x) ? 4 : pm && pm.state !== 'Requested' ? 3 : x.call ? 2 : 1, v = x.call && `${nice(x.call.visit.slice(0, 10))}, ${x.call.visit.slice(11)}`;
+  const flow = `<ol class="flow f5" aria-label="Progress">${FSTEPS.map((f, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}">${f}</li>`).join('')}</ol>`;
+  const body = at === 1 ? `<p class="step">Call ${s.name}</p>${s.contract ? `<p class="muted">Contract: ${CONTRACT.charAt(0).toLowerCase() + CONTRACT.slice(1)}</p>` : ''}<div class="row"><button id="xcall">Call the supplier</button></div>`
+    : at === 2 ? `<p class="step">Supplier visit: ${v}</p><p class="muted">${s.name}, called by ${esc(x.call.by)}.</p>${pm ? `<p>Permit <a href="#permit-${pm.id}">${pm.id}</a>: ${pState(pm).toLowerCase()}.</p>` : '<div class="row"><button id="xperm">Request a permit for the repair</button><button class="ghost" id="xcall">Change the visit</button></div>'}`
+    : at === 3 ? `<p class="step">Repair by ${s.name}</p><p>Permit <a href="#permit-${pm.id}">${pm.id}</a>: ${pState(pm).toLowerCase()}.</p>` : at === 4 ? '<p class="step">Repaired. Write the cause and the lesson, then close the report.</p>' : '';
+  return { flow, card: body ? `<section class="card now">${body}</section>` : '' };
+}
 const similar = x => { const a = byTag(x.tag); return incs().filter(i => i.id !== x.id && (i.tag === x.tag || byTag(i.tag).type === a.type || (x.cause && x.cause !== CAUSES[0] && i.cause === x.cause))); };
 const simRow = i => `<p><a href="#incident-${i.id}"><b class="nw">${i.id}</b> ${whole(i.title)}</a><br><span class="small muted">${i.at.slice(0, 10)}, ${esc(i.cause.toLowerCase())}</span>${i.lesson ? `<br><span class="small">Lesson: ${esc(i.lesson)}</span>` : ''}</p>`;
 function viewInc(id) {
   const src = incs().find(x => x.id === id); if (!src) return viewIncs();
   const x = copy(src), open = x.state !== 'Closed', save = m => { upsert('incs', x); if (m) toast(m); viewInc(id); }, sm = similar(x);
-  const miss = [x.cause === CAUSES[0] && 'the cause', !x.why && 'why it happened', !x.acts.length && 'one action', x.acts.some(a => !a.done) && plural(x.acts.filter(a => !a.done).length, 'action') + ' to finish', !x.lesson && 'the lesson'].filter(Boolean);
+  const miss = [x.fault && !repaired(x) && 'the repair', x.cause === CAUSES[0] && 'the cause', !x.why && 'why it happened', !x.acts.length && !x.call && 'one action', x.acts.some(a => !a.done) && plural(x.acts.filter(a => !a.done).length, 'action') + ' to finish', !x.lesson && 'the lesson'].filter(Boolean);
+  const st = x.fault ? faultStep(x) : null;
   const acts = `<ul class="pts">${x.acts.map((a, i) => `<li class="${a.done ? 'off' : ''}"><i></i><span>${tagLinks(a.t)}<br><span class="small ${!a.done && a.due < today() ? 'bad' : 'muted'}">${esc(a.who)}, ${a.done ? 'done ' + a.done : (a.due < today() ? 'late, was due ' : 'due ') + a.due}</span></span>${open && !a.done ? `<button class="ghost" data-d="${i}">Done</button>` : ''}</li>`).join('')}</ul>`;
-  $app.innerHTML = hd(whole(x.title), `<span class="mo">${x.id}</span> ${chip(x.kind, x.kind === 'Near miss' ? 'b' : '')} ${chip(x.state, open ? 'w' : '')}`, '', '<a href="#incidents">Incidents and near misses</a>') + `<div class="cols"><div>${card('What happened', `<p>${tagLinks(x.what) || '<span class="muted">No details.</span>'}</p>${x.now ? `<h3>Done right away</h3><p>${tagLinks(x.now)}</p>` : ''}`)}${open ? card('Cause and lesson', `<label for="cc" style="margin-top:0">Cause</label><select id="cc">${CAUSES.map(c => `<option${c === x.cause ? ' selected' : ''}>${c}</option>`).join('')}</select><label for="cw">Why did it happen?</label><textarea id="cw" rows="3">${esc(x.why)}</textarea><label for="cl">Lesson for the team</label><textarea id="cl" rows="2">${esc(x.lesson)}</textarea><div class="row"><button class="ghost" id="cs">Save</button></div>`) : card('Cause and lesson', `<p><b>${x.cause}.</b> ${tagLinks(x.why)}</p><h3>Lesson</h3><p>${tagLinks(x.lesson)}</p>`)}${card('Actions', (x.acts.length ? acts : '<p class="muted">No actions yet.</p>') + (open ? '<div class="row"><button class="ghost" id="aa">Add an action</button></div>' : ''))}${open ? card('Close', miss.length ? `<p>Still missing: ${andList(miss)}.</p>` : `<p>The cause, the actions and the lesson are complete.</p><p class="lab">Closed by</p><div class="lead">${who('xc', { leads: 1, not: x.by })}</div><div class="row"><button id="xb">Close this event</button></div>`) : ''}</div><div>${card('Event', kv([['Asset', link(x.tag)], ['When', x.at], ['Reported by', esc(x.by)], ['Severity', `${x.sev}: ${SEV[x.sev]}`], ['Work order', x.wo ? `<a href="#wo">${x.wo}</a>` : ''], ['Closed', x.closed ? `${x.closed}, ${esc(x.closedBy)}` : '']]) + (open && !x.wo ? '<div class="row"><button class="ghost" id="xw">Raise a work order</button></div>' : ''))}${card('Similar events', sm.length ? sm.map(simRow).join('') : '<p class="muted">Nothing similar on record.</p>')}</div></div>` + foot();
+  $app.innerHTML = hd(whole(x.title), `<span class="mo">${x.id}</span> ${chip(x.kind, x.kind === 'Near miss' ? 'b' : '')} ${chip(x.state, open ? 'w' : '')}`, st ? st.flow : '', '<a href="#incidents">Incidents and near misses</a>') + `<div class="cols"><div>${st ? st.card : ''}${card('What happened', `<p>${tagLinks(x.what) || '<span class="muted">No details.</span>'}</p>${x.now ? `<h3>Done right away</h3><p>${tagLinks(x.now)}</p>` : ''}`)}${open ? card('Cause and lesson', `<label for="cc" style="margin-top:0">Cause</label><select id="cc">${CAUSES.map(c => `<option${c === x.cause ? ' selected' : ''}>${c}</option>`).join('')}</select><label for="cw">Why did it happen?</label><textarea id="cw" rows="3">${esc(x.why)}</textarea><label for="cl">Lesson for the team</label><textarea id="cl" rows="2">${esc(x.lesson)}</textarea><div class="row"><button class="ghost" id="cs">Save</button></div>`) : card('Cause and lesson', `<p><b>${x.cause}.</b> ${tagLinks(x.why)}</p><h3>Lesson</h3><p>${tagLinks(x.lesson)}</p>`)}${card('Actions', (x.acts.length ? acts : '<p class="muted">No actions yet.</p>') + (open ? '<div class="row"><button class="ghost" id="aa">Add an action</button></div>' : ''))}${open ? card('Close', miss.length ? `<p>Still missing: ${andList(miss)}.</p>` : `<p>The cause, the actions and the lesson are complete.</p><p class="lab">Closed by</p><div class="lead">${who('xc', { leads: 1, not: x.by })}</div><div class="row"><button id="xb">Close this event</button></div>`) : ''}</div><div>${card('Event', kv([['Asset', link(x.tag)], ['When', x.at], ['Reported by', esc(x.by)], ['Severity', `${x.sev}: ${SEV[x.sev]}`], ['Work order', x.wo ? `<a href="#wo">${x.wo}</a>` : ''], ['Closed', x.closed ? `${x.closed}, ${esc(x.closedBy)}` : '']]) + (open && !x.wo ? '<div class="row"><button class="ghost" id="xw">Raise a work order</button></div>' : ''))}${card('Similar events', sm.length ? sm.map(simRow).join('') : '<p class="muted">Nothing similar on record.</p>')}</div></div>` + foot();
   const keep = () => { if ($('cc')) { x.cause = $('cc').value; x.why = $('cw').value.trim(); x.lesson = $('cl').value.trim(); } };
   if ($('cs')) $('cs').onclick = () => { keep(); save('Saved'); };
   if ($('aa')) $('aa').onclick = () => { keep(); const d = new Date(); d.setDate(d.getDate() + 14); ask('Add an action', `<label for="at" style="margin-top:0">What will be done</label><input id="at"><label for="ad">Due</label><input id="ad" type="date" value="${stamp(d).slice(0, 10)}"><span class="lab">Owner</span><div class="lead">${who('aw')}</div>`, 'Add', () => { if (!$('at').value.trim()) return 'Write the action.'; if (!$('aw').value) return 'Choose an owner.'; x.acts.push({ t: $('at').value.trim(), who: $('aw').value, due: $('ad').value, done: '' }); setTimeout(() => save('Action added'), 0); }); };
   $app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { keep(); x.acts[b.dataset.d].done = today(); save('Action done'); });
   if ($('xw')) $('xw').onclick = () => { keep(); const w = newWo(x.tag, x.title, `From ${x.id}. ${x.what}`, x.by); x.wo = w.id; save('Work order raised'); };
-  if ($('xb')) $('xb').onclick = () => { if (!$('xc').value) return toast('Choose who closes it'); keep(); x.state = 'Closed'; x.closed = now(); x.closedBy = $('xc').value; save('Closed. The lesson is now shown to the team.'); };
+  if ($('xcall')) $('xcall').onclick = () => { keep(); callSupplier(x, save); };
+  if ($('xperm')) $('xperm').onclick = () => { const v = x.call.visit; F.pj = { tag: x.tag, wo: x.wo, work: `Repair by ${SUPPLIERS[byTag(x.tag).type].name} (${x.id}).`, from: v.replace(' ', 'T'), to: stamp(new Date(+new Date(v.replace(' ', 'T')) + 3 * 36e5)).replace(' ', 'T') }; go('permit-new-' + x.tag); };
+  if ($('xb')) $('xb').onclick = () => { if (!$('xc').value) return toast('Choose who closes it'); keep(); x.state = 'Closed'; x.closed = now(); x.closedBy = $('xc').value; const w = x.fault && wos().find(w => w.id === x.wo && w.status === 'Open'); if (w) mine.closed[w.id] = { closed: x.closed, closeNote: `Repaired by ${SUPPLIERS[byTag(x.tag).type].name}, ${x.id}` }; save('Closed. The lesson is now shown to the team.'); };
 }
 
 /* ---------- Spare parts ---------- */
