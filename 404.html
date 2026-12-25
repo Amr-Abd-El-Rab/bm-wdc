@@ -1870,7 +1870,7 @@ window.addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
 /* ---------- New home: the roof in 3D. Its two files sit in the folder new-home and load only when this page opens. ---------- */
-const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=679c4c91`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
+const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=a1ed3b65`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
 let files3d = null; const load3d = () => files3d || (files3d = get3d('three.min.js').then(() => get3d('view.js')).catch(e => { files3d = null; throw e; }));
 function viewHome(near = '') {                                 // near: the machine to show close, from an address like #new-home/CH-WC-01
   const kept = viewHome.kept; viewHome.kept = null; clearTimeout(viewHome.timer);

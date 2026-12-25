@@ -721,7 +721,8 @@ const S = (color, rough, metal, o = {}) => new THREE.MeshStandardMaterial({ colo
 const PAINT = '#bbbab0';
 const mats = {
   roof: S('#ffffff', .95, 0, { map: roofT }), conc: S('#a9aaa6', .95, 0), steel: S('#6f7d89', .48, .35), checker: S('#ffffff', .40, .55, { map: checkT }), grate: S('#ffffff', .62, .35, { map: grateT }), rail: S('#b9c3ca', .34, .75),
-  glass: S('#cfdbe4', .6, 0, { transparent: true, opacity: .3, depthWrite: false }), leaf: S('#58b9ff', .35, 0, { transparent: true, opacity: .5, depthWrite: false, emissive: C('#0d3a5c') }), cap: S('#f1f5f8', .7, 0, { transparent: true, opacity: .95 }), column: S('#b4bbc0', .9, 0),
+  glass: S('#4c5f6e', .7, 0, { transparent: true, opacity: .58, depthWrite: false }), leaf: S('#58b9ff', .35, 0, { transparent: true, opacity: .5, depthWrite: false, emissive: C('#0d3a5c') }), cap: S('#f1f5f8', .7, 0, { transparent: true, opacity: .95 }), column: S('#b4bbc0', .9, 0),
+  rack: S('#2f3a45', .5, .2), rackDoor: S('#34404b', .5, .2), led: S('#59e08a', .4, 0, { emissive: C('#1fae5b') }), aisle: S('#8fd0ff', .25, 0, { transparent: true, opacity: .24, depthWrite: false }),
   crah: S('#33383d', .5, .2), crahDoor: S('#3d4349', .42, .2), filter: S('#1a1d20', .9, 0), lamp: S('#49d17c', .4, 0, { emissive: C('#1f9d52') }), slab: S('#4d565e', .95, 0), curb: S('#aeb6bc', .8, 0),
   brass: S('#c39a4a', .34, .75), vgrey: S('#8c9398', .42, .25), casting: S('#4b5258', .5, .25), drive: S('#cfd3d2', .46, .05), yellow: S('#f2b61b', .5, 0), panel: S(PAINT, .46, .05), plate: S(PAINT, .46, .05, { map: plateT, side: THREE.DoubleSide }), coil: S('#ffffff', .7, .3, { map: coilT, side: THREE.DoubleSide }), inside: S('#0c0e10', 1, 0),
   dark: S('#1d2124', .5, .1), rubber: S('#17191b', .82, 0), spring: S('#a52a1e', .5, .1), zinc: S('#c3c9cd', .32, .85), white: S('#e9ecee', .4, 0), copper: S('#b86a3c', .35, .85), redbox: S('#d8261c', .4, 0), ins: S('#2a2d30', .95, 0),
@@ -733,7 +734,7 @@ const flow = { flowS: arrowT.clone(), flowR: arrowT.clone() };
 for (const k in flow) { flow[k].needsUpdate = true; mats[k] = new THREE.MeshBasicMaterial({ map: flow[k], transparent: true, opacity: .95, depthWrite: false, toneMapped: false }); }
 const geo = b => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); return g; };
 const many = new Set(['fanNeck', 'fanRing', 'fanWell', 'fanHub', 'blade']);
-const show = (k, g, mat, m4) => { const m = new THREE.Mesh(g, mat); m.castShadow = !/^(flow|roof|tag|screen|sheet|slab|glass|cap|leaf)/.test(k); m.receiveShadow = !/^flow/.test(k); if (m4) m.matrix.copy(m4); m.matrixAutoUpdate = false; if (/^flow/.test(k)) m.renderOrder = 2; if (k === 'glass' || k === 'leaf') m.renderOrder = 4; if (k === 'cap') m.renderOrder = 5; world.add(m); };
+const show = (k, g, mat, m4) => { const m = new THREE.Mesh(g, mat); m.castShadow = !/^(flow|roof|tag|screen|sheet|slab|glass|cap|leaf|aisle|led)/.test(k); m.receiveShadow = !/^flow/.test(k); if (m4) m.matrix.copy(m4); m.matrixAutoUpdate = false; if (/^flow/.test(k)) m.renderOrder = 2; if (k === 'glass' || k === 'leaf' || k === 'aisle') m.renderOrder = 4; if (k === 'cap') m.renderOrder = 5; world.add(m); };
 for (const k in roofBins) show(k, geo(roofBins[k]), mats[k]);
 const seat = CH.map(c => new THREE.Matrix4().set(0, 0, 1, c.x, 0, 1, 0, 0, -1, 0, 0, c.z, 0, 0, 0, 1)), M = new THREE.Matrix4(), V1 = new THREE.Vector3(), Q0 = new THREE.Quaternion(), inst = {};
 for (const k in chBins) if (!many.has(k)) { const g = geo(chBins[k]); seat.forEach((m, i) => show(k, g, k === 'tag' ? new THREE.MeshStandardMaterial({ map: tagTs[i], roughness: .4 }) : mats[k], m)); }
@@ -793,7 +794,7 @@ const air = { t: { value: 0 }, n: { value: noiseT } };
 let addPins = () => {};
 function openFloor() {
   if (levels[1]) return; const was = world, f = firstFloor(); world = new THREE.Group(); world.visible = false; scene.add(world); levels[1] = world; GROUPS.push(...f.groups);
-  const keep = bins; bins = {}; const A = (x, z) => [(x - 1200) * .025904, (z - 819) * .025904 + 27];
+  const PUFFS = [], DRIFTS = [], keep = bins; bins = {}; const A = (x, z) => [(x - 1200) * .025904, (z - 819) * .025904 + 27];
   for (const [x0, z0, x1, z1] of FLOOR) box('slab', x0, x1, -.2, 0, z0, z1, 0);
   /* walls cut at WALL above the raised floor and see-through, so the rooms show and the pipes stay in sight. Openings are the doors of the plan. */
   const WALL = 1.5, edge = (x0, z0, x1, z1) => { const w = .06; box('curb', Math.min(x0, x1) - w, Math.max(x0, x1) + w, -.2, FL, Math.min(z0, z1) - w, Math.max(z0, z1) + w, 0); };
@@ -813,6 +814,28 @@ function openFloor() {
     const v0 = q < 0 ? 815 : 878, v1 = q < 0 ? 906 : 960, vd = [v0 + 28, v1 - 12];      // the small lobby where the pipes leave for the other side
     for (const [a, b, c, d, ...doors] of [[232, 365, 749, 365], [749, 150, 749, 365, [269, 335]], [563, 365, 563, 452, [378, 413]], [526, 452, 526, 1185], [633, 452, 633, 1185, [582, 702], [936, 1070]], [526, 452, 633, 452], [526, 1185, 633, 1185], [563, 1185, 563, 1316, [1232, 1265]], [232, 1316, 736, 1316, [608, 673]],
       [736, 545, 736, 1485, [726, 770], vd, [1118, 1160], [1262, 1304]], [736, 545, 905, 545], [736, 711, 905, 711], [736, v0, 802, v0], [736, v1, 905, v1], [802, v0, 802, v1, vd], [736, 1103, 905, 1103], [736, 1243, 905, 1243]]) run(b === d ? [0, 0, -1] : [-q, 0, 0], X(a), Z(b), X(c), Z(d), doors.map(e => e.map(b === d ? X : Z)));
+    /* data hall: two pods on each side of a closed cold aisle. Rack places and floor grilles follow the plan; rack height, the aisle roof and doors, and the way the hot air goes back are assumed */
+    const cold = X(399), top = FL + 2.0, crahs = f.groups.filter(g => g.id.includes(q < 0 ? 'DH1-' : 'DH2-')).map(g => g.pin);
+    const no = q < 0 ? 1 : 2, zA = Z(432.4), zB = Z(848.9) + 13 * .8, units = f.groups.filter(g => g.id.includes(`DH${no}-`));
+    GROUPS.push({ id: `DATA-HALL-${no}`, name: `Data hall ${no}`, tag: '', short: `Data hall ${no}`, floor: 1, hall: 1, spots: units.map(g => ({ tag: g.id, p: g.spots[0].p })), pin: [cold, top + .1, (zA + zB) / 2], box: [[cold - 2.09, FL, zA], [cold + 2.09, top, zB]], see: [[cold - 2.6, FL, zB], [cold + 2.6, FL, zB], [cold - 2.6, 3.7, zA], [cold + 2.6, 3.7, zA], [cold - 2.6, 3.4, zB]], wide: q < 0 ? [98, 21] : [82, 21], tall: q < 0 ? [97, 34] : [83, 34] });
+    const side = Math.sign(crahs[0][0] - cold), xu = crahs[0][0], half0 = .905 + 1.18, bump = (z, c, r) => { const d = Math.max(0, 1 - Math.abs(z - c) / r); return d * d * (3 - 2 * d); }, pods = [[zA, zA + 12 * .8], [zB - 13 * .8, zB]], unitAt = z => Math.min(1, crahs.reduce((t, c) => t + bump(z, c[2], 2.3), 0)), podAt = z => Math.max(...pods.map(([a, e]) => Math.min(1, Math.max(0, Math.min(z - a, e - z) / .8 + .5))));
+    for (const c of crahs) for (const d of [-.6, .6]) PUFFS.push({ o: [c[0], FL + 1.94, c[2] + d], r: [.40, 1.05], h: 1.35, st: 1.25, lean: [-side * 1.5, d * .5], hot: 1, a: 1.25, dir: -1, fade: 1.2 });       // drawn down into the top of the units
+    const wallX = X(246), z0h = Z(371), z1h = Z(1310); for (const [k, y] of [[0, .26], [1, .44]]) DRIFTS.push({ hot: 0, along: Math.abs(wallX - xu), across: z1h - z0h, fn: (s, v) => { const z = z0h + (z1h - z0h) * v; return [[xu - side * .25 + (wallX - xu + side * .25) * s, y, z], (.45 + .75 * unitAt(z) * Math.pow(1 - s, 1.5)) * (k ? .8 : 1)]; } });      // cold air spreads under the raised floor
+    for (const [z0, n] of [[432.4, 12], [848.9, 13]]) {
+      const a = Z(z0), pitch = .8, e = a + n * pitch, half = .905, m = Math.sign(cold) || 1; quad('grate', [cold - half, FL + .008, a], [cold + half, FL + .008, a], [cold + half, FL + .008, e], [cold - half, FL + .008, e], UP1);
+      for (const w of [-1, 1]) for (let i = 0; i < n; i++) {
+        const z = a + i * pitch, f0 = cold + w * half, b0 = cold + w * (half + 1.18), lo = Math.min(f0, b0), hi = Math.max(f0, b0); box('rack', lo, hi, FL + .03, top, z + .006, z + pitch - .006, .008);
+        for (const [x, y] of [[b0, 1], [f0, -1]]) { const x0 = x, x1 = x + w * y * .012; box('rackDoor', Math.min(x0, x1), Math.max(x0, x1), FL + .09, top - .05, z + .04, z + pitch - .04, 0); }
+        for (let k = 0; k < 5; k++) { const y = FL + .45 + k * .3, x = b0 + w * .013; box('led', Math.min(x, x + w * .004), Math.max(x, x + w * .004), y, y + .018, z + .12 + ((i * 7 + k * 3) % 5) * .1, z + .17 + ((i * 7 + k * 3) % 5) * .1, 0); }
+      }
+      for (let i = 0, k = Math.round((e - a) / 1.7), l = (e - a) / k; i < k; i++) { const z = a + (i + .5) * l;
+        for (const w of [-1, 1]) { const f = w === side ? 0 : 1, v = Math.sin(i * 2.4 + z0 + w); PUFFS.push({ o: [cold + w * (half0 + .42), FL + .04, z + v * .25], r: [.42, f ? 1.45 : 1.05], h: (f ? 3.15 : 2.95) + v * .2, st: 1.75, lean: [side * (f ? 4.7 + v * .6 : 1.3), v * .5], hot: 1, a: f ? 1.6 : 1.2, fade: f ? 1.0 : 1.35, rack: -w }); }       // rises behind the racks and is blown to the cooling units
+        for (const d of [-.36, .36]) PUFFS.push({ o: [cold + d, FL + .02, z + d * 1.1], r: [.45, .62], h: 2.05, st: 1.9, lean: [0, 0], hot: 0, a: 2, fade: .8 }); }       // comes up through the floor grilles and fills the cold aisle
+      box('aisle', cold - half, cold + half, top - .02, top + .02, a, e, 0); for (let i = 0; i <= n; i += 1) box('cap', cold - half, cold + half, top + .02, top + .035, a + i * pitch - .015, a + i * pitch + .015, 0);          // roof of the cold aisle
+      for (const z of [a - .04, e + .04]) { for (const w of [-1, 1]) box('aisle', Math.min(cold, cold + w * half) + .01, Math.max(cold, cold + w * half) - .01, FL + .03, top, z - .02, z + .02, 0); for (const x of [cold - half, cold, cold + half]) box('cap', x - .025, x + .025, FL, top + .035, z - .03, z + .03, 0); box('cap', cold - half, cold + half, top, top + .05, z - .03, z + .03, 0); }      // its sliding doors
+      const sign = tex(1024, 160, g => { g.fillStyle = '#0f3f73'; g.fillRect(0, 0, 1024, 160); g.fillStyle = '#eaf6ff'; g.font = '700 104px "IBM Plex Sans",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('COLD AISLE', 512, 86); });
+      for (const [z, r] of [[e + .10, 0], [a - .10, Math.PI]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.86, .29), new THREE.MeshBasicMaterial({ map: sign, toneMapped: false })); m.position.set(cold, top + .19, z); m.rotation.y = r; world.add(m); }
+    }
     for (const [a, b, c, d] of COLUMNS[q < 0 ? 0 : 1]) { const e = q < 0 ? X(a) : (a - 126) * .025904, f = q < 0 ? X(c) : (c - 126) * .025904, g = q < 0 ? 0 : 10; box('column', Math.min(e, f), Math.max(e, f), -.02, FL + WALL + .02, Z(b + g), Z(d + g), .01); }
     for (const [t, x, z, w] of [[`LV / UPS ROOM ${q < 0 ? 'A' : 'B'}`, 400, 235, 5.4], [`DATA HALL ${q < 0 ? 1 : 2}`, 385, 830, 4.6], [`3RD PARTY ROOM ${q < 0 ? 1 : 2}`, 470, 1420, 5.6]]) {
       const [px, pz] = A(x, z), m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 8), new THREE.MeshBasicMaterial({ map: tex(1024, 128, g => { g.fillStyle = '#eaf1f6'; g.font = '700 92px "IBM Plex Sans",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 512, 68); }), transparent: true, opacity: .8, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(-q * px, FL + .01, pz); m.renderOrder = 3; world.add(m);
@@ -821,7 +844,41 @@ function openFloor() {
   for (const z of [FLOOR[2][1], FLOOR[2][3]]) { edge(FLOOR[2][0], z, FLOOR[2][2], z); wall(FLOOR[2][0], z, FLOOR[2][2], z); }
   const tileT = tex(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = 'rgba(206,222,234,.13)'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(232,241,247,.55)'; g.lineWidth = 5; g.strokeRect(0, 0, w, w); }); tileT.repeat.set(1 / .6, 1 / .6);
   mats.sheet = new THREE.MeshBasicMaterial({ map: tileT, transparent: true, depthWrite: false, toneMapped: false }); for (const [x0, z0, x1, z1] of FLOOR) quad('sheet', [x0, FL, z0], [x1, FL, z0], [x1, FL, z1], [x0, FL, z1], UP1);
-  for (const b of [bins, f.bins]) for (const k in b) show(k, geo(b[k]), mats[k]); bins = keep; world = was; addPins();
+  for (const b of [bins, f.bins]) for (const k in b) show(k, geo(b[k]), mats[k]); breeze(PUFFS, DRIFTS); bins = keep; world = was; addPins();
+}
+/* air in the data halls: the same smoke as over the chillers, wide and thin, no lines.
+   puffs = soft columns [o base, r radius below and above, h height, st stretch along the row, lean sideways at the top, hot, a strength, dir 1 up or -1 drawn down]
+   drifts = wide veils [fn(s, v) -> [point, strength], along and across in metres, hot]. s runs with the air, v from one side to the other. */
+function breeze(puffs, drifts) {
+  const uniforms = flowAir, look = `vec3 tone(float h,float k){ return h>.5?mix(vec3(1.,.44,.21),vec3(1.,.87,.77),k):mix(vec3(.27,.68,1.),vec3(.78,.93,1.),k); }
+    float wisp(sampler2D n,vec2 w){ return texture2D(n,w*vec2(.13,.21)+.61).r*.72+texture2D(n,w*vec2(.27,.40)+.13).r*.48; }`;
+  {
+    const c = new THREE.CylinderGeometry(1, 1, 1, phone ? 14 : 20, phone ? 9 : 12, true); c.translate(0, .5, 0); const g = new THREE.InstancedBufferGeometry(); g.setIndex(c.index); for (const k of ['position', 'uv']) g.setAttribute(k, c.attributes[k]);
+    const put = (k, n, f) => g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(puffs.flatMap(f)), n)); put('o', 3, q => q.o); put('sz', 4, q => [...q.r, q.h, q.st]); put('ln', 4, q => [...q.lean, q.a, q.dir || 1]); put('kind', 4, q => [q.hot, q.fade || 1.5, Math.hypot(q.h, ...q.lean), q.rack || 0]); g.instanceCount = puffs.length;
+    // the column is swept along its path, so it keeps soft sides from every angle. kind.w: on which side the racks stand; the smoke is thinned out just above them, so it never shows a cut edge.
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, uniforms,
+      vertexShader: `attribute vec3 o; attribute vec4 sz,ln,kind; uniform float t; varying vec2 w; varying float h,e,q,a,f,pale;
+        void main(){ float id=o.x*1.7+o.z*3.1, b=step(.5,abs(kind.w)); h=position.y; q=kind.x; f=kind.y; float r=mix(sz.x,sz.y,pow(h,.8));
+          float y=mix(h,1.-(1.-h)*(1.-h),b), g=mix(h*h,h*h*h,b); vec3 C=vec3(ln.x*g,sz.z*y,ln.y*g), T=normalize(vec3(ln.x*mix(2.*h,3.*h*h,b),sz.z*mix(1.,2.*(1.-h)+.02,b),ln.y*mix(2.*h,3.*h*h,b)));
+          vec3 S=abs(ln.x)+abs(ln.y)>.01?normalize(vec3(-ln.y,0.,ln.x)):vec3(0.,0.,1.), U=cross(S,T), N=normalize(U*position.x+S*position.z/sz.w), p=C+U*position.x*r+S*position.z*r*sz.w;
+          p+=S*.13*sin(h*4.-t*1.1+id*2.)*h+U*.09*sin(h*5.-t*1.4+id)*h; vec4 v=viewMatrix*vec4(o+p,1.); e=abs(dot(normalize(mat3(viewMatrix)*N),normalize(-v.xyz)));
+          float up=o.y+p.y-${FL.toFixed(3)}; float over=b*smoothstep(.15,.75,p.x*kind.w); pale=max(max(over*.78,b*.70*smoothstep(.30,1.15,-p.x*kind.w)),step(ln.w,0.)*.66); a=ln.z*(1.-.28*pale)*mix(1.,smoothstep(1.98,2.62,up),b*smoothstep(.22,.46,p.x*kind.w))*mix(1.,.34+.66*smoothstep(1.1,2.3,up),b); w=vec2(uv.x*(1.+sz.w)+id*.13,h*.29*kind.z-t*.27*ln.w+id*.21); gl_Position=projectionMatrix*v; }`,
+      fragmentShader: `uniform sampler2D n; uniform float k; varying vec2 w; varying float h,e,q,a,f,pale; ${look}
+        void main(){ float b=smoothstep(0.,.2,h)*pow(max(0.,1.-h),f)*pow(max(e,0.),1.8)*a*k*1.7; if(b<.012) discard; float s=wisp(n,w); b*=.17+.40*smoothstep(.30,.78,s); gl_FragColor=vec4(tone(q,clamp(s*.55+h*.25-.10+pale*.62,0.,1.)),min(b,.5)); }` })); m.frustumCulled = false; m.renderOrder = 7; world.add(m);
+  }
+  const pos = [], nor = [], dat = [], tint = [], idx = [], N = 26, M = 22;
+  for (const [i, d] of drifts.entries()) {
+    const at = (s, v) => d.fn(s, v)[0], base = pos.length / 3;
+    for (let k = 0; k <= N; k++) for (let l = 0; l <= M; l++) { const s = k / N, v = l / M, [P, a] = d.fn(s, v), e = .01, A = add(at(Math.min(1, s + e), v), at(Math.max(0, s - e), v), -1), B = add(at(s, Math.min(1, v + e)), at(s, Math.max(0, v - e)), -1);
+      pos.push(...P); nor.push(...unit(cross(B, A))); dat.push(v * d.across, s * d.along, s, v); tint.push(d.hot, a, i * .37); if (k && l) { const b = base + k * (M + 1) + l; idx.push(b, b - 1, b - M - 1, b - 1, b - M - 2, b - M - 1); } }
+  }
+  const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['dat', dat, 4], ['tint', tint, 3]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms,
+    vertexShader: `attribute vec4 dat; attribute vec3 tint; uniform float t; varying vec2 w; varying float e,q,a,ed;
+      void main(){ q=tint.x; a=tint.y; vec3 p=position; p.y+=tint.x*.10*sin(dat.y*1.1-t*1.1+dat.x*.7+tint.z*9.); vec4 v=modelViewMatrix*vec4(p,1.); e=abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));
+        ed=smoothstep(0.,.10,dat.z)*(1.-smoothstep(.86,1.,dat.z))*smoothstep(0.,.07,dat.w)*(1.-smoothstep(.93,1.,dat.w)); w=vec2(dat.x*.42+tint.z,dat.y*.21-t*.26+tint.z*2.3+.05*sin(dat.x*1.9+t*.4)); gl_Position=projectionMatrix*v; }`,
+    fragmentShader: `uniform sampler2D n; uniform float k; varying vec2 w; varying float e,q,a,ed; ${look}
+      void main(){ float b=ed*a*pow(e,.7)*k; if(b<.015) discard; float s=wisp(n,w); gl_FragColor=vec4(tone(q,s*.7),min(b*(.10+.46*smoothstep(.34,.80,s)),.5)); }` })); m.frustumCulled = false; m.renderOrder = 6; world.add(m);
 }
 const UP1 = [0, 1, 0];
 
@@ -834,7 +891,7 @@ const frames = [[[-25.7, 1, 9.6], [25.75, 1, 9.6], [-25.7, 0, 45.5], [25.75, 0, 
 /* names on the whole roof: pins with a stem of fixed height on screen */
 const labelBox = q('.nh-labels'), PIN = { 'Chiller': ['#ffc24b', 58], 'Pumps': ['#ff7a6b', 22], 'Cold water tank': ['#dfe6ec', 26] };
 const makePins = L => [...L].sort((a, b) => (a.minor || 0) - (b.minor || 0) || b.pin[2] - a.pin[2]).map(g => {
-  const n = document.createElement('a'), [c, h] = g.floor ? ['#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b></span>`; n.setAttribute('aria-label', `${g.name} ${g.tag}: show its tags`);
+  const n = document.createElement('a'), [c, h] = g.floor ? [g.hall ? '#9fd3ff' : '#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b></span>`; n.setAttribute('aria-label', g.hall ? `${g.name}: show it close` : `${g.name} ${g.tag}: show its tags`);
   n.addEventListener('click', ev => { ev.preventDefault(); go(g); if (!ev.detail) backBtn.focus({ preventScroll: true }); }); labelBox.append(n); return { g, h, n, v: V(g.pin) };
 }), pins = makePins(GROUPS);
 
@@ -846,9 +903,9 @@ function dress() {                                            // words, buttons 
   root.classList.toggle('in', !!focus); tagBox.textContent = ''; dots.textContent = ''; rows = []; seenKey = '';
   backBtn.hidden = !focus && !touched; backBtn.textContent = focus ? level ? 'Whole floor' : 'Whole roof' : 'Reset view'; for (const p of pins) p.n.hidden = !on(p.g);
   for (const [i, b] of tabs.entries()) b.setAttribute('aria-pressed', i === level);
-  if (!focus) { [title.textContent, words.textContent, note.textContent] = level ? ['First floor cooling', '18 cooling units in the rooms. All the pipes run under the raised floor.', first[2]] : first; root.classList.remove('list', 'tight', 'tiny'); return; }
+  if (!focus) { [title.textContent, words.textContent, note.textContent] = level ? ['First floor cooling', 'Blue air is cold: it runs under the floor to the cold aisles. Orange air is hot: it goes back to the cooling units.', first[2]] : first; root.classList.remove('list', 'tight', 'tiny'); return; }
   const own = t => /^(CH|CHWP|TES|AS|PU|CD|CRAH)-WC-/.test(t), rest = focus.spots.filter(k => !own(k.tag)), only = rest.every(k => /^(IV|MV|MTWV|CV|FTV)-/.test(k.tag));
-  title.innerHTML = `${focus.name} <span>${focus.tag}</span>`; words.textContent = `${focus.tag[0].toUpperCase() + focus.tag.slice(1)}: ${rest.length} valves${only ? '' : ' and sensors'}. Tap a tag to open its page.`; note.textContent = 'Illustration, not live readings.';
+  title.innerHTML = `${focus.name} <span>${focus.tag}</span>`; words.textContent = focus.hall ? '50 racks, two cold aisles. Blue: cold air, about 24 °C. Orange: hot air, about 36 °C.' : `${focus.tag[0].toUpperCase() + focus.tag.slice(1)}: ${rest.length} valves${only ? '' : ' and sensors'}. Tap a tag to open its page.`; note.textContent = focus.hall ? 'Illustration: air paths and aisle doors are assumed.' : 'Illustration, not live readings.';
   rows = focus.spots.map(k => {
     const n = document.createElement('a'), c = svg('circle', { r: 4.5 }), x = svg('text', { 'text-anchor': 'middle', dy: '.35em' }); n.className = 'nh-tag' + (own(k.tag) ? ' own' : ''); n.href = options.page ? options.page(k.tag) : '#' + k.tag; if (options.blank) { n.target = '_blank'; n.rel = 'noopener'; } n.draggable = false;
     n.innerHTML = `<i></i><small>${NAMES[k.tag.split('-')[0]]}</small><b>${k.tag}</b>`; tagBox.append(n); dots.append(c, x); const r = { tag: k.tag, n, c, nt: x, v: V(k.p), own: own(k.tag) };
@@ -895,7 +952,7 @@ function shelve(head, foot, over) {                           // where the label
 }
 function closeUp() {                                          // camera for the group: its tags inside the free part, the machine itself may run to the edge
   const [x0, y0, x1, y1] = plan.free, wide = (x1 - x0) / Math.max(1, y1 - y0) > .8, [az, el] = (wide ? focus.wide : focus.tall) || [60, 40], [d, r, u] = axes(near.az = az * D2R, near.el = el * D2R), tv = Math.tan(camera.fov * D2R / 2), th = tv * W / H;
-  const F = [x0 / W * 2 - 1, 1 - y1 / H * 2, x1 / W * 2 - 1, 1 - y0 / H * 2], E = plan.list ? [-.96, F[1], .96, F[3]] : [-.98, -.97, .98, .97], pts = rows.map(k => [k.v, F]).concat((focus.see || []).map(p => [V(p), E])), T = rows.reduce((t, k) => t.addScaledVector(k.v, 1 / rows.length), new THREE.Vector3()); let D = 18;
+  const F = [x0 / W * 2 - 1, 1 - y1 / H * 2, x1 / W * 2 - 1, 1 - y0 / H * 2], E = plan.list ? [-.96, F[1], .96, F[3]] : [-.98, -.97, .98, .97], pts = rows.map(k => [k.v, F]).concat((focus.see || []).map(p => [V(p), focus.hall ? [F[0], plan.list ? F[1] : -.95, F[2], F[3]] : E])), T = rows.reduce((t, k) => t.addScaledVector(k.v, 1 / rows.length), new THREE.Vector3()); let D = 18;
   for (let k = 0; k < 30; k++) {
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [p, B] of pts) { const e = p.clone().sub(T), z = Math.max(.5, D - e.dot(d)), X = e.dot(r) / z / th, Y = e.dot(u) / z / tv; a0 = Math.min(a0, X - B[0] + F[0]); a1 = Math.max(a1, X - B[2] + F[2]); b0 = Math.min(b0, Y - B[1] + F[1]); b1 = Math.max(b1, Y - B[3] + F[3]); }
     D = Math.min(70, Math.max(6, D * Math.pow(Math.max((a1 - a0) / (F[2] - F[0]), (b1 - b0) / (F[3] - F[1])), .8)));
@@ -925,7 +982,8 @@ function place() {
 }
 let turning = 0;
 let fade = 0;                                                 // 0 = whole floor, 1 = close-up: the walls step back so nothing hides behind them
-function walls() { const to = focus ? 1 : 0; fade = glide > 0 && from ? (from.fade || 0) + (to - (from.fade || 0)) * (1 - glide) : to; mats.glass.opacity = .3 - .22 * fade; mats.cap.opacity = .95 - .77 * fade; mats.leaf.opacity = .5 - .3 * fade; }
+function walls() { const to = focus ? focus.hall ? .12 : 1 : 0; fade = glide > 0 && from ? (from.fade || 0) + (to - (from.fade || 0)) * (1 - glide) : to; mats.glass.opacity = .58 - .36 * fade; mats.cap.opacity = .95 - .65 * fade; mats.leaf.opacity = .55 - .3 * fade; flowAir.k.value = focus ? 1.2 - .6 * fade : 1.65 - .5 * fade; }
+const flowAir = { t: air.t, n: air.n, k: { value: 1 } };
 function go(g, quiet, lv = g ? g.floor || 0 : level) {        // bring a group close, or go back to the whole level; another level comes in with a short fade
   if (lv !== level) {
     clearTimeout(turning); root.classList.add('turn'); turning = setTimeout(() => {
@@ -1048,7 +1106,7 @@ function tick(now) {
 const draw = () => { if (!queued && !ended && !asleep) queued = requestAnimationFrame(tick); };
 btn.addEventListener('click', () => { playing = !playing; last = 0; setBtn(); draw(); });
 const again = () => { if (!ended && !asleep) { layout(); draw(); } }; addEventListener('resize', again);
-const byId = id => { if (/^CRAH/.test(id)) openFloor(); return GROUPS.find(g => g.id === id) || null; };
+const byId = id => { if (/^(CRAH|DATA-HALL)/.test(id)) openFloor(); return GROUPS.find(g => g.id === id) || null; };
 const tabs = [...root.querySelectorAll('.nh-level button')]; tabs.forEach((b, i) => b.addEventListener('click', () => go(null, false, i)));
 focus = byId(options.start); if (/^first-floor$/i.test(options.start) || focus && focus.floor) { openFloor(); level = 1; levels.forEach((w, i) => { w.visible = i === 1; }); } if (focus || level) intro = 1;
 setBtn(); dress(); layout(); renderer.shadowMap.needsUpdate = true; q('.nh-msg').remove(); draw();
