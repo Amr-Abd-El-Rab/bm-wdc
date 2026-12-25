@@ -552,7 +552,7 @@ const roofBins = bins;
    All pipes run under the raised floor: the DN150 ring low (MY), the branches above it (BY). Places are read from the two halves of the plan:
    every reader below turns plan numbers into metres. Each unit: the tee and the corners of its two branches, then its parts [number, side they face]. */
 const FL = .585, MY = .30, BY = .487, MR = .109, FLOOR = [[-25.2, 9.55, -7.5, 44.45], [7.5, 9.55, 25.2, 44.45], [-7.5, 25.6, 7.5, 31.2]];
-const COLUMNS = [[[265, 182, 286, 207], [265, 452, 286, 492], [265, 799, 286, 839], [265, 1146, 286, 1186], [265, 1431, 286, 1457], [562, 182, 583, 207], [560, 452, 594, 476], [560, 806, 596.5, 831], [560, 1160, 594, 1184], [562, 1431, 583, 1455]],
+const COLUMNS = [[[265, 182, 286, 207], [265, 452, 286, 492], [265, 799, 286, 839], [265, 1146, 286, 1186], [265, 1431, 286, 1457], [562, 182, 583, 207], [560, 452, 594, 476], [560, 807.5, 596, 829], [560, 1160, 594, 1184], [562, 1431, 583, 1455]],
   [[1040, 172, 1061, 197], [1040, 442, 1061, 482], [1040, 789, 1061, 829], [1040, 1136, 1061, 1176], [1040, 1421, 1061, 1447], [743, 172, 764, 197], [733, 442, 767, 466], [728, 798, 767, 822.6], [733, 1154, 767, 1177], [743, 1421, 764, 1445]]];   // concrete columns: the pipes bend round the three in the corridor
 function firstFloor() {
   const keep = bins; bins = {}; const units = [], caps = [], UP = [0, 1, 0], N = [0, 0, -1], S = [0, 0, 1], E = [1, 0, 0], W = [-1, 0, 0], neg = v => mul(v, -1);
