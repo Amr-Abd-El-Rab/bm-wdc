@@ -826,7 +826,7 @@ function openFloor() {
 const UP1 = [0, 1, 0];
 
 /* ================================================================== camera */
-const D2R = Math.PI / 180, V = p => new THREE.Vector3(...p), view0 = () => ({ az: 0, el: 0, d: 20, t: new THREE.Vector3() }), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R = Math.PI / 180, V = p => new THREE.Vector3(...p), view0 = () => ({ az: 0, el: 0, d: 20, t: new THREE.Vector3() });
 const cam = view0(), home = view0(), near = view0(), q = c => root.querySelector(c), headBox = q('.nh-head'), title = headBox.querySelector('h1'), words = headBox.querySelector('p'), note = q('.nh-foot p'), backBtn = q('.nh-back'), first = [title.textContent, words.textContent, note.textContent];
 let focus = null;                                             // the group in close-up, null for the whole roof
 const frames = [[[-25.7, 1, 9.6], [25.75, 1, 9.6], [-25.7, 0, 45.5], [25.75, 0, 45.5], [-20.7, 5.4, 13], [20.8, 5.4, 13]].map(V), [[-25.2, .3, 9.5], [25.2, .3, 9.5], [-25.2, .3, 44.5], [25.2, .3, 44.5]].map(V)], on = g => (g.floor || 0) === level;
@@ -904,7 +904,7 @@ function closeUp() {                                          // camera for the 
   near.d = D; near.t.copy(T);
 }
 
-let glide = 0, from = null, touched = false, playing = !still, clock = 0, intro = playing ? 0 : 1, sway = 0, busy = false;
+let glide = 0, from = null, touched = false, playing = true, clock = 0, intro = playing ? 0 : 1, sway = 0, busy = false;
 const ease = x => x * x * x * (x * (6 * x - 15) + 10);
 function place() {
   let { az, el, d } = cam, t = cam.t;
@@ -1057,7 +1057,7 @@ if (document.fonts) document.fonts.ready.then(again);
 return {
   show: id => { const g = byId(id), lv = g ? g.floor || 0 : /^first-floor$/i.test(id) ? 1 : 0; if (g !== focus || lv !== level) go(g, true, lv); },
   sleep: () => { asleep = true; cancelAnimationFrame(queued); queued = 0; },
-  wake: () => { asleep = false; last = 0; seen = 0; hot(null); layout(); draw(); },
+  wake: () => { asleep = false; playing = true; setBtn(); last = 0; seen = 0; hot(null); layout(); draw(); },
   stop: () => {                                               // called when the visitor leaves the page
     ended = true; cancelAnimationFrame(queued); removeEventListener('resize', again);
     scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const k in mats) { if (mats[k].map) mats[k].map.dispose(); mats[k].dispose(); }
