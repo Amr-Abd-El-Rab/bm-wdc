@@ -216,7 +216,7 @@ dialog{border:0;border-radius:12px;padding:20px;width:min(540px,calc(100vw - 24p
 .list .nh-tag{display:flex;align-items:center;gap:7px;padding:0 6px;overflow:hidden}.list .nh-tag small{display:none}.list .nh-tag b{font-size:12.5px;letter-spacing:-.01em}.list .nh-tag i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--amb);color:var(--ink);font-size:11.5px;font-weight:700;font-style:normal}
 .nh-head h1 span{display:none}.in .nh-head{max-width:340px}.in .nh-head h1{font-size:clamp(22px,2.2vw,30px)}.in .nh-head p{font-size:15px}.in .nh-foot a{display:none}.in .nh-foot .nh-back{background:var(--amb);color:var(--ink);order:-1}.in .nh-foot .nh-back:hover{background:#ffd27a}
 @media(max-width:760px),(max-aspect-ratio:1/1){.nh-head{top:0;bottom:auto;padding:16px 18px 0;max-width:none}.nh-foot{padding:0 18px max(14px,env(safe-area-inset-bottom));max-width:none}.nh-foot p{order:-1;flex:1 1 230px}.nh-shade{top:0;width:100%;height:auto;background:linear-gradient(#0a131be6,#0a131b00 210px),linear-gradient(to top,#0a131bf0,#0a131b00 200px)}.nh-lb span{font-size:14px;padding:4px 9px 5px}}
-@media(max-width:480px){.nh-foot a{flex:1 1 auto}.nh-lb b{display:none}}
+@media(max-width:480px){.nh-foot a{flex:1 1 auto}.nh-lb b:not(.say){display:none}}
 @media(max-height:600px){.nh-head p{display:none}}@media(max-height:600px) and (min-width:761px) and (min-aspect-ratio:1/1){.nh-head{bottom:116px}.nh-shade{height:260px}}
 .list .nh-head p,.list .nh-foot p,.list .nh-shade{display:none}.nh-lb:not(.minor){z-index:1}.list .nh-head{padding:9px 14px 10px;max-width:none;right:0;background:#0e1820e6}.list .nh-head h1{font-size:20px}.list .nh-head h1 span{display:inline;color:var(--amb);font-size:16px;margin-left:2px}
 /* impact check in the 3D picture */
@@ -226,7 +226,7 @@ dialog{border:0;border-radius:12px;padding:20px;width:min(540px,calc(100vw - 24p
 .nh-foot p span{display:block}.trial.in .nh-play{display:none}.trial .nh-foot a{display:none}.trial .nh-head{max-width:430px}.trial .nh-foot{max-width:430px}.trial:not(.in) .nh-head p{display:none}.trial .nh-shade{height:min(760px,100%)}
 .nh-foot p i{font-style:normal;font-weight:700;color:#fff;margin:0 5px 0 14px}.nh-foot p i:first-child{margin-left:0}.nh-foot p i::before{content:"\00bb"}.nh-foot p .a{color:#ffc24b}.nh-foot p .g{color:#8fa0ae}.nh-foot p .g::before{content:"\2014"}
 .nh-level .hit::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffc24b;margin-left:8px;vertical-align:1px}
-.nh-lb em{display:none;font-style:normal;margin-left:6px}.nh-lb.dead span{background:#a3231bf0}.nh-lb.dead b{color:#fff}.nh-lb.dead em{display:inline}.nh-lb.dead::after{background:#ff5a4d}
+.nh-lb em{display:none;font-style:normal;margin-left:6px}.nh-lb.dead span{background:#a3231bf0}.nh-lb .st{color:#7cc9ff}.nh-lb.dead .st{display:none}.nh-lb.dead b{color:#fff}.nh-lb.dead em{display:inline}.nh-lb.dead::after{background:#ff5a4d}
 .nh-x{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#d8362c;color:#fff;font-size:12px;font-weight:700;line-height:1;display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 2px 8px #0009;transition:opacity .3s;z-index:2}.in .nh-x{display:none}
 .nh button.nh-tag{font:inherit;line-height:1.25;text-align:left;justify-content:flex-start;min-height:0;border:0;cursor:pointer}.nh button.nh-tag:hover{filter:none}.nh-tag.rest{background:#40505ee6}.nh-tag.bad,.nh-tag.bad:hover,.nh-tag.bad.hot{background:#b3261e}.nh-tag.bad small,.nh-tag.rest small{color:#fff}.nh-tag.bad b{color:#fff}.nh-wires circle.bad{fill:#d8362c}.nh-wires text.bad{fill:#fff}.list .nh-tag.bad i{background:#fff;color:#b3261e}
 @media(min-width:761px) and (min-aspect-ratio:1/1){.trial .nh-head{bottom:calc(var(--foot,120px) + 14px)}}
@@ -1167,7 +1167,9 @@ function impact(picks, base) {
 }
 
 /* Which way the water runs. Every open valve and machine is a pipe with a resistance, the pump on duty pushes, and the pressures are solved
-   (Kirchhoff). It gives directions and relative amounts, not litres a second. Both chillers share the load; if one side stops, the other side carries it. */
+   (Kirchhoff). It gives directions and relative amounts, not litres a second. Both chillers share the load; if one side stops, the other side carries it.
+   Normal operation on X-036 is with the tanks charging: 0.91 of the 33.20 litres a second of each chiller run through its own tank and back to the return header. */
+const FILL = .91 / 32.29;
 function flows(st) {
   const now = evaluate(st), isOpen = t => NC.has(t) ? st.opened.has(t) : !st.closed.has(t), E = [], id = new Map(), num = x => { if (!id.has(x)) id.set(x, id.size); return id.get(x); };
   const pipe = (key, a, b, g, head = 0) => E.push({ key, a: num(a), b: num(b), g, head }), duty = {};
@@ -1177,6 +1179,7 @@ function flows(st) {
     if (isOpen(`MV-RF-${s}-CHWB-01`)) pipe(`MV-RF-${s}-CHWB-01`, 'S1' + s, 'R1' + s, 4);
   }
   const draw = []; for (const u of RING) { const U = UNIT[u], x = now.rooms.find(q => q.r.units.includes(u)), r = { load: x.r.load, run: x.run.length || 1 }; if (now.units[u].ok) draw.push([U.tag, num(U.st), num(U.rt), r.load / r.run / TOTAL_LOAD]); if (isOpen(U.by)) pipe(U.by, U.st, U.rt, .8); }
+  for (const s of [1, 2]) if (duty[s] && !st.out.has(TANK[s].tag) && ['CHWS-02', 'CHWS-03', 'CHWS-04', 'CHWR-12'].every(v => isOpen(`IV-RF-${s}-${v}`))) draw.push([TANK[s].tag, num('S1' + s), num('R1' + s), FILL]);
   const n = id.size, A = Array.from({ length: n }, () => new Float64Array(n + 1)); for (let i = 0; i < n; i++) A[i][i] = 1e-9;
   for (const e of E) { A[e.a][e.a] += e.g; A[e.b][e.b] += e.g; A[e.a][e.b] -= e.g; A[e.b][e.a] -= e.g; A[e.a][n] -= e.g * e.head; A[e.b][n] += e.g * e.head; }
   for (const [, a, b, v] of draw) { A[a][n] -= v; A[b][n] += v; }      // each unit takes the water its room needs
@@ -1936,7 +1939,7 @@ window.addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
 /* ---------- Live Show: the cooling plant in 3D. Its address and its folder are still called new-home. The two files load only when this page opens. ---------- */
-const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=d3fe6ccc`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
+const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=5d5be4d2`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
 let files3d = null; const load3d = () => files3d || (files3d = get3d('three.min.js').then(() => get3d('view.js')).catch(e => { files3d = null; throw e; }));
 function viewHome(near = '') {                                 // near: the machine to show close, from an address like #new-home/CH-WC-01
   const kept = viewHome.kept; viewHome.kept = null; clearTimeout(viewHome.timer);

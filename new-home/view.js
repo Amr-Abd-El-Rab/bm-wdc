@@ -407,36 +407,37 @@ const blue = (p, way) => clad('blue', way, p), red = (p, way) => clad('red', way
 const out = (c, z) => [c.x + z, CONN, 0], cs = CH.map(c => [c.x + ZC, CONN, c.z - SX]), cr = CH.map(c => [c.x + ZC, CONN, c.z - RX]);
 const at = (p, y) => [p[0], y, p[2]], to = (p, q) => [q[0], p[1], p[2]];                      // same place, other level; same line, other x
 for (const [i, s, r] of [[0, a(489, 706), a(522, 503)], [1, b(892, 706), b(927, 503)]]) { collar('blue', add(cs[i], [-.045, 0, 0]), [1, 0, 0]); collar('red', add(cr[i], [-.045, 0, 0]), [1, 0, 0]); s[2] = cs[i][2]; r[2] = cr[i][2];
-  blue([cs[i], at(s, CONN), s, ...(i ? [b(892, 1403)] : [a(489, 925), a(489, 950, JUMP), a(489, 1002, JUMP), a(489, 1027), a(489, 1445)])], [[`IV-RF-${i + 1}-CHWS-01`, i ? b(892, 978) : a(489, 911)], ['']]);
+  blue([cs[i], at(s, CONN), s, ...(i ? [b(892, 1403)] : [a(489, 925), a(489, 950, JUMP), a(489, 1002, JUMP), a(489, 1027), a(489, 1445)])], [[`IV-RF-${i + 1}-CHWS-01`, i ? b(892, 978) : a(489, 911)], [`TES-WC-0${i + 1}`]]);
   red([...(i ? [b(810, 1152), b(810, 1040), b(810, 1015, JUMP), b(927, 1015, JUMP), b(927, 990), b(927, 940)] : [a(273, 1087), a(273, 960), a(522, 960)]), r, at(r, CONN), cr[i]], [[`CHWP-WC-0${i + 1}B`, i ? b(810, 1083) : a(273, 1015)], [`CHWP-WC-0${i + 1}A CHWP-WC-0${i + 1}B`]]);
   for (const p of [s, r]) { drain([p[0], CONN - PR, p[2]]); } }
 blue([a(489, 911), a(489, 911, 3.72), a(581, 911, 3.72)], 'MV-RF-1-CHWS-01');
 blue([a(581, 1520), a(581, 1188), a(581, 1155, WAY3), a(581, 1071, WAY3), a(581, 1038), a(581, 911), a(581, 911, OVER), a(1590, 911, OVER), b(-330, 901, OVER), b(435, 901, OVER), b(435, 805, OVER), b(538, 805, OVER), b(538, 805)],
-  [['', a(581, 911, 3.72)], ['IV-RF-1-CHWS-06', a(659, 911, OVER)], ['IV-RF-1-CHWS-07']]);           // the last stretch is the link between the two sides
+  [['TES-WC-01', a(581, 1113, WAY3)], ['', a(581, 911, 3.72)], ['IV-RF-1-CHWS-06', a(659, 911, OVER)], ['IV-RF-1-CHWS-07']]);           // the last stretch is the link between the two sides
 blue([a(659, 911, OVER), a(659, 911, TOPP), a(659, 788, TOPP), a(587, 788, TOPP), a(587, 788), a(587, 238), a(1033, 238), a(1033, 339), a(1103, 339), a(1103, 339, 0)], 'IV-RF-1-CHWS-08');
-blue([a(526, 1550), a(581, 1550), a(581, 1500)], '');
+blue([a(526, 1550), a(581, 1550), a(581, 1500)], [['TES-WC-01', a(581, 1520)]]);
 red([a(1103, 316, 0), a(1103, 316), a(1060, 316), a(1060, 213), a(557, 213), a(557, 991), a(387, 991), a(387, 1087)],
-  [['-IV-RF-1-CHWR-09', a(988, 213)], ['-IV-RF-1-CHWR-01', a(845, 213)], ['-IV-RF-1-CHWR-09', a(557, 890)], ['-IV-RF-1-CHWR-11', a(465, 991)], ['-IV-RF-1-CHWR-13', a(387, 1015)], ['CHWP-WC-01B']]);
+  [['-IV-RF-1-CHWR-09', a(988, 213)], ['-IV-RF-1-CHWR-01', a(845, 213)], ['-IV-RF-1-CHWR-09', a(557, 890)], ['-IV-RF-1-CHWR-11', a(557, 985)], ['-IV-RF-1-CHWR-11 TES-WC-01', a(465, 991)], ['-IV-RF-1-CHWR-13', a(387, 1015)], ['CHWP-WC-01B']]);
 red([b(567, 785), b(567, 785, OVER), b(415, 785, OVER), b(415, 880, OVER), a(557, 890, OVER), a(557, 890)], '-IV-RF-1-CHWR-10');
-calm('red', [a(557, 985), a(557, 1113), a(581, 1113), a(581, 1113, WAY3 - .24)]); calm('blue', [a(489, 855, HIGH + .02), a(489, 855, HIGH + .37), a(465, 879, HIGH + .37), a(465, 930, HIGH + .37)], .19, 'MV-RF-1-CHWB-01'); calm('red', [a(465, 930, HIGH + .37), a(465, 991, HIGH + .37), a(465, 991)], .19, 'MV-RF-1-CHWB-01');
+calm('red', [a(581, 1113, WAY3 - .24), a(581, 1113), a(557, 1113), a(557, 985)], undefined, 'TES-WC-01'); calm('blue', [a(489, 855, HIGH + .02), a(489, 855, HIGH + .37), a(465, 879, HIGH + .37), a(465, 930, HIGH + .37)], .19, 'MV-RF-1-CHWB-01'); calm('red', [a(465, 930, HIGH + .37), a(465, 991, HIGH + .37), a(465, 991)], .19, 'MV-RF-1-CHWB-01');
 calm('red', [a(988, 213), a(988, 167), a(845, 167), a(845, 213)], undefined, '-IV-RF-1-CHWR-02');
 // Valve loop at each tank, one size bigger. Each tank line leaves its side between the two motorised valves, rises leaning inward at 45 degrees and passes over the loop.
-const FAT = .162, LIFT = .37, fat = p => { const c = route(p, .3); pipe('blue', c, FAT); arrows('flowS', c, FAT + .0035, { us: 3, vs: .82 }); for (let i = 1; i < c.length - 1; i++) bead('blue', c[i], add(unit(add(c[i + 1], c[i], -1)), unit(add(c[i], c[i - 1], -1))), FAT); };
-const loop = (f, x0, x1, z0, z1, zm, e0, e1, nx, t) => {
+const FAT = .162, LIFT = .37, fat = (p, way) => { const c = route(p, .3); pipe('blue', c, FAT); arrows('flowS', c, FAT + .0035, { us: 3, vs: .82 }, way); for (let i = 1; i < c.length - 1; i++) bead('blue', c[i], add(unit(add(c[i + 1], c[i], -1)), unit(add(c[i], c[i - 1], -1))), FAT); };
+// While the tank is charged, two valves across from each other are open (MV 03 and 05 on X-036): in on one tank line, out on the other. zo: where the line to the 3-way valve leaves.
+const loop = (f, x0, x1, z0, z1, zm, zo, e0, e1, nx, t, way) => {
   const m = (x0 + x1) / 2, L = f(x0, zm), R = f(x1, zm), l = [L[0] + LIFT, HIGH + LIFT, L[2]], r = [R[0] - LIFT, HIGH + LIFT, R[2]], n = f(nx, 0)[0], za = f(0, e0)[2], zb = f(0, e1)[2];
-  fat([f(m, z0), f(x0, z0), f(x0, z1), f(m, z1)]); fat([f(m, z0), f(x1, z0), f(x1, z1), f(m, z1)]);
-  blue([L, l, [l[0], l[1], za], [n, l[1], za], [n, 2.32, za], [n, 2.32, t.z + 4.2]], '');
-  blue([[n, 1.72, t.z + 4.1], [n, 1.72, zb], [n, r[1], zb], [r[0], r[1], zb], r, R], '');
+  fat([f(m, z0), f(x0, z0), f(x0, z1), f(m, z1)], [[way, L], ['']]); fat([f(m, z0), f(x1, z0), f(x1, z1), f(m, z1)], [['', R], [way, f(x1, zo)], ['']]);
+  blue([L, l, [l[0], l[1], za], [n, l[1], za], [n, 2.32, za], [n, 2.32, t.z + 4.2]], way);
+  blue([[n, 1.72, t.z + 4.1], [n, 1.72, zb], [n, r[1], zb], [r[0], r[1], zb], r, R], way);
 };
-loop(a, 453, 526, 1445, 1580, 1505, 1827, 1862, 357, TANKS[0]); loop(b, 856, 927, 1403, 1543, 1473, 1808, 1842, 775, TANKS[1]);
+loop(a, 453, 526, 1445, 1580, 1505, 1550, 1827, 1862, 357, TANKS[0], 'TES-WC-01'); loop(b, 856, 927, 1403, 1543, 1473, 1497, 1808, 1842, 775, TANKS[1], 'TES-WC-02');
 
 /* side B */
 blue([b(892, 978), b(538, 978)], 'MV-RF-2-CHWS-01');
 blue([b(538, 1010), b(538, 237), b(143, 237), b(143, 322), b(20, 322), b(20, 322, 0)], [['', b(538, 978)], ['IV-RF-2-CHWS-06', b(538, 805)], ['IV-RF-2-CHWS-08']]);
-blue([b(927, 1497), b(954, 1497), b(954, 1231), b(954, 1196, WAY3), b(538, 1196, WAY3), b(538, 1161), b(538, 1010)], '');
+blue([b(927, 1497), b(954, 1497), b(954, 1231), b(954, 1196, WAY3), b(538, 1196, WAY3), b(538, 1161), b(538, 1010)], [['TES-WC-02', b(596, 1196, WAY3)], ['']]);
 red([b(20, 298, 0), b(20, 298), b(123, 298), b(123, 212), b(567, 212), b(567, 932), b(567, 957, JUMP), b(567, 985, JUMP), b(699, 985, JUMP), b(699, 1010), b(699, 1152)],
-  [['-IV-RF-2-CHWR-09', b(168, 212)], ['-IV-RF-2-CHWR-01', b(291, 212)], ['-IV-RF-2-CHWR-09', b(567, 785)], ['-IV-RF-2-CHWR-10', b(630, 985, JUMP)], ['-IV-RF-2-CHWR-13', b(699, 1083)], ['CHWP-WC-02B']]);
-calm('red', [b(596, 985, JUMP), b(596, 1000, JUMP), b(596, 1025), b(596, 1196), b(596, 1196, WAY3 - .24)]); calm('blue', [b(892, 943), b(780, 943)], undefined, 'MV-RF-2-CHWB-01'); calm('red', [b(780, 943), b(630, 943), b(630, 943, JUMP), b(630, 985, JUMP)], .19, 'MV-RF-2-CHWB-01'); calm('red', [b(168, 212), b(168, 161), b(291, 161), b(291, 212)], undefined, '-IV-RF-2-CHWR-02');
+  [['-IV-RF-2-CHWR-09', b(168, 212)], ['-IV-RF-2-CHWR-01', b(291, 212)], ['-IV-RF-2-CHWR-09', b(567, 785)], ['-IV-RF-2-CHWR-10', b(596, 985, JUMP)], ['-IV-RF-2-CHWR-10 TES-WC-02', b(630, 985, JUMP)], ['-IV-RF-2-CHWR-13', b(699, 1083)], ['CHWP-WC-02B']]);
+calm('red', [b(596, 1196, WAY3 - .24), b(596, 1196), b(596, 1025), b(596, 1000, JUMP), b(596, 985, JUMP)], undefined, 'TES-WC-02'); calm('blue', [b(892, 943), b(780, 943)], undefined, 'MV-RF-2-CHWB-01'); calm('red', [b(780, 943), b(630, 943), b(630, 943, JUMP), b(630, 985, JUMP)], .19, 'MV-RF-2-CHWB-01'); calm('red', [b(168, 212), b(168, 161), b(291, 161), b(291, 212)], undefined, '-IV-RF-2-CHWR-02');
 for (const p of [a(1103, 327, 0), b(20, 310, 0)]) box('conc', p[0] - .3, p[0] + .3, 0, .25, p[2] - .5, p[2] + .5, .02);
 
 /* pipe supports: a frame across the lines, standing on the platform or on the roof */
@@ -733,6 +734,7 @@ const guardT = tex(512, 512, (g, w) => {
 const arrowT = tex(128, 256, (g, w, h) => {
   g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 17; g.beginPath(); g.moveTo(w * .22, h * .56); g.lineTo(w * .5, h * .38); g.lineTo(w * .78, h * .56); g.stroke();
 });
+const dotT = tex(128, 256, (g, w, h) => { g.fillStyle = '#fff'; for (const y of [.25, .75]) { g.beginPath(); g.ellipse(w / 2, h * y, w * .125, h * .029, 0, 0, 7); g.fill(); } });      // round on the pipe
 const tagTs = [['CH-WC-01', '3x7cznj 20d4kzl 2vpmlwd 2vjxwf1 2vqxmxp 20islz5 3xbl6yn i6z9c 2xjetto 53lkkt 2795no6 1i27h7j 1vql1rv mbrj2f 1ne8j4y 2hav4y4 3hkl4tt 25tr9t9 2rmiqr8 1t90s8v 1c4gr7f 3umjpqh 2c5osv2 225vlvo 2rc7t9s actn9 3x4lpau 20fyi3i 2vj4vzt 2vjt1gb 2vozm24 20e61wc 3xh2aqy'], ['CH-WC-02', '3xdgkfz 20hkugx 2vmv13x 2v9og9p 2vqhkyl 20bsjsx 3xbl6yn 3lurk 2gjc0pj 2qjhu70 2i456xr tluoyv 32j96n4 1vodiuc 17g50w 2cyze7x 32cl8fs 91iclx 2dhwd2n 6rnyu4 3e2klrd 3psc03c 2iuhlxz 2ldkqf0 3xcfwfv f9ogm 3xcg6z8 20nn38f 2vq0ws0 2vr5sbn 2vfiv1z 209356n 3xdl308']].map(([name, code]) => {
   const t = tex(1400, 270, () => {}), go = () => {
     const g = t.image.getContext('2d'), rows = code.split(' ');
@@ -761,14 +763,15 @@ const mats = {
   fanNeck: S(PAINT, .46, .05), fanRing: S('#1a1d20', .5, .05), fanWell: S('#07090a', 1, 0), fanHub: S('#3a4147', .45, .3), blade: S('#6f7a83', .42, .25, { side: THREE.DoubleSide })
 };
 /* The arrows. Each stretch of pipe keeps its place in the pattern, its speed before and after the last change and its colour, so the water can slow down, turn round
-   and start again. s = seconds since the change, m = 1 in the impact check (pipes with still water turn grey), px = size of a screen pixel one metre away. */
-const TURN = 1.3, water = { map: { value: arrowT }, s: { value: 99 }, m: { value: 0 }, px: { value: .001 } }, FLOWS = [];
+   and start again. Where the water waits there are dots instead of arrows: they stay in place and glow slowly.
+   s = seconds since the change, m = 1 in the impact check (pipes with still water turn grey), px = size of a screen pixel one metre away. */
+const TURN = 1.3, water = { map: { value: arrowT }, rest: { value: dotT }, s: { value: 99 }, m: { value: 0 }, px: { value: .001 } }, FLOWS = [];
 mats.flowS = mats.flowR = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: water,
-  vertexShader: `attribute vec4 way; uniform float s; varying vec2 u; varying float a, c;
+  vertexShader: `attribute vec4 way; uniform float s; varying vec2 u; varying float a, c, b;
     void main(){ float T=${TURN.toFixed(2)}, k=clamp(s/T,0.,1.), e=k*k*(3.-2.*k), v=mix(way.y,way.z,e), p=way.x+way.y*s+(way.z-way.y)*(s<T?T*(k*k*k-.5*k*k*k*k):s-.5*T);
-      u=vec2(uv.x,(v<0.?-1.:1.)*(uv.y-fract(p))); a=smoothstep(.05,.34,abs(v)); c=mix(mod(way.w,2.),floor(way.w*.5),e); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D map; uniform float m; varying vec2 u; varying float a, c;
-    void main(){ float w=texture2D(map,u).a*a*.95, g=(1.-a)*m*.72, o=w+g*(1.-w); if(o<.004) discard; gl_FragColor=vec4((mix(vec3(1.),vec3(1.,.82,.28),c)*w+vec3(.33,.39,.44)*g*(1.-w))/o,o); }` });
+      u=vec2(uv.x,(v<0.?-1.:1.)*(uv.y-fract(p))); a=smoothstep(.05,.34,abs(v)); b=(1.-a)*(.52-.30*cos(s*1.9)); c=mix(mod(way.w,2.),floor(way.w*.5),e); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D map, rest; uniform float m; varying vec2 u; varying float a, c, b;
+    void main(){ float w=max(texture2D(map,u).a*a*.95,texture2D(rest,u).a*b*(1.-m)), g=(1.-a)*m*.72, o=w+g*(1.-w); if(o<.004) discard; gl_FragColor=vec4((mix(vec3(1.),vec3(1.,.82,.28),c)*w+vec3(.33,.39,.44)*g*(1.-w))/o,o); }` });
 /* an amber edge round the pipes whose water changed direction or started, the same width on screen from near and from far */
 mats.halo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, uniforms: water,
   vertexShader: `attribute vec4 way; uniform float s, m, px; varying float c;
@@ -945,9 +948,9 @@ const frames = [[[-25.7, 1, 9.6], [25.75, 1, 9.6], [-25.7, 0, 45.5], [25.75, 0, 
 /* names on the whole roof: pins with a stem of fixed height on screen */
 const labelBox = q('.nh-labels'), PIN = { 'Chiller': ['#ffc24b', 58], 'Pumps': ['#ff7a6b', 22], 'Cold water tank': ['#dfe6ec', 26] };
 const makePins = L => [...L].sort((a, b) => (a.minor || 0) - (b.minor || 0) || b.pin[2] - a.pin[2]).map(g => {
-  const n = document.createElement('a'), [c, h] = g.floor ? [g.hall ? '#9fd3ff' : '#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b><em>${g.id.startsWith('CHWP') ? 'both stopped' : /^(CH|TES)/.test(g.id) ? 'stopped' : 'out'}</em></span>`; n.setAttribute('aria-label', g.hall ? `${g.name}: show it close` : `${g.name} ${g.tag}: show its tags`);
-  n.addEventListener('click', ev => { ev.preventDefault(); go(g); if (!ev.detail) backBtn.focus({ preventScroll: true }); }); labelBox.append(n); return { g, h, n, v: V(g.pin) };
-}), pins = makePins(GROUPS);
+  const n = document.createElement('a'), [c, h] = g.floor ? [g.hall ? '#9fd3ff' : '#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b>${options.check && g.id.startsWith('TES') ? '<b class="st">charging</b>' : ''}<em>${g.id.startsWith('CHWP') ? 'both stopped' : /^(CH|TES)/.test(g.id) ? 'stopped' : 'out'}</em></span>`; n.setAttribute('aria-label', g.hall ? `${g.name}: show it close` : `${g.name} ${g.tag}: show its tags`);
+  n.addEventListener('click', ev => { ev.preventDefault(); go(g.at || g); if (!ev.detail) backBtn.focus({ preventScroll: true }); }); labelBox.append(n); return { g, h, n, v: V(g.pin) };
+}), LINKED = { id: 'LINK', name: 'Roof link', tag: '', minor: 1, pin: [0, OVER + .25, a(718, 911)[2]], at: GROUPS.find(g => g.id === 'PIPES-A') }, pins = makePins(options.check ? [...GROUPS, LINKED] : GROUPS), linkPin = pins.find(p => p.g === LINKED);
 
 /* tags in the close-up: a dot on the part, a line and a label. On a phone: numbers in the picture and a list under it. */
 const NS = 'http://www.w3.org/2000/svg', svg = (t, o = {}) => { const e = document.createElementNS(NS, t); for (const k in o) e.setAttribute(k, o[k]); return e; };
@@ -987,7 +990,7 @@ function whole(tall, head, foot, over) {                      // the whole roof 
   const a = W / H; home.of = level + (trial ? 2 : 0); home.az = (tall && trial ? 80 : level ? tall ? 0 : 64 : tall ? 14 : 66) * D2R; home.el = (tall && trial ? 52 : level ? tall ? 60 : 46 : tall ? 46 : 36) * D2R;      // on a phone the check leaves a low window: the long side lies across it lid = over ? head.bottom - 2 : -2;
   const side = trial && !over, x1 = tall ? .97 : .94, x0 = side ? 2 * (head.right + 24) / W - 1 : -x1; let y1 = over ? 1 - 2 * (head.bottom + 14) / H : .95, y0 = over ? -1 + 2 * (H - foot.top + 12) / H : -.92;
   const least = trial ? .8 : 1.05; if (y1 - y0 < least) { y1 = Math.min(.95, Math.max(y1, y0 + least)); y0 = y1 - least; }   // very short windows: let the picture run under the words
-  const mine = pins.filter(p => on(p.g)); for (const p of mine) { p.minor = p.g.minor && !(trial && /^PIPES/.test(p.g.id)) || trial && over && /^TES/.test(p.g.id) && !p.n.classList.contains('dead'); p.n.classList.toggle('minor', !!p.minor); p.n.classList.remove('bare'); p.stem = Math.round(p.h * (over ? .8 : 1) * Math.min(1, H / 700)); p.now = 0; p.w = p.n.lastChild.offsetWidth; }
+  const mine = pins.filter(p => on(p.g)); for (const p of mine) { p.minor = p.g.minor && !(trial && /^PIPES/.test(p.g.id)) && !(p === linkPin && !over) || trial && over && /^TES/.test(p.g.id) && !p.n.classList.contains('dead'); p.n.classList.toggle('minor', !!p.minor); p.n.classList.remove('bare'); p.stem = Math.round(p.h * (over ? .8 : 1) * Math.min(1, H / 700)); p.now = 0; p.w = p.n.lastChild.offsetWidth; }
   const spots = frames[level].map(v => [v, 0, 0]).concat(mine.filter(p => !p.minor).map(p => [p.v, 0, Math.min(.3 * (y1 - y0), 2 * (p.stem + 36) / H), tall ? 0 : p.w / W]));
   const [d, r, u] = axes(home.az, home.el), tv = Math.tan(camera.fov * D2R / 2), th = tv * a, T = new THREE.Vector3(0, 1, 27); let D = 80;
   for (let k = 0; k < 16; k++) {                                // size and centre the model inside the free area
@@ -1058,6 +1061,7 @@ const name = () => focus ? focus.id : level ? 'first-floor' : '';
 const P0 = new THREE.Vector3(), onScreen = v => { P0.copy(v).project(camera); return [(P0.x + 1) / 2 * W, (1 - P0.y) / 2 * H, P0.z < 1]; };
 function label() { if (focus) tags(); else names(); }
 function names() {
+  if (linkPin) { const to = root.classList.contains('near') ? Math.min(11.5, Math.max(-11.5, cam.t.x)) : 0, x = linkPin.v.x; linkPin.v.x = playing && Math.abs(to - x) > .02 ? x + (to - x) * .12 : to; }      // the link is 30 m long: from near, its name stays in the part one looks at
   for (const m of marks) { const [x, y, front] = onScreen(m.v), ok = m.floor === level && front && glide < .4 && !(m.pin && m.pin.n.style.opacity === '1' && !m.pin.n.classList.contains('bare')); /* a machine with its name in red needs no cross */ m.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; m.n.style.opacity = ok ? 1 : 0; }
   const done = [], eyes = level ? pins.filter(p => on(p.g)).map(p => { const [x, y] = onScreen(p.v); return { p, l: x - 7, r: x + 7, t: y - 7, b: y + 7 }; }) : [];
   for (const p of pins) if (on(p.g)) {
@@ -1203,8 +1207,12 @@ function march() {
 const verdict = q('.nh-verdict'), chips = q('.nh-picks'), checkBtn = q('.nh-check'), openBtn = q('.nh-open');
 const TRY = [[['CH-WC-01', 'Stop chiller 01'], ['CHWP-WC-01A', 'Stop pump 01A'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CH-WC-02', 'Stop chiller 02']], [['IV-1F-1-CHWS-13', 'Close a ring valve'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CRAH-WC-DH1-01', 'Stop unit DH1-01'], ['CH-WC-01', 'Stop chiller 01']]];
 const did = t => /^IV-/.test(t) ? now.nc(t) ? 'opened' : 'closed' : /^(CH|CHWP|CRAH)-/.test(t) ? 'stopped' : 'out';
+function link() {                                             // what the link on the roof and the tanks do now, on their labels
+  if (!linkPin) return; for (const p of pins) if (p.g.id.startsWith('TES')) p.n.querySelector('.st').textContent = amount(p.g.id)[0] ? 'charging' : 'waiting'; const v = amount('IV-RF-1-CHWS-07')[0] || -amount('IV-RF-1-CHWR-10')[0], shut = ['IV-RF-1-CHWS-07', 'IV-RF-2-CHWS-07', 'IV-RF-1-CHWR-10', 'IV-RF-2-CHWR-11'].some(t => !now.open(t)), b = linkPin.n.querySelector('b');
+  b.className = 'say'; b.textContent = shut ? 'closed' : !v ? 'on standby' : v > 0 ? 'side A feeds side B' : 'side B feeds side A'; linkPin.n.style.setProperty('--c', shut ? '#ff7a6b' : v ? '#ffc24b' : '#c3d0da'); linkPin.n.setAttribute('aria-label', `Roof link, ${b.textContent}: show its valves`);
+}
 function tell() {
-  root.classList.toggle('trial', trial); if (!ask) return; verdict.hidden = chips.hidden = !trial; openBtn.hidden = !trial || !picks.length; openBtn.textContent = `Open all (${picks.length})`; checkBtn.textContent = trial ? 'Done' : 'Impact check';
+  root.classList.toggle('trial', trial); if (!ask) return; link(); verdict.hidden = chips.hidden = !trial; openBtn.hidden = !trial || !picks.length; openBtn.textContent = `Open all (${picks.length})`; checkBtn.textContent = trial ? 'Done' : 'Impact check';
   tabs.forEach((b, i) => b.classList.toggle('hit', trial && i !== level && (i ? Object.keys(now.q).some(t => /^IV-1F-\d-CHW[SR]/.test(t) && newWay(t)) : ['IV-RF-1-CHWS-07', 'IV-RF-1-CHWR-10', 'CHWP-WC-01B', 'CHWP-WC-02B'].some(newWay))));
   for (const p of pins) p.n.classList.toggle('dead', trial && picks.length > 0 && (p.g.hall ? !now.rooms['DH' + p.g.id.slice(-1)] : p.g.id.startsWith('CHWP') ? now.off.has(p.g.id + 'A') && now.off.has(p.g.id + 'B') : now.off.has(p.g.id)));
   if (!trial) return; const from = (v, t) => `${t} now crosses the roof from side ${v > 0 ? 'A to side B' : 'B to side A'}.`, S = amount('IV-RF-1-CHWS-07')[0], R = amount('IV-RF-1-CHWR-10')[0], ring = Object.keys(now.q).filter(t => /^IV-1F-\d-CHW[SR]/.test(t) && newWay(t)).length;
@@ -1258,7 +1266,7 @@ return {
   wake: () => { asleep = false; playing = true; setBtn(); last = 0; seen = 0; hot(null); layout(); draw(); },
   stop: () => {                                               // called when the visitor leaves the page
     ended = true; cancelAnimationFrame(queued); removeEventListener('resize', again);
-    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); arrowT.dispose(); for (const k in mats) { if (mats[k].map) mats[k].map.dispose(); mats[k].dispose(); }
+    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); arrowT.dispose(); dotT.dispose(); for (const k in mats) { if (mats[k].map) mats[k].map.dispose(); mats[k].dispose(); }
     renderer.dispose(); renderer.forceContextLoss();
   }
 };
