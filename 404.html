@@ -190,15 +190,27 @@ dialog{border:0;border-radius:12px;padding:20px;width:min(540px,calc(100vw - 24p
 .nh-foot a:focus-visible,.nh-foot button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .nh-shade{position:absolute;left:0;bottom:0;width:min(820px,100%);height:460px;pointer-events:none;background:radial-gradient(farthest-side at 0 100%,#0a131bf5 0%,#0a131bcc 45%,#0a131b00 100%)}
 .nh-head,.nh-foot p,.nh-shade{transition:opacity .3s}.near .nh-head,.near .nh-foot p,.near .nh-shade{opacity:0}
+.nh canvas,.nh-labels{transition:opacity .18s}.nh.turn canvas,.nh.turn .nh-labels{opacity:0}.nh-lb[hidden]{display:none}.nh-lb.unit i{display:none}.nh-lb.unit span{font-size:13.5px;padding:3px 8px 4px}
+.nh-level{display:inline-flex;margin:0 0 12px;padding:3px;border-radius:9px;background:#0e1820d9;pointer-events:auto}.nh-level button{font-size:15px;font-weight:600;line-height:1.2;min-height:40px;padding:8px 16px;border-radius:7px;background:none;color:#d3dee7}.nh-level button:hover{color:#fff;background:#22323f;filter:none}.nh-level button[aria-pressed=true]{background:#e8eef3;color:var(--ink)}.nh-level button:focus-visible{outline:3px solid var(--amb)}.in .nh-level{display:none}.near .nh-level{pointer-events:none}
 .nh-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.nh-lb{position:absolute;left:0;top:0;transition:opacity .35s;will-change:transform}
+.nh-lb{position:absolute;left:0;top:0;transition:opacity .35s;will-change:transform;color:#fff;text-decoration:none}.nh-lb span{pointer-events:auto}.nh-lb:hover span{background:#33475a}.nh-lb:focus-visible span{outline:3px solid var(--amb)}
 .nh-lb i{position:absolute;left:-.75px;bottom:0;width:1.5px;height:var(--h);background:linear-gradient(#ffffffe6,#ffffff80)}
 .nh-lb::after{content:"";position:absolute;left:-4.5px;bottom:-4.5px;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
-.nh-lb span{position:absolute;left:0;bottom:var(--h);white-space:nowrap;background:#0e1820e0;border-radius:6px;padding:5px 11px 6px;font-size:15px;line-height:1.25;font-weight:600}.nh-lb b{font-weight:700;color:var(--c);margin-left:4px}
+.nh-lb span{position:absolute;left:0;bottom:var(--h);white-space:nowrap;background:#0e1820e0;border-radius:6px;padding:5px 11px 6px;font-size:15px;line-height:1.25;font-weight:600}.nh-lb b{font-weight:700;color:var(--c);margin-left:6px}
 .nh-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:0 24px;width:min(100%,440px);text-align:center;color:#d3dee7}
+.nh-lb.minor span{font-size:13.5px;padding:4px 9px 5px;background:#0e1820c4}.nh-lb::before{content:"";position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;pointer-events:auto}.nh-lb.bare span,.nh-lb.bare i{display:none}.nh-lb.bare:hover span{display:block;bottom:12px}
+/* close-up: the tags of one machine */
+.nh-tags,.nh-wires{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none}.nh-wires{width:100%;height:100%}.in .on .nh-tags,.in .on .nh-wires{opacity:1}.in .nh-lb{display:none}
+.nh-wires path{fill:none;stroke:#fff;stroke-width:1.2;opacity:.9}.nh-wires path.a{stroke:#08121a;stroke-width:3.6;opacity:.5}.nh-wires circle{fill:var(--amb);stroke:#fff;stroke-width:1.8}.nh-wires circle.hot{fill:#fff;stroke:var(--amb);stroke-width:3}.nh-wires text{fill:var(--ink);font-weight:700;font-size:11px}
+.nh-tag{position:absolute;left:0;top:0;display:block;color:#fff;text-decoration:none;white-space:nowrap;background:#0e1820e6;border-radius:6px;padding:4px 10px 5px;line-height:1.25;will-change:transform}.in .on .nh-tag{pointer-events:auto}
+.nh-tag i{display:none}.nh-tag small{display:block;font-size:12.5px;color:#b9c7d2}.nh-tag b{display:block;font-size:14px;font-weight:600}.nh-tag.own b{color:var(--amb)}.nh-tag:hover,.nh-tag.hot{background:#33475a}.nh-tag:focus-visible{outline:3px solid var(--amb)}.nh-tag.off{opacity:.5}
+.tight .nh-tag small,.tiny .nh-tag small{display:none}.tiny .nh-tag{padding:1px 8px 2px}.tiny .nh-tag b{font-size:12px}
+.list .nh-tag{display:flex;align-items:center;gap:7px;padding:0 6px;overflow:hidden}.list .nh-tag small{display:none}.list .nh-tag b{font-size:12.5px;letter-spacing:-.01em}.list .nh-tag i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--amb);color:var(--ink);font-size:11.5px;font-weight:700;font-style:normal}
+.nh-head h1 span{display:none}.in .nh-head{max-width:340px}.in .nh-head h1{font-size:clamp(22px,2.2vw,30px)}.in .nh-head p{font-size:15px}.in .nh-foot a{display:none}.in .nh-foot .nh-back{background:var(--amb);color:var(--ink);order:-1}.in .nh-foot .nh-back:hover{background:#ffd27a}
 @media(max-width:760px),(max-aspect-ratio:1/1){.nh-head{top:0;bottom:auto;padding:16px 18px 0;max-width:none}.nh-foot{padding:0 18px max(14px,env(safe-area-inset-bottom));max-width:none}.nh-foot p{order:-1;flex:1 1 230px}.nh-shade{top:0;width:100%;height:auto;background:linear-gradient(#0a131be6,#0a131b00 210px),linear-gradient(to top,#0a131bf0,#0a131b00 200px)}.nh-lb span{font-size:14px;padding:4px 9px 5px}}
-@media(max-width:480px){.nh-foot a{flex:1 1 auto}}
+@media(max-width:480px){.nh-foot a{flex:1 1 auto}.nh-lb b{display:none}}
 @media(max-height:600px){.nh-head p{display:none}}@media(max-height:600px) and (min-width:761px) and (min-aspect-ratio:1/1){.nh-head{bottom:116px}.nh-shade{height:260px}}
+.list .nh-head p,.list .nh-foot p,.list .nh-shade{display:none}.nh-lb:not(.minor){z-index:1}.list .nh-head{padding:9px 14px 10px;max-width:none;right:0;background:#0e1820e6}.list .nh-head h1{font-size:20px}.list .nh-head h1 span{display:inline;color:var(--amb);font-size:16px;margin-left:2px}
 </style>
 </head>
 <body>
@@ -1809,21 +1821,23 @@ function counts() {
   document.querySelectorAll('#nav a').forEach(a => { const s = a.querySelector('.pill'), n = c[a.dataset.v]; s.textContent = n || ''; s.hidden = !n; });
 }
 const clean = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
-const SECT = h => byTag(h) || !h ? '' : /^permit/.test(h) ? 'permits' : /^(proc|run)/.test(h) ? 'procedures' : /^incident/.test(h) ? 'incidents' : /^(calendar|job)/.test(h) ? 'calendar' : /^impact/.test(h) ? 'impact' : /^tour/.test(h) ? 'tour' : /^spare/.test(h) ? 'spares' : h;
+const SECT = h => byTag(h) || !h ? '' : /^new-home/.test(h) ? 'new-home' : /^permit/.test(h) ? 'permits' : /^(proc|run)/.test(h) ? 'procedures' : /^incident/.test(h) ? 'incidents' : /^(calendar|job)/.test(h) ? 'calendar' : /^impact/.test(h) ? 'impact' : /^tour/.test(h) ? 'tour' : /^spare/.test(h) ? 'spares' : h;
+const home3d = h => h.replace(/^new[\s_-]*home(?=\/|$)/i, 'new-home');
 let tick = null, F = { q: '', area: '', type: '', n: 60 };
 function route() {
   let h = clean(location.hash.slice(1));
-  if (HERE && location.pathname !== BASE) { h = h || clean(location.pathname.slice(BASE.length)).replace(/^\/+|\/+$/g, '').replace(/^\w+\.html$/, ''); if (byTag(h.toUpperCase())) h = h.toUpperCase(); if (/^new[\s_-]*home$/i.test(h)) h = 'new-home'; history.replaceState(null, '', BASE + (h ? '#' + h : '')); }
-  if (byTag(h.toUpperCase())) h = h.toUpperCase(); if (/^new[\s_-]*home$/i.test(h)) h = 'new-home';
-  clearInterval(tick); if (dlg.open) dlg.close(); if (viewHome.stop) { viewHome.stop(); viewHome.stop = null; }
+  if (HERE && location.pathname !== BASE) { h = h || clean(location.pathname.slice(BASE.length)).replace(/^\/+|\/+$/g, '').replace(/^\w+\.html$/, ''); if (byTag(h.toUpperCase())) h = h.toUpperCase(); h = home3d(h); history.replaceState(null, '', BASE + (h ? '#' + h : '')); }
+  if (byTag(h.toUpperCase())) h = h.toUpperCase(); h = home3d(h); const stay = HERE && /^new-home/.test(h) && viewHome.on;      // already in the 3D page: only the camera moves
+  clearInterval(tick); if (dlg.open) dlg.close(); if (viewHome.stop && !stay) { viewHome.stop(); viewHome.stop = null; }
   $('nav').classList.remove('open'); $('mb').setAttribute('aria-expanded', false);
   const s = SECT(h); document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.v === s; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   counts(); window.scrollTo(0, 0);
   if (!full && (PAGES.find(p => p[0] === s) || [])[2]) { $app.innerHTML = hd((PAGES.find(p => p[0] === s))[1]) + card('', '<p>This page is part of the full demo.</p><button data-full="1">Show the full demo</button>'); return; }
   const id = h.replace(/^[a-z]+-/, '');
-  document.title = (byTag(h) ? h + ' - ' : h === 'new-home' ? 'New home - ' : '') + 'BM-WDC Asset Register';
+  document.title = (byTag(h) ? h + ' - ' : /^new-home/.test(h) ? 'New home - ' : '') + 'BM-WDC Asset Register';
   if (!h) return viewList();
-  if (h === 'new-home' && HERE) return viewHome();
+  if (stay) return viewHome.on.show(h.slice(9));
+  if (/^new-home/.test(h) && HERE) return viewHome(h.slice(9));
   if (byTag(h)) return viewAsset(byTag(h));
   if (h === 'calendar') return viewCal();
   if (/^calendar-\d{4}-(0[1-9]|1[0-2])$/.test(h)) return viewCal(id < PLAN_START.slice(0, 7) ? PLAN_START.slice(0, 7) : id);
@@ -1850,16 +1864,25 @@ function route() {
 window.addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
-/* ---------- New home: the chiller in 3D. Its two files sit in the folder new-home and load only when this page opens. ---------- */
-const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=170f3f28`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
+/* ---------- New home: the roof in 3D. Its two files sit in the folder new-home and load only when this page opens. ---------- */
+const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=cf5c4a19`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
 let files3d = null; const load3d = () => files3d || (files3d = get3d('three.min.js').then(() => get3d('view.js')).catch(e => { files3d = null; throw e; }));
-function viewHome() {
-  $app.innerHTML = `<div class="nh"><canvas tabindex="0" role="img" aria-label="3D model of chiller CH-WC-01 on its steel platform. Drag to turn it, pinch or scroll to zoom. Arrow keys turn it, plus and minus zoom."></canvas><div class="nh-shade"></div><div class="nh-labels" aria-hidden="true"></div>
-  <div class="nh-head"><h1>Chiller CH-WC-01</h1><p>Warm water comes in from the data halls, the fans throw its heat into the air, and cold water goes back.</p></div><p class="nh-msg">Loading the 3D view…</p>
-  <div class="nh-foot"><a href="#CH-WC-01">Open the chiller page</a><button class="nh-play" type="button">Pause</button><button class="nh-back" type="button" hidden>Reset view</button><p>Illustration, not live readings. Temperatures are design values.</p></div></div>`;
+function viewHome(near = '') {                                 // near: the machine to show close, from an address like #new-home/CH-WC-01
+  const kept = viewHome.kept; viewHome.kept = null; clearTimeout(viewHome.timer);
+  if (kept) $app.replaceChildren(kept.box); else $app.innerHTML = `<div class="nh"><canvas tabindex="0" role="img" aria-label="3D model of the cooling plant: the chillers, tanks and pumps on the roof, and the cooling units with their pipes on the first floor. Drag to turn it, pinch or scroll to zoom. Arrow keys turn it, plus and minus zoom."></canvas><div class="nh-shade"></div><div class="nh-labels"></div>
+  <div class="nh-head"><div class="nh-level" role="group" aria-label="Level"><button type="button" aria-pressed="true">Roof</button><button type="button" aria-pressed="false">First floor</button></div><h1>The cooling plant</h1><p>Red pipes bring warm water up from the data halls. Blue pipes take it back cold.</p></div><p class="nh-msg">Loading the 3D view…</p>
+  <div class="nh-foot"><a href="#">See all tags</a><button class="nh-play" type="button">Pause</button><button class="nh-back" type="button" hidden>Reset view</button><p>Tap a machine or a dot to see its tags. Illustration, not live readings.</p></div></div>`;
   const box = $app.firstChild, bar = document.querySelector('.top'), fit = () => box.style.setProperty('--bar', bar.offsetHeight + 'px'), here = () => box.isConnected, say = t => { const m = box.querySelector('.nh-msg'); if (m) m.textContent = t; };
   fit(); const eye = new ResizeObserver(() => { fit(); dispatchEvent(new Event('resize')); }); eye.observe(bar); viewHome.stop = () => eye.disconnect();
-  load3d().then(() => { if (!here()) return; const end = window.chiller3d(box); viewHome.stop = () => { eye.disconnect(); end(); }; })
+  const live = view => {                                      // leaving keeps the picture asleep for three minutes, so coming back from a tag is quick
+    viewHome.on = view; viewHome.stop = () => { eye.disconnect(); viewHome.on = null; view.sleep(); viewHome.kept = { box, view }; viewHome.timer = setTimeout(() => { view.stop(); viewHome.kept = null; }, 180000); };
+  };
+  const over = h => /^#new-home(\/first-floor)?$/.test(h), moved = g => {       // the address follows the camera, so Back works and a machine can be shared as a link
+    const h = '#new-home' + (g ? '/' + g : ''), from = (history.state || {}).near; if (location.hash === h) return;
+    if (over(h) && from === h) history.back(); else if (!over(h) && !from && over(location.hash)) history.pushState({ near: location.hash }, '', h); else history.replaceState(over(h) ? null : history.state, '', h);
+  };
+  if (kept) { live(kept.view); kept.view.wake(); kept.view.show(near); return; }
+  load3d().then(() => { if (here()) live(window.chiller3d(box, { start: near, moved })); })
     .catch(e => { if (here()) say(files3d ? 'This device could not show the 3D view.' : 'The 3D view could not load. Check the connection and open this page again.'); if (files3d) console.warn(e); });
 }
 
