@@ -177,6 +177,28 @@ dialog{border:0;border-radius:12px;padding:20px;width:min(540px,calc(100vw - 24p
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 18px;border-radius:8px;z-index:9;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 8px 24px #0005}
 
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack tr:first-child{border:0}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--ink2)}.stack td:empty{display:none}.log li{grid-template-columns:86px 1fr}.card{padding:14px}.pts li{flex-wrap:wrap}.pts button{margin-left:38px}.kv td:first-child{width:38%}}
+
+/* new home: the 3D picture fills the screen under the bar */
+.nh{position:relative;overflow:hidden;margin:0 calc(50% - 50vw) -56px;height:calc(100vh - var(--bar,62px));height:calc(100dvh - var(--bar,62px));min-height:320px;color:#fff;background:radial-gradient(120% 90% at 58% 34%,#3b5468 0%,#24384a 34%,#14222e 68%,#0c151d 100%)}
+.nh canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}.nh canvas:active{cursor:grabbing}.nh canvas:focus-visible{outline:3px solid var(--amb)}
+.nh-head{position:absolute;left:0;bottom:122px;padding:0 28px;max-width:480px;pointer-events:none}
+.nh-head h1{margin:0;font-size:clamp(26px,3.2vw,40px);line-height:1.1;letter-spacing:-.01em}.nh-head p{margin:8px 0 0;color:#d3dee7;font-size:clamp(15px,1.25vw,17px);text-wrap:pretty}
+.nh-foot{position:absolute;left:0;right:0;bottom:0;padding:0 28px max(22px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:12px 10px;max-width:480px;pointer-events:none}
+.nh-foot p{flex:1 1 100%;margin:0;font-size:14px;line-height:1.4;color:#b9c7d2}
+.nh-foot a,.nh-foot button{pointer-events:auto;flex:none;font-size:16px;font-weight:600;line-height:1.2;min-height:46px;padding:11px 18px;border-radius:7px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.nh-foot a{background:var(--amb);color:var(--ink)}.nh-foot a:hover{background:#ffd27a}.nh-foot button{background:#22323fd9;color:#fff;min-width:88px}.nh-foot button:hover{background:#33475a;filter:none}
+.nh-foot a:focus-visible,.nh-foot button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nh-shade{position:absolute;left:0;bottom:0;width:min(820px,100%);height:460px;pointer-events:none;background:radial-gradient(farthest-side at 0 100%,#0a131bf5 0%,#0a131bcc 45%,#0a131b00 100%)}
+.nh-head,.nh-foot p,.nh-shade{transition:opacity .3s}.near .nh-head,.near .nh-foot p,.near .nh-shade{opacity:0}
+.nh-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.nh-lb{position:absolute;left:0;top:0;transition:opacity .35s;will-change:transform}
+.nh-lb i{position:absolute;left:-.75px;bottom:0;width:1.5px;height:var(--h);background:linear-gradient(#ffffffe6,#ffffff80)}
+.nh-lb::after{content:"";position:absolute;left:-4.5px;bottom:-4.5px;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+.nh-lb span{position:absolute;left:0;bottom:var(--h);white-space:nowrap;background:#0e1820e0;border-radius:6px;padding:5px 11px 6px;font-size:15px;line-height:1.25;font-weight:600}.nh-lb b{font-weight:700;color:var(--c);margin-left:4px}
+.nh-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:0 24px;width:min(100%,440px);text-align:center;color:#d3dee7}
+@media(max-width:760px),(max-aspect-ratio:1/1){.nh-head{top:0;bottom:auto;padding:16px 18px 0;max-width:none}.nh-foot{padding:0 18px max(14px,env(safe-area-inset-bottom));max-width:none}.nh-foot p{order:-1;flex:1 1 230px}.nh-shade{top:0;width:100%;height:auto;background:linear-gradient(#0a131be6,#0a131b00 210px),linear-gradient(to top,#0a131bf0,#0a131b00 200px)}.nh-lb span{font-size:14px;padding:4px 9px 5px}}
+@media(max-width:480px){.nh-foot a{flex:1 1 auto}}
+@media(max-height:600px){.nh-head p{display:none}}@media(max-height:600px) and (min-width:761px) and (min-aspect-ratio:1/1){.nh-head{bottom:116px}.nh-shade{height:260px}}
 </style>
 </head>
 <body>
@@ -1778,7 +1800,7 @@ function picker(box, o) {
 }
 
 /* ---------- Menu and page changes ---------- */
-const PAGES = [['', 'Assets'], ['calendar', 'Calendar', 1], ['impact', 'Impact check', 1], ['permits', 'Permits', 1], ['procedures', 'Procedures', 1], ['incidents', 'Incidents', 1], ['spares', 'Spare parts', 1], ['wo', 'Work orders', 1], ['tour', 'Daily tour', 1], ['qr', 'QR labels']];
+const PAGES = [...(HERE ? [['new-home', 'New home']] : []), ['', 'Assets'], ['calendar', 'Calendar', 1], ['impact', 'Impact check', 1], ['permits', 'Permits', 1], ['procedures', 'Procedures', 1], ['incidents', 'Incidents', 1], ['spares', 'Spare parts', 1], ['wo', 'Work orders', 1], ['tour', 'Daily tour', 1], ['qr', 'QR labels']];
 function menu() { $('nav').innerHTML = PAGES.filter(p => full || !p[2]).map(([h, t]) => `<a href="#${h}" data-v="${h}">${t}<span class="pill" hidden></span></a>`).join('') + (full ? '' : '<button data-full="1">Show the full demo</button>'); $('mode').textContent = full ? 'Demo with sample records' : 'Banque Misr West Cairo'; }
 menu();
 $('mb').onclick = () => { const o = $('nav').classList.toggle('open'); $('mb').setAttribute('aria-expanded', o); };
@@ -1791,16 +1813,17 @@ const SECT = h => byTag(h) || !h ? '' : /^permit/.test(h) ? 'permits' : /^(proc|
 let tick = null, F = { q: '', area: '', type: '', n: 60 };
 function route() {
   let h = clean(location.hash.slice(1));
-  if (HERE && location.pathname !== BASE) { h = h || clean(location.pathname.slice(BASE.length)).replace(/^\/+|\/+$/g, '').replace(/^\w+\.html$/, ''); if (byTag(h.toUpperCase())) h = h.toUpperCase(); history.replaceState(null, '', BASE + (h ? '#' + h : '')); }
-  if (byTag(h.toUpperCase())) h = h.toUpperCase();
-  clearInterval(tick); if (dlg.open) dlg.close();
+  if (HERE && location.pathname !== BASE) { h = h || clean(location.pathname.slice(BASE.length)).replace(/^\/+|\/+$/g, '').replace(/^\w+\.html$/, ''); if (byTag(h.toUpperCase())) h = h.toUpperCase(); if (/^new[\s_-]*home$/i.test(h)) h = 'new-home'; history.replaceState(null, '', BASE + (h ? '#' + h : '')); }
+  if (byTag(h.toUpperCase())) h = h.toUpperCase(); if (/^new[\s_-]*home$/i.test(h)) h = 'new-home';
+  clearInterval(tick); if (dlg.open) dlg.close(); if (viewHome.stop) { viewHome.stop(); viewHome.stop = null; }
   $('nav').classList.remove('open'); $('mb').setAttribute('aria-expanded', false);
   const s = SECT(h); document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.v === s; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   counts(); window.scrollTo(0, 0);
   if (!full && (PAGES.find(p => p[0] === s) || [])[2]) { $app.innerHTML = hd((PAGES.find(p => p[0] === s))[1]) + card('', '<p>This page is part of the full demo.</p><button data-full="1">Show the full demo</button>'); return; }
   const id = h.replace(/^[a-z]+-/, '');
-  document.title = (byTag(h) ? h + ' - ' : '') + 'BM-WDC Asset Register';
+  document.title = (byTag(h) ? h + ' - ' : h === 'new-home' ? 'New home - ' : '') + 'BM-WDC Asset Register';
   if (!h) return viewList();
+  if (h === 'new-home' && HERE) return viewHome();
   if (byTag(h)) return viewAsset(byTag(h));
   if (h === 'calendar') return viewCal();
   if (/^calendar-\d{4}-(0[1-9]|1[0-2])$/.test(h)) return viewCal(id < PLAN_START.slice(0, 7) ? PLAN_START.slice(0, 7) : id);
@@ -1826,6 +1849,19 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
+
+/* ---------- New home: the chiller in 3D. Its two files sit in the folder new-home and load only when this page opens. ---------- */
+const get3d = f => new Promise((yes, no) => { const e = document.createElement('script'); e.src = `${BASE}new-home/${f}?v=170f3f28`; e.onload = yes; e.onerror = () => { e.remove(); no(new Error(f)); }; document.head.append(e); });
+let files3d = null; const load3d = () => files3d || (files3d = get3d('three.min.js').then(() => get3d('view.js')).catch(e => { files3d = null; throw e; }));
+function viewHome() {
+  $app.innerHTML = `<div class="nh"><canvas tabindex="0" role="img" aria-label="3D model of chiller CH-WC-01 on its steel platform. Drag to turn it, pinch or scroll to zoom. Arrow keys turn it, plus and minus zoom."></canvas><div class="nh-shade"></div><div class="nh-labels" aria-hidden="true"></div>
+  <div class="nh-head"><h1>Chiller CH-WC-01</h1><p>Warm water comes in from the data halls, the fans throw its heat into the air, and cold water goes back.</p></div><p class="nh-msg">Loading the 3D view…</p>
+  <div class="nh-foot"><a href="#CH-WC-01">Open the chiller page</a><button class="nh-play" type="button">Pause</button><button class="nh-back" type="button" hidden>Reset view</button><p>Illustration, not live readings. Temperatures are design values.</p></div></div>`;
+  const box = $app.firstChild, bar = document.querySelector('.top'), fit = () => box.style.setProperty('--bar', bar.offsetHeight + 'px'), here = () => box.isConnected, say = t => { const m = box.querySelector('.nh-msg'); if (m) m.textContent = t; };
+  fit(); const eye = new ResizeObserver(() => { fit(); dispatchEvent(new Event('resize')); }); eye.observe(bar); viewHome.stop = () => eye.disconnect();
+  load3d().then(() => { if (!here()) return; const end = window.chiller3d(box); viewHome.stop = () => { eye.disconnect(); end(); }; })
+    .catch(e => { if (here()) say(files3d ? 'This device could not show the 3D view.' : 'The 3D view could not load. Check the connection and open this page again.'); if (files3d) console.warn(e); });
+}
 
 /* ---------- Assets ---------- */
 const row = (a, extra) => `<a class="asset" href="#${a.tag}"><span class="band" style="background:${color(a)}"></span><span class="b"><span class="t">${a.tag}</span><span class="d">${esc(a.desc)}, ${esc(a.room || a.floor)}${extra || (a.connected ? `. ${esc(a.connected)}` : '')}</span></span></a>`;
