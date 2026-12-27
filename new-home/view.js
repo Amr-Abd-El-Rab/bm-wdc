@@ -1,7 +1,8 @@
 /* The cooling plant in 3D: two chillers, tanks, pumps, pipes and the steel platforms with their stairs, and the first floor. Needs three.js r128 (three.min.js beside this file).
    chiller3d(box, options) draws inside the given box. Tapping a machine brings it close and shows its tags; tapping a tag opens its page.
    options: start (group to open first), page (tag -> address), blank (open pages in a new tab), moved (called with the group when the visitor changes the view),
-   check (tags -> what still has cooling and how the water runs, see check3d in net.js; it moves the arrows and brings the impact check).
+   check (tags -> what still has cooling and power, see check3d in net.js; it moves the arrows and brings the impact check),
+   power (true: a second picture with the boards and cables), cables ([from, to, size, length, breaker]), about (tag -> what a panel is for). One picture at a time: Cooling or Power.
    Returns { show(group), sleep(), wake(), stop() }. */
 window.chiller3d = (() => {
 'use strict';
@@ -29,6 +30,8 @@ const basis = d => { const A = unit(cross(Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 
 /* ------------------------------------------------------------ mesh builder
    Every part goes into a bin per material, so the whole model is a few draw calls. */
 let bins = {};
+let LAYER = '';                                                // '' = always there, 'c~' = only in the Cooling picture, 'p~' = only in the Power picture
+const inLayer = (l, fn) => { const keep = LAYER; LAYER = l; fn(); LAYER = keep; };
 let WAY = -1;                                                 // the stretch of pipe being drawn, only for the arrows
 let F = null;                                                 // local frame: [origin, x axis, y axis, z axis]
 const inFrame = (o, x, y, fn, k = 1) => { const keep = F; F = [o, mul(unit(x), k), mul(unit(y), k), mul(cross(unit(x), unit(y)), k)]; fn(); F = keep; };
@@ -38,7 +41,7 @@ const nv = n => F ? add(add(mul(F[1], n[0]), F[2], n[1]), F[3], n[2]) : n;
 const flat = (p, n) => Math.abs(n[1]) > .7 ? [p[0], p[2]] : Math.abs(n[0]) > .7 ? [p[2], p[1]] : [p[0], p[1]];
 
 function quad(m, a, b, c, d, n, uv) {
-  const N = Array.isArray(n[0]) ? n : [n, n, n, n], g = bins[m] || (bins[m] = { p: [], n: [], u: [] });
+  const N = Array.isArray(n[0]) ? n : [n, n, n, n], g = bins[LAYER + m] || (bins[LAYER + m] = { p: [], n: [], u: [] });
   const P = [a, b, c, d], U = uv || P.map((p, i) => flat(p, N[i]));
   const mid = add(add(N[0], N[1]), add(N[2], N[3]));
   const face = cross(add(c, a, -1), add(d, b, -1));
@@ -396,13 +399,15 @@ const PUMPS = [[a(333, 1015), a(387, 1015), a(273, 1015)], [a(333, 1087), a(387,
 const pumpTag = c => { const k = PUMPS.findIndex(p => p[0] === c); return `CHWP-WC-0${k < 2 ? 1 : 2}${'AB'[k % 2]}`; };
 for (const [c, i, o] of PUMPS) {
   const [x, , z] = c; box('conc', x - .24, x + .24, DECK, DECK + .1, z - .24, z + .24, .01); pumpSet(x, z);
-  for (const q of [i, o]) {                                   // DN80 pieces next to the pump, then a reducer up to the DN150 riser
+  inLayer('c~', () => { for (const q of [i, o]) {              // DN80 pieces next to the pump, then a reducer up to the DN150 riser
     const e = Math.sign(q[0] - x); inFrame([x + e * .329, PY, z], [e, 0, 0], [0, 1, 0], () => flexible(.2), .70); pipe('red', [[x + e * .49, PY, z], [q[0] - e * .13, PY, z]], .072, { seg: 18 });
     turn('red', [q[0], PY + .13, z], [0, 1, 0], [[0, .072], [.03, .074], [.15, PR], [.17, PR]], 24, true); clad('red', pumpTag(c), q === i ? [q, [q[0], PY + .29, z]] : [[q[0], PY + .29, z], q]);
-  }
+  } });
+  inLayer('p~', () => { cyl('steel', [x, DECK + .1, z], [x, PY - .42, z], .05, 12); cyl('steel', [x, DECK + .1, z], [x, DECK + .12, z], .12, 16); });      // without its pipes the pump stands on a foot
 }
 
 /* chilled water, side A */
+LAYER = 'c~';
 const blue = (p, way) => clad('blue', way, p), red = (p, way) => clad('red', way, p), calm = (m, p, R, way = '') => clad(m, way, p, R);
 const out = (c, z) => [c.x + z, CONN, 0], cs = CH.map(c => [c.x + ZC, CONN, c.z - SX]), cr = CH.map(c => [c.x + ZC, CONN, c.z - RX]);
 const at = (p, y) => [p[0], y, p[2]], to = (p, q) => [q[0], p[1], p[2]];                      // same place, other level; same line, other x
@@ -456,14 +461,15 @@ turn('vgrey', [p[0], HIGH - .45, p[2]], [0, 1, 0], [[0, 0], [.015, .09], [.06, .
 }
 
 /* DN50 connection on a DN150 pipe, as built on site: a weldolet welded on top of the pipe, a threaded elbow, and the valve straight after it. p = pipe axis, z = side the line leaves to */
-const UP2 = .32, VAL = .215, outlet = (p, z) => {
+const UP2 = .32, VAL = .215, outlet = (p, z) => inLayer('c~', () => {
   turn('zinc', [p[0], p[1] + PR - .02, p[2]], [0, 1, 0], [[0, .098], [.025, .094], [.065, .072], [.085, .070], [.085, 0]], 20, true);
   cyl('zinc', add(p, [0, UP2 - .125, 0]), add(p, [0, UP2 - .08, 0]), .070, 16); cyl('zinc', add(p, [0, UP2, z * .08]), add(p, [0, UP2, z * .13]), .070, 16);
   pipe('zinc', route([add(p, [0, UP2 - .11, 0]), add(p, [0, UP2, 0]), add(p, [0, UP2, z * .11])], .085, 5), .062, { seg: 16 });
-};
+});
 
 /* pressurisation sets: buffer tank, pump set, expansion tank */
-const tube = (m, p, r = .042) => { const c = route(p, .1, 3); pipe(m, c, r, { seg: 10 }); };
+const tube = (m, p, r = .042) => { const c = route(p, .1, 3); inLayer('c~', () => pipe(m, c, r, { seg: 10 })); };
+LAYER = '';
 for (const [f, t, u, e, m] of [[a, 664, 714, 775, 213], [b, 488, 427, 358, 212]]) {
   const T = f(t, 306), U = f(u, 312), E = f(e, 306); box('conc', Math.min(T[0], E[0]) - .5, Math.max(T[0], E[0]) + .5, DECK, DECK + .06, T[2] - .5, T[2] + .5, .01);
   turn('vgrey', [T[0], DECK + .16, T[2]], [0, 1, 0], [[0, .05], [.02, .16], [.09, .235], [.14, .24], [.60, .24], [.66, .235], [.73, .16], [.75, 0]], 28, true); for (let k = 0; k < 3; k++) { const q = k * 2.09 + .5; cyl('vgrey', [T[0] + .17 * Math.cos(q), DECK + .06, T[2] + .17 * Math.sin(q)], [T[0] + .17 * Math.cos(q), DECK + .24, T[2] + .17 * Math.sin(q)], .016, 6); }
@@ -477,6 +483,7 @@ for (const [f, t, u, e, m] of [[a, 664, 714, 775, 213], [b, 488, 427, 358, 212]]
 }
 
 /* chemical dosing tanks */
+LAYER = 'c~';
 for (const [f, t0, t1, z, x0, x1, zz, j0, j1, h0, h1] of [[a, 566, 600, 64, 569, 687, 139, 634, 672, 213, 238], [b, 526, 562, 61, 470, 562, 147, 525, 479, 212, 237]]) {
   { const p = f(t0, z), Q = f(t1, z); for (let k = 0; k < 3; k++) { const q = k * 2.09 + .6; cyl('steel', [p[0] + .10 * Math.cos(q), DECK, p[2] + .10 * Math.sin(q)], [p[0] + .10 * Math.cos(q), DECK + .32, p[2] + .10 * Math.sin(q)], .013, 6); }
     turn('dosing', [p[0], DECK + .26, p[2]], [0, 1, 0], [[0, .03], [.02, .09], [.06, .125], [.50, .125], [.54, .09], [.56, .055], [.59, .055]], 26, true); pipe('zinc', route([[p[0] + .11, DECK + .72, p[2]], [p[0] + .22, DECK + .72, p[2]], [p[0] + .22, DECK + .88, p[2]]], .04, 3), .016, { seg: 8 }); cyl('brass', [p[0] + .22, DECK + .80, p[2]], [p[0] + .22, DECK + .87, p[2]], .024, 10); turn('zinc', [p[0] + .22, DECK + .88, p[2]], [0, 1, 0], [[0, .018], [.03, .03], [.14, .10], [.145, .10], [.03, .02]], 20);     // feeder with its filling funnel
@@ -487,7 +494,7 @@ for (const [f, t0, t1, z, x0, x1, zz, j0, j1, h0, h1] of [[a, 566, 600, 64, 569,
 /* ---------------------------------------------------- valves, sensors and their tags
    Every tagged part of the roof is drawn here in its place and remembered, so a tap can open its page. Seven groups on each side.
    Names and order follow the schematic, places follow the roof plan and the sections. */
-const GROUPS = [], NAMES = { IV: 'Isolation valve', MV: 'Motorized control valve', MTWV: 'Motorized 3-way valve', CV: 'Check valve', FTV: 'Flo-Trex valve', ST: 'Strainer', SG: 'Suction guide', PG: 'Pressure gauge', PS: 'Pressure sensor', TS: 'Temperature sensor', TH: 'Thermometer', FM: 'Flow meter', FS: 'Flow switch', BTU: 'BTU meter', DPT: 'Differential pressure', CHWP: 'Chilled water pump', CH: 'Chiller', TES: 'Cold water tank', AS: 'Air separator', PU: 'Pressurisation unit', CD: 'Chemical dosing unit', CRAH: 'Cooling unit' };
+const MORE = { TX: 'Transformer', GEN: 'Generator', GMDB: 'Generator board', MDB: 'Main board', USMDB: 'UPS board', UPS: 'UPS', DB: 'Panel', FUT: 'Fuel tank', FU: 'Fuel pump', FPCP: 'Fuel control panel', GAS: 'Gas extinguishing', BD: 'Busbar', GUI: 'Busway' }, GROUPS = [], NAMES = { IV: 'Isolation valve', MV: 'Motorized control valve', MTWV: 'Motorized 3-way valve', CV: 'Check valve', FTV: 'Flo-Trex valve', ST: 'Strainer', SG: 'Suction guide', PG: 'Pressure gauge', PS: 'Pressure sensor', TS: 'Temperature sensor', TH: 'Thermometer', FM: 'Flow meter', FS: 'Flow switch', BTU: 'BTU meter', DPT: 'Differential pressure', CHWP: 'Chilled water pump', CH: 'Chiller', TES: 'Cold water tank', AS: 'Air separator', PU: 'Pressurisation unit', CD: 'Chemical dosing unit', CRAH: 'Cooling unit' };
 {
   const UP = [0, 1, 0], X = [1, 0, 0], Z = [0, 0, 1]; let g;
   const group = (id, name, tag, o) => GROUPS.push(g = { id, name, tag, spots: [], ...o }), spot = (tag, p) => g.spots.push({ tag, p });
@@ -562,6 +569,9 @@ const GROUPS = [], NAMES = { IV: 'Isolation valve', MV: 'Motorized control valve
   }
 }
 
+for (const g of GROUPS) if (/^(TES|AS|CD|PIPES)/.test(g.id)) g.mode = 'c';
+LAYER = '';
+
 /* VRF outdoor units on the roof slab */
 const VRF_FANS = [];
 for (const p of [a(737, 71), a(834, 71), a(931, 71), b(202, 71), b(299, 71), b(396, 71)]) {
@@ -579,7 +589,7 @@ const FL = .585, MY = .30, BY = .487, MR = .109, FLOOR = [[-25.2, 9.55, -7.5, 44
 const COLUMNS = [[[265, 182, 286, 207], [265, 452, 286, 492], [265, 799, 286, 839], [265, 1146, 286, 1186], [265, 1431, 286, 1457], [562, 182, 583, 207], [560, 452, 594, 476], [560, 807.5, 596, 829], [560, 1160, 594, 1184], [562, 1431, 583, 1455]],
   [[1040, 172, 1061, 197], [1040, 442, 1061, 482], [1040, 789, 1061, 829], [1040, 1136, 1061, 1176], [1040, 1421, 1061, 1447], [743, 172, 764, 197], [733, 442, 767, 466], [728, 798, 767, 822.6], [733, 1154, 767, 1177], [743, 1421, 764, 1445]]];   // concrete columns: the pipes bend round the three in the corridor
 function firstFloor() {
-  FLOORED = 1; const keep = bins; bins = {}; const units = [], caps = [], UP = [0, 1, 0], N = [0, 0, -1], S = [0, 0, 1], E = [1, 0, 0], W = [-1, 0, 0], neg = v => mul(v, -1);
+  FLOORED = 1; LAYER = 'c~'; const keep = bins; bins = {}; const units = [], caps = [], UP = [0, 1, 0], N = [0, 0, -1], S = [0, 0, 1], E = [1, 0, 0], W = [-1, 0, 0], neg = v => mul(v, -1);
   const read = (x0, z0, k, e, g) => (x, z, y = BY) => [(x0 + x / k - e) * .025904, y, (z0 + z / k - g) * .025904 + 27];
   const a1 = read(500, 250, 4.7115, 1200, 819), a2 = read(510, 480, 6.282, 1200, 819), a3 = read(510, 820, 5.833, 1200, 819), a4 = read(230, 1160, 4.263, 1200, 819), am = read(0, 0, 1, 1200, 819);
   const b1 = read(420, 240, 4.7115, 126, 809), b2 = read(670, 450, 5.833, 126, 809), b3 = read(670, 790, 5.160, 126, 809), b4 = read(590, 1180, 4.263, 126, 809), bm = read(0, 0, 1, 126, 809);
@@ -640,12 +650,12 @@ function firstFloor() {
   /* downflow cooling unit: frame under the floor, dark cabinet, doors and display on the front, air inlet with filters on top */
   function crah(x0, x1, z0, z1, front, doors) {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, wx = x1 - x0, wz = z1 - z0, long = front[0] ? wz : wx, deep = front[0] ? wx : wz;
-    inFrame([cx, FL, cz], cross(UP, front), UP, () => {        // here: x along the front, y up, z out of the front
+    inFrame([cx, FL, cz], cross(UP, front), UP, () => inLayer('', () => {        // here: x along the front, y up, z out of the front
       const h = 1.97, w = long / 2, d = deep / 2; box('crah', -w, w, .09, h - .05, -d, d - .02, .012); box('dark', -w + .02, w - .02, 0, .09, -d + .02, d - .05, 0); box('crah', -w, w, h - .05, h, -d, -d + .06, .006); box('crah', -w, w, h - .05, h, d - .08, d - .02, .006); for (const e of [-1, 1]) box('crah', e > 0 ? w - .06 : -w, e > 0 ? w : -w + .06, h - .05, h, -d + .06, d - .08, .006);
       box('filter', -w + .06, w - .06, h - .05, h - .035, -d + .06, d - .08, 0); for (let i = 1, n = Math.round(long / .42); i < n; i++) { const x = -w + .06 + (long - .12) * i / n; box('crah', x - .012, x + .012, h - .036, h - .012, -d + .06, d - .08, .002); }
       const l = long / doors; for (let i = 0; i < doors; i++) { const a = -w + i * l + .006, b = a + l - .012; box('crahDoor', a, b, .10, h - .06, d - .02, d, .006); box('zinc', b - .055, b - .035, .95, 1.10, d, d + .012, .003); for (const y of [.35, 1.7]) box('dark', b - .052, b - .038, y, y + .04, d, d + .006, .002); }
       const m = doors > 2 ? 0 : -l / 2 * (doors > 1 ? 1 : 0); box('dark', m - .13, m + .13, 1.42, 1.62, d, d + .012, .004); box('screen', m - .09, m + .09, 1.45, 1.59, d + .012, d + .014, 0); box('lamp', m + .10, m + .115, 1.51, 1.525, d + .012, d + .016, 0);
-    });
+    }));
   }
   function strainerDown() { cyl('brass', [-.15, 0, 0], [-.115, 0, 0], .135, 6); cyl('brass', [.115, 0, 0], [.15, 0, 0], .135, 6); cyl('brass', [-.115, 0, 0], [.115, 0, 0], .125, 18); cyl('brass', [-.03, 0, 0], [.10, -.17, 0], .085, 16); cyl('brass', [.10, -.17, 0], [.125, -.20, 0], .10, 6); }
 
@@ -671,7 +681,91 @@ function firstFloor() {
   unitAt('LV-B-01', 2, 17, 2, D50, 2, b1, { box: [1497, 338, 1815, 500], front: N, eye: [[-128, 50], [-120, 56]], S: [[760, 756], [760, 225], [1796, 225], [1796, 366]], R: [[822, 673], [822, 309], [1732, 309], [1732, 414], [1796, 414], [1796, 387]], vS: [[1, 831, 756, S], [3, 624, 756, S]], vR: [[1, 875, 673, N], [3, 610, 673, N]], iS: [760, 436, W], iR: [822, 432, E], by: [[760, 604], [822, 604]], bv: [791, 604], bv2: N, st: [760, 362], pS: [1734, 225, N], tS: [1684, 225, N], pR: [1690, 309, N], tR: [1630, 309, N], hS: [1796, 293], hR: [1732, 360] });
   function inA(from, x, z) { const p = from(x, z); return [{ at: p }, 0]; }
 
-  ringArrows(); const out = { bins, groups: units, caps }; bins = keep; FLOORED = 0; return out;
+  ringArrows(); const out = { bins, groups: units, caps }; bins = keep; FLOORED = 0; LAYER = ''; return out;
+}
+
+/* ================================================================== cables
+   What is joined comes from the feeder list. The way through the building is ours: runs along the building (z) lie on one level, runs across it (x) on a second
+   level above, and every run has a lane of its own. So no cable touches another one: test_cables.js measures every pair. */
+const BOARDS = {   // x0, x1, z0, z1, height. Places read from the approved power layout, SD-ELEC-009 Rev 01
+  'MDB-WC-A': [-24.67, -16.26, 11.86, 13.1, 2.2], 'USMDB-WC-IT-A': [-22.86, -18.23, 10.05, 10.7, 2.2], 'USMDB-WC-ME-A': [-24.8, -21.75, 14.43, 15.0, 2.1], 'UPS-WC-ME-A': [-15.58, -14.7, 10.08, 11.04, 2], 'UPS-WC-IT-A': [-14.5, -12.66, 9.98, 11.04, 2],
+  'MDB-WC-B': [16.5, 24.9, 12.0, 13.26, 2.2], 'USMDB-WC-IT-B': [19.19, 23.8, 10.3, 10.95, 2.2], 'USMDB-WC-ME-B': [21.9, 24.95, 14.5, 15.07, 2.1], 'UPS-WC-IT-B': [12.6, 14.45, 10.1, 11.1, 2], 'UPS-WC-ME-B': [14.76, 15.6, 10.2, 11.1, 2] };
+const PANELS = { 'DB-WC-CRIT-A': [-19.2, 41.5, 1], 'DB-WC-CRIT-B': [18.5, 41.5, 1], 'DB-WC-STG-A': [-8.6, 39.3, -2], 'DB-WC-STG-B': [-10.2, 38.7, 1], 'DB-WC-L&P-A': [-10.2, 24.05, -1], 'DB-WC-L&P-B': [10.2, 24.05, -1] };      // x, z, the way the door looks. The lighting panels: SD-ELEC-008
+const RISE = 5.3, SINK = -.9, ROWAT = [22.245, 19.255], TPRACK = { x0: 16.86, n: 9, w: .583, z: 42.89, d: 1.0 };      // racks of the third party rooms: SD-ELEC-008
+const track = (x, y, z) => { const p = [[x, y, z]], to = (i, v) => { const q = [...p[p.length - 1]]; if (Math.abs(q[i] - v) > 1e-6) { q[i] = v; p.push(q); } return o; }, o = { x: v => to(0, v), y: v => to(1, v), z: v => to(2, v), p }; return o; };
+const laneFrom = (at, dir, gap) => { let last = null; return r => { if (last !== null) at += dir * (last + r + gap); last = r; return at; }; };
+const ROWS = [[16.985, 12], [27.775, 13]], EVERY = .8;       // the racks of a data hall along z: where a pod starts and how many racks follow
+function cableWays(cables, unit, lv) {                        // unit: tag of a machine -> its box on the first floor. lv: the level to work out
+  const out = [], size = { 'MDB-WC-A>MDB-WC-B': 'Busbar', ...Object.fromEntries(cables.map(c => [c[0] + '>' + c[1], c[2]])) }, rad = (f, t) => { const s = size[f + '>' + t] || ''; return /Busbar/.test(s) ? .075 : /240|300/.test(s) ? .055 : .042; };
+  const put = (floor, from, to, parts, ends = [], drops = [], dot = null) => { if (floor === lv) out.push({ floor, from, to, side: /B(-01)?$/.test(from) ? 1 : -1, r: rad(from, to) * (floor ? 1 : 1.6), bar: /Busbar/.test(size[from + '>' + to] || ''), parts: parts.map(p => p.p || p), ends, drops, dot }); };      // drops: thin leads from a busbar to each rack. dot: where its label points
+
+  /* first floor */
+  const Y1 = FL + 2.62, Y2 = Y1 + .30, YB = FL + 2.46, PT = FL + 1.8, bridge = [laneFrom(27.1, -1, .045), laneFrom(27.5, 1, .045)], far = [laneFrom(12.52, -1, .055), laneFrom(12.52, -1, .055)], upAt = [[15.9, 16.3], [15.9, 16.3]].map(a => () => a.shift());
+  const leads = (Q, x, dz) => ROWS.flatMap(([z, k]) => [...Array(k)].map((_, e) => [[x, Y1 - .07, z + (e + .5) * EVERY + dz], [x, FL + 2, z + (e + .5) * EVERY + dz]])), taps = (Q, zb, d) => [...Array(TPRACK.n)].map((_, e) => { const x = Q * (TPRACK.x0 + (e + .5) * TPRACK.w); return [[x, YB, zb], [x, YB, zb + d * .16], [x, FL + 2, zb + d * .16]]; });
+  if (lv === 1) [-1, 1].forEach((q, i) => {
+    const s = 'AB'[i], o = 'BA'[i], n = i + 1, m = 2 - i, X = v => q * v, B = k => { const b = BOARDS[k + s], v0 = Math.min(Math.abs(b[0]), Math.abs(b[1])); return { v0, z0: b[2], z1: b[3], z: (b[2] + b[3]) / 2, top: FL + .02 + b[4] }; }, MDB = B('MDB-WC-'), IT = B('USMDB-WC-IT-'), ME = B('USMDB-WC-ME-'), UI = B('UPS-WC-IT-'), UM = B('UPS-WC-ME-');
+    const tM = 'MDB-WC-' + s, tI = 'USMDB-WC-IT-' + s, tE = 'USMDB-WC-ME-' + s, box = t => { const b = unit(t); return { x: (b[0][0] + b[1][0]) / 2, z: (b[0][2] + b[1][2]) / 2, top: b[1][1], w: b[1][2] - b[0][2], l: b[1][0] - b[0][0] }; };
+    const crah = (t, w, mine) => { const b = box(t), k = /DH/.test(t) ? .4 : b.w > b.l ? .2 : .12; return w.z(b.z + (mine || /TPR/.test(t) ? -k : k)).y(Y2).x(b.x).y(b.top); };
+    const trunk = laneFrom(16.05, -1, .06), hall = bridge[i](.075);      // the lanes along the corridor, from the units inwards; and the lane of the busbar to the other hall, between its two rows of racks
+    const cross = (from, to, w) => {      // over the bridge to the other side, and there to its machine
+      const r = rad(from, to), zb = /^BD-/.test(to) ? hall : bridge[i](r); w.z(zb).y(Y2); const Q = -q, j = 1 - i;
+      if (/^BD-/.test(to)) { const [a, b] = ROWAT.map(v => v - .18); w.x(Q * a).y(Y1); return put(1, from, to, [w, track(Q * b, Y2, zb).y(Y1), track(Q * a, Y1, 17.45).z(38.1), track(Q * b, Y1, 17.45).z(38.1)], [], [...leads(Q, Q * a, .12), ...leads(Q, Q * b, .12)]); }
+      const fv = Q * far[j](r); w.x(fv).y(Y1); if (/^MDB-/.test(to)) { const b = BOARDS[to]; return put(1, from, to, [w.z(13.30).y(Y2).x(Q * 19.75).y(Y1).z((b[2] + b[3]) / 2).y(FL + .02 + b[4])]); }
+      if (/^(CH|CHWP)-/.test(to)) { w.z(upAt[j]()).y(RISE); return put(1, from, to, [w], [[w.p[w.p.length - 1], 1]]); }
+      if (/^GUI-/.test(to)) return put(1, from, to, [w.z(43.78).y(Y2).x(Q * 22.62).y(Y1).z(TPRACK.z + .53).y(YB).x(Q * (TPRACK.x0 - .05))], [], taps(Q, TPRACK.z + .53, -1));
+      if (/^DB-/.test(to)) { const [x, z] = PANELS[to]; return put(1, from, to, [w.z(z).y(Y2).x(x).y(PT)]); }
+      put(1, from, to, [crah(to, w, 0)]);
+    };
+
+    /* cooling board: a lane along the wall for each cable, then the corridor */
+    const mine = [...[1, 2, 3, 4, 5].map(k => `CRAH-WC-DH${n}-0${k}`), 'DB-WC-CRIT-' + s, `CRAH-WC-TPR${n}-01`, ...(i ? [] : ['DB-WC-STG-A']), ...[1, 2, 3, 4, 5].map(k => `CRAH-WC-DH${m}-0${k}`), `CRAH-WC-LV-${o}-02`, `CRAH-WC-TPR${m}-02`, `CHWP-WC-0${m}${s}`, ...(i ? ['DB-WC-STG-B'] : [])], T = {}; for (const t of mine) T[t] = trunk(rad(tE, t));
+    const wall = laneFrom(15.32, 1, .06), order = [`CRAH-WC-LV-${s}-01`, ...[...mine].reverse()], straight = [`CHWP-WC-0${n}${s}`, 'PU-WC-0' + n, 'DB-WC-ODU-' + s, ...(i ? ['EF-RF-BT-03'] : ['EF-RF-BT-01', 'EF-RF-BT-02'])], at = laneFrom(ROWAT[0] + .345, 1, .021);
+    for (const t of order) {
+      const r = rad(tE, t), v = at(r), zl = wall(r), w = track(X(v), ME.top, ME.z).y(Y1).z(zl).y(Y2); if (/LV-/.test(t) && !T[t]) { const b = box(t); w.x(b.x + q * .2).y(Y1).z(b.z).y(b.top); put(1, tE, t, [w]); continue; }
+      w.x(X(T[t])).y(Y1); const own = new RegExp(`DH${n}-|TPR${n}-01`).test(t); if (own) put(1, tE, t, [crah(t, w, 1)]); else if (/CRIT|STG-A/.test(t)) { const [x, z] = PANELS[t]; put(1, tE, t, [w.z(z).y(Y2).x(x).y(PT)]); } else cross(tE, t, w);
+    }
+    for (const t of straight) { const w = track(X(at(rad(tE, t))), ME.top, ME.z).y(RISE); put(1, tE, t, [w], [[w.p[1], 1]]); }
+
+    /* the board for the racks: busbars straight over the rows of its own hall, the others over the corridor */
+    const north = laneFrom(13.46, 1, .06), iz = IT.z, wayOut = (from, v, z0, top, t) => { const r = rad(from, t), zl = north(r), tv = trunk(r); return track(X(v), top, z0).y(Y1).z(zl).y(Y2).x(X(tv)).y(Y1); };
+    put(1, tI, `BD-WC-DH${n}-${s}`, ROWAT.map(v => track(X(v + .18), IT.top, iz).y(Y1).z(38.1)), [], ROWAT.flatMap(v => leads(q, X(v + .18), -.12)));
+    put(1, tI, `GUI-TPR${n}-${s}`, [wayOut(tI, 21.0, iz, IT.top, `GUI-TPR${n}-${s}`).z(42.02).y(Y2).x(X(22.62)).y(Y1).z(TPRACK.z - .53).y(YB).x(X(TPRACK.x0 - .05))], [], taps(q, TPRACK.z - .53, 1));
+    cross(tI, `GUI-TPR${m}-${s}`, wayOut(tI, 21.3, iz, IT.top, `GUI-TPR${m}-${s}`)); cross(tM, 'CH-WC-0' + m, wayOut(tM, 17.95, MDB.z, MDB.top, 'CH-WC-0' + m)); cross(tI, `BD-WC-DH${m}-${s}`, wayOut(tI, 20.55, iz, IT.top, `BD-WC-DH${m}-${s}`));
+    { const t = 'DB-WC-L&P-' + s, [x, z] = PANELS[t]; put(1, tM, t, [wayOut(tM, 18.3, MDB.z, MDB.top, t).z(z).y(Y2).x(x).y(PT)]); } if (!i) cross(tM, 'MDB-WC-B', wayOut(tM, 19.75, MDB.z, MDB.top, 'MDB-WC-B'));      // the tie between the two main boards
+
+    /* main board and the two UPS */
+    const Z = [0, 1, 2, 3, 4].map(k => UI.z0 + .12 + .19 * k); { const w = track(X(18.75), MDB.top, MDB.z).y(RISE); put(1, tM, 'CH-WC-0' + n, [w], [[w.p[1], 1]]); }
+    put(1, tM, 'UPS-WC-IT-' + s, [track(X(17.0), MDB.top, MDB.z).y(Y1).z(Z[0]).y(Y2).x(X(UI.v0 + 1.2)).y(UI.top), track(X(17.35), MDB.top, MDB.z).y(Y1).z(Z[3]).y(Y2).x(X(UI.v0 + 1.55)).y(UI.top)]);
+    put(1, tM, 'UPS-WC-ME-' + s, [track(X(16.65), MDB.top, MDB.z).y(Y1).z(Z[2]).y(Y2).x(X(UM.v0 + .42)).y(UM.top)]); put(1, tM, tI, [track(X(20.0), MDB.top, MDB.z).y(Y1).z(iz).y(IT.top)]);
+    put(1, 'UPS-WC-IT-' + s, tI, [track(X(UI.v0 + .55), UI.top, Z[1]).y(Y2).x(X(IT.v0 + .1)).y(IT.top)]); put(1, 'UPS-WC-ME-' + s, tE, [track(X(UM.v0 + .62), UM.top, Z[4]).y(Y2).x(X(ME.v0 + .12)).y(Y1).z(ME.z).y(ME.top)]);
+    const front = MDB.z1 + .16; for (const [t, v] of [['TX-WC-', 22.6], ['GMDB-WC-', 21.6]]) put(1, t + s, tM, [track(X(v), SINK, front).y(1.55).z(MDB.z1 - .04)], [[[X(v), SINK, front], 0]]);
+    put(1, tM, 'DB-WC-AUX-' + s, [track(X(20.6), 1.25, MDB.z1 - .04).z(front).y(SINK)], [[[X(20.6), SINK, front], -1]]); for (const [u, t, v] of [[UI, 'UPS-WC-IT-', UI.v0 + .9], [UM, 'UPS-WC-ME-', UM.v0 + .42]]) put(1, 'Batteries ' + s, t + s, [track(X(v), SINK, u.z1 + .13).y(1.3).z(u.z1 - .04)], [[[X(v), SINK, u.z1 + .13], 0]]);
+
+  });
+
+  /* roof: up through the slab behind the breakers, over the steel to the machines */
+  if (!lv) [-1, 1].forEach((q, i) => {
+    const s = 'AB'[i], o = 'BA'[i], n = i + 1, X = v => q * v, tE = 'USMDB-WC-ME-' + s, c = CH[i], cv = Math.abs(c.x), cz = c.z - LEN, bz = i ? 11.39 : 11.31, [vo, vi] = i ? [23.11, 19.16] : [23.27, 18.7], rz = 10.45, DN = -.35;
+    for (const [L, v, d, dz] of [[s, vo, -.3, .42], [o, vi, .3, .62]]) put(0, 'MDB-WC-' + L, 'CH-WC-0' + n, [track(X(v), DN, rz).y(1.35).z(bz - .19), track(X(v + d), 1.3, bz + .19).z(bz + dz).y(DECK + .1).x(X(cv - Math.sign(d) * .5)).z(cz - .2).y(1.55).z(cz + .02)], [], [], [X(v), DECK + 1.47, bz]);
+    PUMPS.slice(i * 2, i * 2 + 2).forEach(([p], k) => { const L = 'AB'[k], pv = Math.abs(p[0]); put(0, 'USMDB-WC-ME-' + L, `CHWP-WC-0${n}${L}`, [track(X(24.74 + k * .2), DN, rz + .3).y(.3).z(p[2]).x(X(pv + .66)).y(PY + .84).x(X(pv + .16))]); });
+    { const f = i ? b : a, U = f(i ? 427 : 714, 312), uv = Math.abs(U[0]), od = i ? 14.95 : 14.9; put(0, tE, 'PU-WC-0' + n, [track(X(15.8), DN, rz).y(.25).z(U[2] - .85).y(1.72).x(X(uv)).z(U[2] - .37)]); put(0, tE, 'DB-WC-ODU-' + s, [track(X(od + .2), DN, rz).y(1.3).z(10.96)]);
+      (i ? [396, 299, 202] : [737, 834, 931]).forEach((x, k) => { const p = f(x, 71), z = 11.74 - k * .17; put(0, 'DB-WC-ODU-' + s, `VRF-WC-${s}${k + 1}`, [track(X(od + .3 - k * .2), 1.0, 11.24).z(z).y(.1).x(p[0]).z(p[2] - .36)]); }); }
+  });
+
+  /* ground floor: generator, its board, up to the main board; and down again to the two panels of this room */
+  for (const [s, zg, zu, ax, az] of [['A', 15.24, 17.1, -8.57, 18.9], ['B', 23.4, 21.2, -14.3, 10.97]]) {
+    put(2, 'GEN-WC-' + s, 'GMDB-WC-' + s, [track(-13.72, 1.6, s === 'A' ? zg : 23.87).x(-13.4).y(2.9).z(zg).x(-8.97).y(2.18)]); put(2, 'GMDB-WC-' + s, 'MDB-WC-' + s, [track(-8.97, 2.18, zu).y(4.5)], [[[-8.97, 4.5, zu], 1]]);
+    put(2, 'MDB-WC-' + s, 'DB-WC-AUX-' + s, [track(ax, 4.5, az).y(1.88)], [[[ax, 4.5, az], 0]]); put(2, 'DB-WC-AUX-' + s, `FPCP-WC-${s}-01`, [track(ax, .82, az + (s === 'A' ? .2 : 0)).y(-.8)], [[[ax, -.8, az + (s === 'A' ? .2 : 0)], -1]]);
+  }
+
+  /* basement: transformers up to the main boards, batteries up to the UPS, fuel panels to their pumps */
+  for (const [s, x] of [['A', -4.7], ['B', -.45]]) put(3, 'TX-WC-' + s, 'MDB-WC-' + s, [track(x, 1.93, 46.0).y(3.9)], [[[x, 3.9, 46.0], 1]]);
+  for (const [s, x0, x1] of [['A', -15.5, -11.1], ['B', 12.6, 17.0]]) { put(3, 'Batteries ' + s, 'UPS-WC-IT-' + s, [track(x1 - .5, 1.88, 21.2).y(3.6)], [[[x1 - .5, 3.6, 21.2], 1]]); put(3, 'Batteries ' + s, 'UPS-WC-ME-' + s, [track(x0 + .5, 1.88, 19.95).y(3.6)], [[[x0 + .5, 3.6, 19.95], 1]]); }
+  [['A', 9.65, [6.4, 7.2]], ['B', 10.4, [8.3, 9.1]]].forEach(([s, z, P], i) => {
+    put(3, 'DB-WC-AUX-' + s, `FPCP-WC-${s}-01`, [track(-20.05, 3.6, z).y(1.88)], [[[-20.05, 3.6, z], 0]]);
+    P.forEach((zp, k) => { const lane = -20.9 - (i * 2 + (1 - k)) * .2; put(3, `FPCP-WC-${s}-01`, `FU-SP-0${k + 1}${s}`, [track(-20.05, 1.88, z + (k ? .2 : -.2)).y(2.2 + .0).x(lane).y(2.5).z(zp + .02).y(2.2).x(-21.92).y(.64)]); });
+  });
+  return out;
 }
 
 /* ============================================================ three.js scene */
@@ -747,11 +841,16 @@ const tagTs = [['CH-WC-01', '3x7cznj 20d4kzl 2vpmlwd 2vjxwf1 2vqxmxp 20islz5 3xb
 
 /* the two levels: 0 = roof, 1 = first floor (built when it is first opened) */
 let level = 0, world = new THREE.Group(); const levels = [world]; scene.add(world);
+/* one picture at a time: 'c' = Cooling, 'p' = Power. An address that starts with power opens the second one. */
+const asked = id => { const m = options.power && /^power(?:-(.+))?$/i.exec(String(id || '')); return m ? ['p', m[1] || ''] : ['', String(id || '')]; };
+let mode = asked(options.start)[0] || 'c';
+const into = l => { if (!l) return world; const L = world.userData; if (!L[l]) { L[l] = new THREE.Group(); L[l].visible = l === mode; world.add(L[l]); } return L[l]; }, kind = k => /^[cp]~/.test(k) ? [k[0], k.slice(2)] : ['', k];      // the part of a level that belongs to one picture
 
 /* materials */
 const S = (color, rough, metal, o = {}) => new THREE.MeshStandardMaterial({ color: C(color), roughness: rough, metalness: metal, ...o });
 const PAINT = '#bbbab0';
 const mats = {
+  board: S('#d9ddd8', .5, .1), boardDoor: S('#c6ccc8', .45, .12), upsm: S('#3c4650', .5, .15), engine: S('#3f7a5d', .5, .15), genend: S('#d9b23a', .5, .1), fuel: S('#9a7a5c', .55, .25), fueltank: S('#6f7f7a', .5, .4), battery: S('#4a5560', .55, .1), trafo: S('#8d6a4c', .55, .15), mass: S('#5c7488', .8, 0, { transparent: true, opacity: .2, depthWrite: false }), massline: S('#dfe8ee', .7, 0), ground: S('#4a5a40', .95, 0), pave: S('#4a5259', .95, 0), pit: S('#6b7378', .95, 0),
   roof: S('#ffffff', .95, 0, { map: roofT }), conc: S('#a9aaa6', .95, 0), steel: S('#6f7d89', .48, .35), checker: S('#ffffff', .40, .55, { map: checkT }), grate: S('#ffffff', .62, .35, { map: grateT }), rail: S('#b9c3ca', .34, .75),
   glass: S('#4c5f6e', .7, 0, { transparent: true, opacity: .58, depthWrite: false }), leaf: S('#58b9ff', .35, 0, { transparent: true, opacity: .5, depthWrite: false, emissive: C('#0d3a5c') }), cap: S('#f1f5f8', .7, 0, { transparent: true, opacity: .95 }), column: S('#b4bbc0', .9, 0),
   rack: S('#2f3a45', .5, .2), rackDoor: S('#34404b', .5, .2), led: S('#59e08a', .4, 0, { emissive: C('#1fae5b') }), aisle: S('#8fd0ff', .25, 0, { transparent: true, opacity: .24, depthWrite: false }),
@@ -762,6 +861,9 @@ const mats = {
   wall: S('#b9b4a8', .9, 0), wallTop: S('#9a9b97', .95, 0), door: S('#59656f', .5, .3), tank: S('#c4cacf', .30, .45), pump: S('#b3201b', .38, .1), vrf: S('#d5d4cc', .5, .05), breaker: S('#cfd3d5', .45, .1), dosing: S('#2f6db3', .5, 0), screen: S('#123a5c', .25, 0, { emissive: C('#1d6fae') }),
   fanNeck: S(PAINT, .46, .05), fanRing: S('#1a1d20', .5, .05), fanWell: S('#07090a', 1, 0), fanHub: S('#3a4147', .45, .3), blade: S('#6f7a83', .42, .25, { side: THREE.DoubleSide })
 };
+/* Cables. In use: a small light runs along them, from the source to the machine. Ready but not in use: the same colour, dark and still. No power: grey. */
+const live = (color, glow) => { const m = S(color, .45, 0, { emissive: C(glow) }); m.defines.USE_UV = ''; m.onBeforeCompile = sh => { sh.uniforms.t = beat; sh.fragmentShader = 'uniform float t;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', 'float q=fract(vUv.y*.28-t*.42); totalEmissiveRadiance+=vec3(1.,.94,.80)*smoothstep(0.,.06,q)*(1.-smoothstep(.06,.15,q))*.95;'); }; return m; }, beat = { value: 0 };
+Object.assign(mats, { onA: live('#f58a2a', '#8a3c00'), onB: live('#a488ff', '#3d22a0'), waitA: S('#8f5a2c', .6, 0, { emissive: C('#2a1400') }), waitB: S('#625391', .6, 0, { emissive: C('#150c38') }), dead: S('#66717a', .7, 0) });
 /* The arrows. Each stretch of pipe keeps its place in the pattern, its speed before and after the last change and its colour, so the water can slow down, turn round
    and start again. Where the water waits there are dots instead of arrows: they stay in place and glow slowly.
    s = seconds since the change, m = 1 in the impact check (pipes with still water turn grey), px = size of a screen pixel one metre away. */
@@ -781,8 +883,8 @@ const geo = b => { const g = new THREE.BufferGeometry(); g.setAttribute('positio
   if (b.w) { const way = new THREE.BufferAttribute(new Float32Array(b.w.length * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('way', way); FLOWS.push({ of: Uint16Array.from(b.w), way }); } return g; };
 const many = new Set(['fanNeck', 'fanRing', 'fanWell', 'fanHub', 'blade']);
 const halos = [];
-const show = (k, g, mat, m4) => { const m = new THREE.Mesh(g, mat); m.castShadow = !/^(flow|roof|tag|screen|sheet|slab|glass|cap|leaf|aisle|led)/.test(k); m.receiveShadow = !/^flow/.test(k); if (m4) m.matrix.copy(m4); m.matrixAutoUpdate = false; if (/^flow/.test(k)) { m.renderOrder = 2; const h = new THREE.Mesh(g, mats.halo); h.matrixAutoUpdate = false; h.renderOrder = 2; h.visible = false; halos.push(h); world.add(h); } if (k === 'glass' || k === 'leaf' || k === 'aisle') m.renderOrder = 4; if (k === 'cap') m.renderOrder = 5; world.add(m); };
-for (const k in roofBins) show(k, geo(roofBins[k]), mats[k]);
+const show = (key, g, mat, m4) => { const [l, k] = kind(key), m = new THREE.Mesh(g, mat || mats[k]); m.castShadow = !/^(flow|roof|tag|screen|sheet|slab|glass|cap|leaf|aisle|led|mass|ground|pave|pit)/.test(k); m.receiveShadow = !/^flow/.test(k); if (m4) m.matrix.copy(m4); m.matrixAutoUpdate = false; if (/^flow/.test(k)) { m.renderOrder = 2; const h = new THREE.Mesh(g, mats.halo); h.matrixAutoUpdate = false; h.renderOrder = 2; h.visible = false; halos.push(h); into(l).add(h); } if (k === 'glass' || k === 'leaf' || k === 'aisle' || k === 'mass') m.renderOrder = 4; if (k === 'cap') m.renderOrder = 5; into(l).add(m); };
+for (const k in roofBins) show(k, geo(roofBins[k]));
 const seat = CH.map(c => new THREE.Matrix4().set(0, 0, 1, c.x, 0, 1, 0, 0, -1, 0, 0, c.z, 0, 0, 0, 1)), M = new THREE.Matrix4(), V1 = new THREE.Vector3(), Q0 = new THREE.Quaternion(), inst = {};
 for (const k in chBins) if (!many.has(k)) { const g = geo(chBins[k]); seat.forEach((m, i) => show(k, g, k === 'tag' ? new THREE.MeshStandardMaterial({ map: tagTs[i], roughness: .4 }) : mats[k], m)); }
 const fans = []; CH.forEach(c => { for (let i = 0; i < 10; i++) for (const z of fanZ) fans.push([c.x + z, TOP, c.z - fanX(i), 1]); }); const big = fans.length; fans.push(...VRF_FANS);
@@ -796,7 +898,7 @@ const spin = t => { const d = Math.max(0, t - spun); spun = t; run.forEach((r, k
 const turns = LEVERS.map(() => 0), hands = []; let leverGeo = null;
 function hang() {                                             // hangs the levers of one level in the picture
   if (!leverGeo) { const keep = bins; bins = {}; leverShape(); leverGeo = bins; bins = keep; }
-  const list = LEVERS.map((l, i) => i).filter(i => LEVERS[i].floor === levels.indexOf(world)), meshes = Object.keys(leverGeo).map(k => { const m = new THREE.InstancedMesh(geo(leverGeo[k]), mats[k], list.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; world.add(m); return m; }); hands.push({ list, meshes }); swing(hands[hands.length - 1]);
+  const list = LEVERS.map((l, i) => i).filter(i => LEVERS[i].floor === levels.indexOf(world)), meshes = Object.keys(leverGeo).map(k => { const m = new THREE.InstancedMesh(geo(leverGeo[k]), mats[k], list.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; into('c').add(m); return m; }); hands.push({ list, meshes }); swing(hands[hands.length - 1]);
 }
 function swing(h) { h.list.forEach((l, i) => { const [o, x, y, z] = LEVERS[l].F, a = (turns[l] || 0) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), X = add(mul(x, c), z, -s), Z = add(mul(x, s), z, c); M.set(X[0], y[0], Z[0], o[0], X[1], y[1], Z[1], o[1], X[2], y[2], Z[2], o[2], 0, 0, 0, 1); for (const m of h.meshes) m.setMatrixAt(i, M); }); for (const m of h.meshes) m.instanceMatrix.needsUpdate = true; }
 hang();
@@ -830,7 +932,7 @@ const air = { t: { value: 0 }, n: { value: noiseT }, on: { value: new THREE.Vect
       void main(){ if(l<.01) discard; float k=texture2D(n,w).r*.75+texture2D(n,w*vec2(1.7,1.9)+.37).r*.45; float up=max(0.,1.-h), a=smoothstep(.02,.26,h)*up*sqrt(up)*pow(max(e,0.),1.7)*(.13+k*.42);
         gl_FragColor=vec4(mix(vec3(1.,.74,.54),vec3(1.,.93,.86),smoothstep(.05,.7,h)),min(a,.36)*l); }`
   });
-  const q = new THREE.InstancedMesh(g, m, big); q.frustumCulled = false; q.renderOrder = 5; fans.slice(0, big).forEach(([x, , z], i) => q.setMatrixAt(i, M.makeTranslation(x, TOP + .30, z))); world.add(q);
+  const q = new THREE.InstancedMesh(g, m, big); q.frustumCulled = false; q.renderOrder = 5; fans.slice(0, big).forEach(([x, , z], i) => q.setMatrixAt(i, M.makeTranslation(x, TOP + .30, z))); into('c').add(q);
 }
 {
   const A = [], B = [], P = [];
@@ -844,7 +946,7 @@ const air = { t: { value: 0 }, n: { value: noiseT }, on: { value: new THREE.Vect
         vec2 d=normalize(p1.xy/-p1.z-p0.xy/-p0.z); p.xy+=vec2(-d.y,d.x)*s*mix(q.y,q.z,smoothstep(0.,.8,u)); w=vec2(s*.11+q.x,u*.9-t*.42+q.x); gl_Position=projectionMatrix*p; }`,
     fragmentShader: `uniform sampler2D n; varying float s,u,l; varying vec2 w; void main(){ float k=texture2D(n,w).r; float e=1.-s*s; gl_FragColor=vec4(.70,.88,1.,e*e*smoothstep(0.,.42,u)*(1.-smoothstep(.84,1.,u))*(.10+k*.85)*.85*l); }`
   });
-  const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 5; world.add(q);
+  const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 5; into('c').add(q);
 }
 
 /* first floor: slab, see-through raised floor in 600 mm tiles, low walls, room names, then the units and pipes */
@@ -893,16 +995,107 @@ function openFloor() {
       const sign = tex(1024, 160, g => { g.fillStyle = '#0f3f73'; g.fillRect(0, 0, 1024, 160); g.fillStyle = '#eaf6ff'; g.font = '700 104px "IBM Plex Sans",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('COLD AISLE', 512, 86); });
       for (const [z, r] of [[e + .10, 0], [a - .10, Math.PI]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.86, .29), new THREE.MeshBasicMaterial({ map: sign, toneMapped: false })); m.position.set(cold, top + .19, z); m.rotation.y = r; world.add(m); }
     }
+    for (let i = 0; i < TPRACK.n; i++) {                        // nine racks in the third party room
+      const x = q * (TPRACK.x0 + (i + .5) * TPRACK.w), w = TPRACK.w / 2 - .008, z0 = TPRACK.z - TPRACK.d / 2, z1 = TPRACK.z + TPRACK.d / 2; box('rack', x - w, x + w, FL + .03, top, z0, z1, .008);
+      for (const [z, e] of [[z0, -.012], [z1, .012]]) box('rackDoor', x - w + .03, x + w - .03, FL + .09, top - .05, Math.min(z, z + e), Math.max(z, z + e), 0); for (let k = 0; k < 5; k++) box('led', x - .2 + ((i * 7 + k * 3) % 5) * .08, x - .16 + ((i * 7 + k * 3) % 5) * .08, FL + .45 + k * .3, FL + .468 + k * .3, z1 + .012, z1 + .016, 0);
+    }
     for (const [a, b, c, d] of COLUMNS[q < 0 ? 0 : 1]) { const e = q < 0 ? X(a) : (a - 126) * .025904, f = q < 0 ? X(c) : (c - 126) * .025904, g = q < 0 ? 0 : 10; box('column', Math.min(e, f), Math.max(e, f), -.02, FL + WALL + .02, Z(b + g), Z(d + g), .01); }
-    for (const [t, x, z, w] of [[`LV / UPS ROOM ${q < 0 ? 'A' : 'B'}`, 400, 235, 5.4], [`DATA HALL ${q < 0 ? 1 : 2}`, 385, 830, 4.6], [`3RD PARTY ROOM ${q < 0 ? 1 : 2}`, 470, 1420, 5.6]]) {
+    for (const [t, x, z, w] of [[`LV / UPS ROOM ${q < 0 ? 'A' : 'B'}`, 400, 235, 5.4], [`DATA HALL ${q < 0 ? 1 : 2}`, 385, 830, 4.6], [`3RD PARTY ROOM ${q < 0 ? 1 : 2}`, 470, 1374, 5.6]]) {
       const [px, pz] = A(x, z), m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 8), new THREE.MeshBasicMaterial({ map: tex(1024, 128, g => { g.fillStyle = '#eaf1f6'; g.font = '700 92px "IBM Plex Sans",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 512, 68); }), transparent: true, opacity: .8, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(-q * px, FL + .01, pz); m.renderOrder = 3; world.add(m);
     }
   }
   for (const z of [FLOOR[2][1], FLOOR[2][3]]) { edge(FLOOR[2][0], z, FLOOR[2][2], z); wall(FLOOR[2][0], z, FLOOR[2][2], z); }
   const tileT = tex(256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = 'rgba(206,222,234,.13)'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(232,241,247,.55)'; g.lineWidth = 5; g.strokeRect(0, 0, w, w); }); tileT.repeat.set(1 / .6, 1 / .6);
   mats.sheet = new THREE.MeshBasicMaterial({ map: tileT, transparent: true, depthWrite: false, toneMapped: false }); for (const [x0, z0, x1, z1] of FLOOR) quad('sheet', [x0, FL, z0], [x1, FL, z0], [x1, FL, z1], [x0, FL, z1], UP1);
-  for (const b of [bins, f.bins]) for (const k in b) show(k, geo(b[k]), mats[k]); breeze(PUFFS, DRIFTS); hang(); bins = keep; world = was; addPins(); stream();
+  if (options.power) inLayer('p~', boards);
+  for (const b of [bins, f.bins]) for (const k in b) show(k, geo(b[k])); breeze(PUFFS, DRIFTS); hang(); bins = keep; world = was; addPins(1); stream();
 }
+
+/* ---------- power, fuel and the other levels ----------
+   Places are read from the approved power layout, SD-ELEC-009 Rev 01 (first floor, ground, basement). Shapes are simple. */
+const thing = (floor, id, name, short, b, o = {}) => { const [x0, x1, y0, y1, z0, z1] = b, m = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]; const g = { id, name, tag: o.tag === undefined ? id : o.tag, short, floor, mode: 'p', minor: o.minor, words: o.words || '', spots: (o.spots || [id]).map((t, i) => Array.isArray(t) ? { tag: t[0], p: t[1] } : { tag: t, p: [m[0], y1, m[2]] }), pin: [m[0], y1 + .08, m[2]], box: [[x0, y0, z0], [x1, y1, z1]], hall: o.hall ? 2 : 0, see: [x0, x1].flatMap(x => [y0, y1 + (o.up || 0)].flatMap(y => [z0, z1].map(z => [x, y, z]))).concat(o.see || []), wide: [o.az || 58, o.el || 30], tall: [o.az || 58, o.el || 36] }; GROUPS.push(g); return g; };
+const cabinets = (x0, x1, y, h, z0, z1, n, face, m = 'board') => {      // a row of n cubicles with doors on one side. face: 1 or -1 along z, 2 or -2 along x
+  box('dark', x0 + .02, x1 - .02, y, y + .1, z0 + .02, z1 - .02, 0); box(m, x0, x1, y + .1, y + h, z0, z1, .012); const long = Math.abs(face) === 1, L = long ? x1 - x0 : z1 - z0, w = L / n;
+  for (let i = 0; i < n; i++) { const a = (long ? x0 : z0) + i * w + .02, b = a + w - .04, q = (u0, u1, v0, v1, t, k) => { if (long) { const z = face > 0 ? z1 : z0; box(k, u0, u1, v0, v1, Math.min(z, z + face * t), Math.max(z, z + face * t), .003); } else { const x = face > 0 ? x1 : x0, f = Math.sign(face); box(k, Math.min(x, x + f * t), Math.max(x, x + f * t), v0, v1, u0, u1, .003); } };
+    q(a, b, y + .14, y + h - .06, .018, m === 'board' ? 'boardDoor' : 'crahDoor'); q(a + w * .32, b - w * .32, y + h * .66, y + h * .76, .026, 'screen'); q(b - .07, b - .04, y + h * .42, y + h * .54, .04, 'zinc'); q(a + .05, a + .08, y + h * .84, y + h * .87, .028, 'led'); }
+};
+const panelBox = (x, y, z, face) => { const w = .35, d = .1; if (Math.abs(face) === 1) { box('board', x - w, x + w, y, y + 1.1, z - d, z + d, .01); box('boardDoor', x - w + .03, x + w - .03, y + .04, y + 1.06, face > 0 ? z + d : z - d - .015, face > 0 ? z + d + .015 : z - d, .003); } else { box('board', x - d, x + d, y, y + 1.1, z - w, z + w, .01); box('boardDoor', face > 0 ? x + d : x - d - .015, face > 0 ? x + d + .015 : x - d, y + .04, y + 1.06, z - w + .03, z + w - .03, .003); } };
+if (options.power) [-1, 1].forEach((q, i) => {
+  const s = 'AB'[i], f = i ? b : a, c = CH[i], of = id => GROUPS.find(g => g.id === id), side = az => i ? 180 - az : az, od = i ? 14.95 : -14.9, V3 = (i ? [396, 299, 202] : [737, 834, 931]).map(x => f(x, 71)), U = f(i ? 427 : 714, 312), P = PUMPS.slice(i * 2, i * 2 + 2).map(p => p[0]), z = i ? 11.39 : 11.31, z1 = c.z - LEN, B = i ? [23.11, 19.16] : [-23.27, -18.7];
+  thing(0, 'DB-WC-ODU-' + s, 'Panel', 'ODU-' + s, [od - .5, od + .5, .8, 2.2, 10.95, 11.25], { minor: 1, az: side(-58), el: 34, see: V3.flatMap(p => [[p[0] - .6, 0, p[2]], [p[0] + .6, 1.8, p[2]]]), words: 'It feeds the outdoor units of the VRF.' });
+  of('CH-WC-0' + (i + 1)).pw = { wide: [side(-60), 24], tall: [side(-66), 30], see: [...B.flatMap(x => [[x - .6, 0, z], [x + .6, 2.6, z]]), [c.x - 1.2, 3.6, z1], [c.x + 1.2, 3.6, z1], [c.x + 1.2, 3.6, z1 + 3], [c.x - 1.2, 3.6, z1 + 3]], spots: [{ tag: 'CH-WC-0' + (i + 1), p: [c.x, 3.2, z1 + .1] }], words: 'Two supplies, each with its own breaker on the roof. The bright one is in use, the dark one waits.' };
+  of('CHWP-WC-0' + (i + 1)).pw = { wide: [side(125), 34], tall: [side(125), 40], see: P.flatMap(p => [[p[0] - .5, 0, p[2]], [p[0] + q * 1.1, 2.6, p[2]]]), words: 'One pump runs, one waits. Each has its supply from another side.' };
+  of('PU-WC-0' + (i + 1)).pw = { see: [[U[0] - 1, .3, U[2] - 1], [U[0] + 1, 2.6, U[2] + .4]], words: 'One supply.' };
+});
+function boards() {
+  const y = FL + .02, B = (t, short, x0, x1, z0, z1, h, n, face, m, w) => { cabinets(x0, x1, y, h, z0, z1, n, face, m); thing(1, t, w, short, [x0, x1, y, y + h, z0, z1], { az: face > 0 ? 70 : -70, el: face > 0 ? 30 : 50, up: 1.1, spots: [[t, [(x0 + x1) / 2, y + h * .7, face > 0 ? z1 : z0]]] }); };
+  const T = { 'MDB-WC-': ['Main board', 10, 1, 'board'], 'USMDB-WC-IT-': ['UPS board for the racks', 6, 1, 'board'], 'USMDB-WC-ME-': ['UPS board for the cooling', 4, -1, 'board'], 'UPS-WC-ME-': ['UPS for the cooling', 1, 1, 'upsm'], 'UPS-WC-IT-': ['UPS for the racks', 3, 1, 'upsm'] };
+  for (const t in BOARDS) { const [x0, x1, z0, z1, h] = BOARDS[t], [w, n, f, m] = T[t.slice(0, -1)]; B(t, t.replace('-WC', ''), x0, x1, z0, z1, h, n, f, m, `${w} ${t.slice(-1)}`); }
+  for (const t in PANELS) { const [x, z, f] = PANELS[t]; panelBox(x, FL + .7, z, f); thing(1, t, 'Panel', t.replace('DB-WC-', '').replace('&', '&amp;'), [x - .4, x + .4, FL + .6, FL + 1.9, z - .4, z + .4], { az: { 1: 70, '-1': -70, 2: 20, '-2': 160 }[f], up: .9 }); }
+  for (const q of [-1, 1]) { const n = q < 0 ? 1 : 2, x = [q * TPRACK.x0, q * (TPRACK.x0 + TPRACK.n * TPRACK.w)].sort((a, b) => a - b), z0 = TPRACK.z - TPRACK.d / 2, z1 = TPRACK.z + TPRACK.d / 2, y1 = FL + 2;
+    thing(1, `TPR-${n}`, `3rd party room ${n}`, `Racks TPR ${n}`, [...x, FL, y1, z0, z1], { tag: '9 racks', az: q < 0 ? 62 : 118, el: 34, up: .7, spots: [[`GUI-TPR${n}-${'AB'[n - 1]}`, [q * 20.4, FL + 2.52, z0 - .03]], [`GUI-TPR${n}-${'BA'[n - 1]}`, [q * 18.2, FL + 2.52, z1 + .03]]], words: 'Every rack takes power from two busways, one on each side.' });
+    const g = GROUPS.find(k => k.id === `DATA-HALL-${n}`), r = v => q * (v + (q < 0 ? .18 : -.18)), o = v => q * (v - (q < 0 ? .18 : -.18)); g.pw = { words: '50 racks. Every rack takes power from two busbars, one from each side.', spots: [[`BD-WC-DH${n}-A`, [r(ROWAT[1]), FL + 2.7, 31]], [`BD-WC-DH${n}-B`, [o(ROWAT[1]), FL + 2.7, 33.4]]].map(([tag, p]) => ({ tag, p })) }; }
+}
+/* one more level: floor, low walls you can see through, room names, and what stands in the rooms */
+function sheetOf(lv, draw) {
+  const was = world, keep = bins; bins = {}; world = new THREE.Group(); world.visible = false; scene.add(world); levels[lv] = world;
+  const H = 1.5, wall = (x0, z0, x1, z1) => { const w = .08, a = Math.min(x0, x1) - w, b = Math.max(x0, x1) + w, c = Math.min(z0, z1) - w, d = Math.max(z0, z1) + w; box('curb', a, b, 0, .08, c, d, 0); box('glass', a, b, .08, H, c, d, 0); box('cap', a - .01, b + .01, H, H + .04, c - .01, d + .01, 0); }, room = (x0, z0, x1, z1) => { wall(x0, z0, x1, z0); wall(x0, z1, x1, z1); wall(x0, z0, x0, z1); wall(x1, z0, x1, z1); };
+  const say = (t, x, z, w, y = .012) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 8), new THREE.MeshBasicMaterial({ map: tex(1024, 128, g => { g.fillStyle = '#eaf1f6'; g.font = '700 84px "IBM Plex Sans",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 512, 68); }), transparent: true, opacity: .82, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 3; world.add(m); };
+  draw({ wall, room, say }); for (const k in bins) show(k, geo(bins[k])); hang(); bins = keep; world = was; addPins(lv);
+}
+const posts = (skip) => { for (const x of [-25, -16.9, -8.6, 0, 8.6, 16.9, 25]) for (const z of [10.96, 17.7, 23.4, 31.7, 37.5, 44.4]) if (!skip(x, z)) box('column', x - .3, x + .3, 0, 1.54, z - .3, z + .3, .01); };
+const oil = (...p) => pipe('fuel', p, .045, { seg: 10 });
+function groundFloor({ wall, room, say }) {
+  box('slab', -25.2, 25.2, -.2, 0, 10.6, 47.8, 0); wall(-25.1, 10.7, 25.1, 10.7); wall(-25.1, 44.6, 25.1, 44.6); wall(-25.1, 10.7, -25.1, 44.6); wall(25.1, 10.7, 25.1, 44.6); wall(-8.2, 10.7, -8.2, 27.4); wall(-25.1, 27.4, -8.2, 27.4); say('GENERATOR ROOM', -21.3, 20.9, 5.6); say('LOBBY AND OTHER ROOMS', 6, 30, 11); posts((x, z) => x > -24 && x < -9 && z < 26); room(-7.6, 17.6, 7.6, 23.6); say('STAIRS AND LIFTS', 0, 20.6, 7);
+  const gen = (s, z) => { const x0 = -19.9, x1 = -13.7, m = z + 1.17; box('dark', x0 + .4, x1, .05, .35, m - .55, m + .55, .02); box('dark', x0, x0 + .75, .3, 2.25, z, z + 2.34, .03); box('coil', x0 - .02, x0, .5, 2.05, z + .2, z + 2.14, 0); box('engine', x0 + 1, x0 + 3.7, .45, 1.45, m - .5, m + .5, .05); for (let i = 0; i < 6; i++) for (const q of [-.36, .36]) box('engine', x0 + 1.1 + i * .42, x0 + 1.42 + i * .42, 1.45, 1.75, m + q - .2, m + q + .2, .03);
+    cyl('zinc', [x0 + 2.3, 1.75, m], [x0 + 2.3, 3.1, m], .16, 18); cyl('zinc', [x0 + 2.3, 3.0, m], [x0 - 4.6, 3.0, m], .16, 18); cyl('genend', [x0 + 3.75, 1.0, m], [x0 + 5.2, 1.0, m], .55, 26); box('board', x0 + 5.25, x1, .35, 1.75, m - .5, m + .5, .02); box('screen', x1, x1 + .02, 1.2, 1.5, m - .25, m + .25, 0); thing(2, 'GEN-WC-' + s, 'Generator', 'Generator ' + s, [x0, x1, 0, 2.25, z, z + 2.34], { spots: [['GEN-WC-' + s, [x1, 1.5, m]]] }); };
+  gen('A', 14.07); gen('B', 22.7);
+  const day = (s, x0, x1, z0, z1, gz) => { const a = (x0 + x1) / 2, c = (z0 + z1) / 2; box('conc', x0, x1, 0, .12, z0, z1, .01); for (const x of [a - .45, a + .45]) for (const z of [c - .45, c + .45]) box('steel', x - .04, x + .04, .12, .5, z - .04, z + .04, 0); box('fueltank', a - .5, a + .5, .5, 1.6, c - .5, c + .5, .02); cyl('zinc', [a, 1.6, c], [a, 2.4, c], .03, 10); oil([a + .3, 1.6, c], [a + .3, 2.05, c], [a + .3, 2.05, gz], [a + .3, 1.2, gz]); thing(2, 'FUT-WC-02' + s, 'Day tank', 'Day tank ' + s, [x0, x1, 0, 1.7, z0, z1], { spots: [['FUT-WC-02' + s, [a, 1.6, c]]] }); };
+  day('A', -18.4, -16.7, 17.5, 19.2, 15.7); day('B', -18.6, -16.8, 25.3, 27.0, 24.4);
+  const G = (t, short, x0, x1, z0, z1) => { cabinets(x0, x1, 0, 2.2, z0, z1, 4, -2); thing(2, t, 'Generator board', short, [x0, x1, 0, 2.2, z0, z1], { az: 155, spots: [[t, [x0, 1.6, (z0 + z1) / 2]]] }); }; G('GMDB-WC-A', 'GMDB-A', -9.6, -8.35, 14.3, 17.7); G('GMDB-WC-B', 'GMDB-B', -9.6, -8.35, 20.7, 24.0);
+  panelBox(-14.3, .8, 10.95, 1); thing(2, 'DB-WC-AUX-B', 'Panel', 'AUX-B', [-14.7, -13.9, .7, 2, 10.8, 11.2]); panelBox(-8.45, .8, 18.9, -2); thing(2, 'DB-WC-AUX-A', 'Panel', 'AUX-A', [-8.7, -8.3, .7, 2, 18.5, 19.3]);
+}
+function basement({ wall, room, say }) {
+  box('slab', -25.2, 25.2, -.2, 0, 4.6, 48.6, 0); wall(-25.1, 4.7, 25.1, 4.7); wall(-25.1, 48.5, 25.1, 48.5); wall(-25.1, 4.7, -25.1, 48.5); wall(25.1, 4.7, 25.1, 48.5); say('CAR PARK', 0, 34.5, 7); posts((x, z) => (z > 17 && z < 24 && Math.abs(x) > 10 && Math.abs(x) < 18) || z > 44 && x < 7); room(-7.6, 17.6, 7.6, 23.6); say('STAIRS AND LIFTS', 0, 20.6, 7); for (const [z0, z1] of [[25.5, 30.5], [38, 43]]) for (let x = -23.5; x < 24; x += 2.6) box('massline', x - .04, x + .04, 0, .012, z0, z1, 0);
+  room(-25.1, 4.7, -19.9, 10.9); say('FUEL PUMP ROOM', -22.5, 12.0, 4.8);
+  const pumps = [['FU-SP-01A', 6.4], ['FU-SP-02A', 7.2], ['FU-SP-01B', 8.3], ['FU-SP-02B', 9.1]]; for (const [t, z] of pumps) { box('conc', -23.2, -21.6, 0, .2, z - .25, z + .25, .01); cyl('dark', [-22.3, .5, z], [-21.7, .5, z], .16, 18); cyl('redbox', [-22.9, .5, z], [-22.35, .5, z], .13, 18); oil([-22.75, .55, z], [-22.75, 1.25, z], [-24.6, 1.25, z]); oil([-22.55, .55, z], [-22.55, 1.0, z], [-20.7, 1.0, z]); thing(3, t, 'Fuel pump', t.replace('FU-SP-', 'Pump '), [-23.2, -21.6, 0, .75, z - .3, z + .3], { spots: [[t, [-22.0, .68, z]]] }); }
+  for (const [z0, z1] of [[6.4, 7.2], [8.3, 9.1]]) { oil([-24.6, 1.25, z0], [-24.6, 1.25, z1]); oil([-20.7, 1.0, z0], [-20.7, 1.0, z1]); }
+  for (const [s, z] of [['A', 9.65], ['B', 10.4]]) { panelBox(-20.05, .8, z, -2); thing(3, `FPCP-WC-${s}-01`, 'Fuel control panel', 'Fuel panel ' + s, [-20.4, -19.9, .7, 2, z - .35, z + .35]); }
+  const bat = (s, x0, x1) => { room(x0, 17.4, x1, 23.1); say('BATTERY ROOM ' + s, (x0 + x1) / 2, 24.1, 4.6); const rack = (x, z0, n) => { for (let i = 0; i < n; i++) cabinets(x - .3, x + .3, 0, 1.9, z0 + i * .66, z0 + i * .66 + .62, 1, x < (x0 + x1) / 2 ? 2 : -2, 'battery'); }; rack(x0 + .5, 19.3, 2); rack(x0 + .5, 20.9, 3); rack(x1 - .5, 19.6, 5); thing(3, 'GAS-BAT-' + s, 'Battery Room ' + s, 'Batteries ' + s, [x0, x1, 0, 1.9, 17.4, 23.1], { tag: '', hall: 1, words: 'Eight battery cabinets for the racks and two for the cooling: about 10 minutes at full load. The room has its own gas system.', spots: [['UPS-WC-IT-' + s, [x1 - .5, 1.9, 21.2]], ['UPS-WC-ME-' + s, [x0 + .5, 1.9, 19.95]], ['GAS-BAT-' + s, [(x0 + x1) / 2, 1.2, 17.6]]] }); }; bat('A', -15.5, -11.1); bat('B', 12.6, 17.0);
+  for (const [a, b] of [[-24.6, -17.9], [-17.9, -7.05], [-7.05, -2.7], [-2.7, 1.55], [1.55, 6.9]]) room(a, 44.2, b, 48.5); say('MV SWITCHGEAR', -12.5, 43.4, 5); say('TRANSFORMERS', -.2, 43.4, 5); cabinets(-15.6, -9.4, 0, 2.1, 46.2, 47.6, 8, -1);
+  for (const [s, x] of [['A', -4.7], ['B', -.45], ['', 4.6]]) { box('conc', x - .85, x + .85, 0, .1, 45.3, 47.5, .01); for (const z of [45.75, 46.4, 47.05]) { cyl('trafo', [x, .35, z], [x, 1.65, z], .29, 22); box('dark', x - .16, x + .16, .1, 1.95, z - .1, z + .1, .01); } box('dark', x - .16, x + .16, .15, .4, 45.45, 47.35, .01); box('dark', x - .16, x + .16, 1.7, 1.95, 45.45, 47.35, .01); if (s) thing(3, 'TX-WC-' + s, 'Transformer', 'Transformer ' + s, [x - .85, x + .85, 0, 2, 45.3, 47.5], { spots: [['TX-WC-' + s, [x, 1.95, 46.4]]] }); }
+}
+function outside({ say }) {
+  const px0 = 32.9, px1 = 40.2, pz0 = 22.4, pz1 = 29.1; for (const [a, b, c, d, m] of [[-34, px0, 0, 56, 'pave'], [px1, 46, 0, 56, 'ground'], [px0, px1, 0, pz0, 'ground'], [px0, px1, pz1, 56, 'ground']]) box(m, a, b, -.25, 0, c, d, 0);
+  box('pit', px0, px1, -3.1, -2.9, pz0, pz1, 0); box('pit', px0 - .15, px0, -2.9, 0, pz0, pz1, 0); box('pit', px1, px1 + .15, -2.9, 0, pz0, pz1, 0); box('pit', px0, px1, -2.9, 0, pz0 - .15, pz0, 0); box('pit', px0, px1, -2.9, 0, pz1, pz1 + .15, 0); box('pit', px0, px1, -2.9, -.6, 25.65, 25.85, 0);
+  /* the building as a see-through block, floor by floor */
+  const L = [[-25.2, 25.2, 10.6, 44.6, 0, 4.3], [-25.2, 25.2, 9.55, 44.45, 4.5, 8.8]]; for (const [a, b, c, d, y0, y1] of L) { box('mass', a, b, y0, y1, c, d, 0); for (const y of [y0, y1]) for (const q of [[a, b, c - .05, c + .05], [a, b, d - .05, d + .05], [a - .05, a + .05, c, d], [b - .05, b + .05, c, d]]) box('massline', q[0], q[1], y, y + .1, q[2], q[3], 0); }
+  for (const x of [-20.75, 20.8]) { box('panel', x - 1.17, x + 1.17, 9.8, 11.4, 12.8, 26, .02); cyl('white', [x, 10.9, 33.4], [x, 10.9, 41.1], 1.05, 26); } box('mass', -16.5, 16.5, 8.9, 12.2, 17.3, 27.5, 0);
+  for (const [s, z] of [['A', 24.1], ['B', 27.4]]) { const y = -1.75; cyl('fueltank', [34.9, y, z], [38.3, y, z], .775, 34); for (const x of [35.8, 37.4]) { cyl('zinc', [x, y + .74, z], [x, y + 1.0, z], .4, 24); cyl('dark', [x, y + 1.0, z], [x, y + 1.05, z], .43, 24); } for (const x of [35.3, 37.9]) box('conc', x - .15, x + .15, -2.9, y - .55, z - .7, z + .7, .02);
+    cyl('zinc', [38.1, y + .7, z], [38.1, 2.4, z], .03, 10); cyl('zinc', [38.1, 2.4, z], [38.1, 2.55, z], .09, 12); const q = s === 'A' ? 0 : .5; oil([37.4, y + 1.05, z], [37.4, -.35, z], [33.4 + q, -.35, z], [33.4 + q, .12, z], [33.4 + q, .12, 3.2 + q], [-22 + q, .12, 3.2 + q], [-22 + q, .12, 9.4]);
+    thing(4, 'FUT-WC-01' + s, 'Underground fuel tank', 'Fuel tank ' + s, [34.9, 38.3, -2.6, -.7, z - .8, z + .8], { spots: [['FUT-WC-01' + s, [36.6, y + .8, z]]], el: 58, words: '6 m³ under the ground. The generator of this side runs at least 12 hours on it.' }); }
+  box('board', 41.4, 42.2, 0, 1.2, 25, 26.6, .02); say('FUEL TANKS', 36.5, 30.6, 6); say('FUEL LINES TO THE PUMP ROOM', 6, 1.6, 12);
+}
+const LEVELS = [['', '', ''], ['first-floor', 'First floor', 'Blue air is cold: it runs under the floor to the cold aisles. Orange air is hot: it goes back to the cooling units.'], ['ground-floor', 'Ground floor', 'Two generators, each with its own day tank and its own board.'], ['basement', 'Basement', 'Transformers, batteries and the fuel pumps.'], ['outside', 'Outside', 'Two fuel tanks under the ground, one for each generator. The building is shown see-through.']];
+const openLevel = lv => { if (lv === 1) openFloor(); else if (lv > 1 && !levels[lv]) sheetOf(lv, [0, 0, groundFloor, basement, outside][lv]); wire(lv); };
+/* Cables and busbars of one level, drawn when the Power picture is first shown there. One mesh each, so each one can show its own state. */
+const WIRES = [], wireDone = new Set(), breaker = new Map((options.cables || []).map(c => [c[0] + '>' + c[1], c[4] || '']));
+const duct = (m, p, r, v) => { for (let i = 1; i < p.length; i++) {      // busbar trunking: a square box round its centre line
+  const d = add(p[i], p[i - 1], -1), L = Math.hypot(...d), u = unit(d), [A, B] = basis(u), h = r * .72, a = add(p[i - 1], u, i > 1 ? -h : 0), e = add(p[i], u, i < p.length - 1 ? h : 0), c = [[h, h], [-h, h], [-h, -h], [h, -h]].map(([x, y]) => add(mul(A, x), B, y));
+  c.forEach((q, k) => { const w = c[(k + 1) % 4]; quad(m, add(a, q), add(a, w), add(e, w), add(e, q), unit(add(q, w)), [[0, v], [1, v], [1, v + L], [0, v + L]]); }); for (const [P, k] of [[a, -1], [e, 1]]) quad(m, ...c.map(q => add(P, q)), mul(u, k), [[0, v], [0, v], [0, v], [0, v]]); v += L; } };
+function wire(lv) {
+  if (mode !== 'p' || lv > 3 || !levels[lv] || wireDone.has(lv)) return; wireDone.add(lv); const boxOf = t => GROUPS.find(g => g.id === t).box, was = world, keep = bins; world = levels[lv];
+  cableWays(options.cables, boxOf, lv).forEach((w, n) => {
+    bins = {}; let v = n * .77; for (const p of w.parts) { if (w.bar) duct('w', p, w.r, v); else { const l = Math.min(...p.slice(1).map((q, i) => Math.hypot(...add(q, p[i], -1)))); pipe('w', route(p, Math.min(.11, l * .48), 2), w.r, { seg: 6, v0: v }); } }
+    for (const [p, d] of w.ends) if (d) turn('w', [p[0], p[1] - d * .02, p[2]], [0, d, 0], [[0, 0], [0, .17], [.38, .001]], 12); for (const p of w.drops) { pipe('w', p, .014, { seg: 4, v0: v }); const q = p[0]; box('w', q[0] - .05, q[0] + .05, q[1] - .02, q[1] + .06, q[2] - .07, q[2] + .07, 0); }      // the tap-off box of a rack and its lead
+    const k = w.parts[0], a = k[k.length - 2], e = k[k.length - 1], mesh = new THREE.Mesh(geo(bins.w), mats['on' + 'AB'[+(w.side > 0)]]); mesh.matrixAutoUpdate = false; into('p').add(mesh); WIRES.push({ ...w, mesh, dot: w.dot || mul(add(a, e), .5), q: breaker.get(w.from + '>' + w.to) || (/^MDB/.test(w.from) && /^MDB/.test(w.to) ? 'Q8' : '') });
+  }); bins = keep; world = was;
+}
+function current() { for (const w of WIRES) { const st = now && now.wire ? now.wire(w.from, w.to) : 'on'; w.mesh.material = st === 'dead' ? mats.dead : mats[st + 'AB'[+(w.side > 0)]]; } }      // which cables carry power now
+function pickWires() { const own = focus ? new Set(ownSpots(focus).map(k => k.tag)) : null; for (const w of WIRES) w.mesh.visible = !own || own.has(w.from) || own.has(w.to); }      // close to a machine only its own cables are shown
+const ownTag = t => !/-(RF|1F)-\d-/.test(t), ownSpots = g => (mode === 'p' && g.pw && g.pw.spots || g.spots).filter(k => ownTag(k.tag));
+/* the labels of a close-up. Power: the machine itself, and each supply with its breaker number */
+const spotsOf = g => mode === 'c' ? g.spots : (own => [...own, ...WIRES.filter(w => w.floor === level && !/^Batt/.test(w.from) && own.some(k => k.tag === w.to)).map(w => ({ tag: w.from, p: w.dot, feed: w.q })), ...WIRES.filter(w => w.floor === level && /^MDB/.test(w.to) && own.some(k => k.tag === w.from)).map(w => ({ tag: w.to, p: mul(add(w.parts[0][0], w.parts[0][1]), .5), feed: w.q }))])(ownSpots(g));
 /* air in the data halls: the same smoke as over the chillers, wide and thin, no lines.
    puffs = soft columns [o base, r radius below and above, h height, st stretch along the row, lean sideways at the top, hot, a strength, dir 1 up or -1 drawn down]
    drifts = wide veils [fn(s, v) -> [point, strength], along and across in metres, hot]. s runs with the air, v from one side to the other. */
@@ -921,7 +1114,7 @@ function breeze(puffs, drifts) {
           p+=S*.13*sin(h*4.-t*1.1+id*2.)*h+U*.09*sin(h*5.-t*1.4+id)*h; vec4 v=viewMatrix*vec4(o+p,1.); e=abs(dot(normalize(mat3(viewMatrix)*N),normalize(-v.xyz)));
           float up=o.y+p.y-${FL.toFixed(3)}; float over=b*smoothstep(.15,.75,p.x*kind.w); pale=max(max(over*.78,b*.70*smoothstep(.30,1.15,-p.x*kind.w)),step(ln.w,0.)*.66); a=ln.z*(1.-.28*pale)*mix(1.,smoothstep(1.98,2.62,up),b*smoothstep(.22,.46,p.x*kind.w))*mix(1.,.34+.66*smoothstep(1.1,2.3,up),b); w=vec2(uv.x*(1.+sz.w)+id*.13,h*.29*kind.z-t*.27*ln.w+id*.21); gl_Position=projectionMatrix*v; }`,
       fragmentShader: `uniform sampler2D n; uniform float k; varying vec2 w; varying float h,e,q,a,f,pale; ${look}
-        void main(){ float b=smoothstep(0.,.2,h)*pow(max(0.,1.-h),f)*pow(max(e,0.),1.8)*a*k*1.7; if(b<.012) discard; float s=wisp(n,w); b*=.17+.40*smoothstep(.30,.78,s); gl_FragColor=vec4(tone(q,clamp(s*.55+h*.25-.10+pale*.62,0.,1.)),min(b,.5)); }` })); m.frustumCulled = false; m.renderOrder = 7; world.add(m);
+        void main(){ float b=smoothstep(0.,.2,h)*pow(max(0.,1.-h),f)*pow(max(e,0.),1.8)*a*k*1.7; if(b<.012) discard; float s=wisp(n,w); b*=.17+.40*smoothstep(.30,.78,s); gl_FragColor=vec4(tone(q,clamp(s*.55+h*.25-.10+pale*.62,0.,1.)),min(b,.5)); }` })); m.frustumCulled = false; m.renderOrder = 7; into('c').add(m);
   }
   const pos = [], nor = [], dat = [], tint = [], idx = [], N = 26, M = 22;
   for (const [i, d] of drifts.entries()) {
@@ -935,7 +1128,7 @@ function breeze(puffs, drifts) {
       void main(){ q=tint.x; a=tint.y; vec3 p=position; p.y+=tint.x*.10*sin(dat.y*1.1-t*1.1+dat.x*.7+tint.z*9.); vec4 v=modelViewMatrix*vec4(p,1.); e=abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));
         ed=smoothstep(0.,.10,dat.z)*(1.-smoothstep(.86,1.,dat.z))*smoothstep(0.,.07,dat.w)*(1.-smoothstep(.93,1.,dat.w)); w=vec2(dat.x*.42+tint.z,dat.y*.21-t*.26+tint.z*2.3+.05*sin(dat.x*1.9+t*.4)); gl_Position=projectionMatrix*v; }`,
     fragmentShader: `uniform sampler2D n; uniform float k; varying vec2 w; varying float e,q,a,ed; ${look}
-      void main(){ float b=ed*a*pow(e,.7)*k; if(b<.015) discard; float s=wisp(n,w); gl_FragColor=vec4(tone(q,s*.7),min(b*(.10+.46*smoothstep(.34,.80,s)),.5)); }` })); m.frustumCulled = false; m.renderOrder = 6; world.add(m);
+      void main(){ float b=ed*a*pow(e,.7)*k; if(b<.015) discard; float s=wisp(n,w); gl_FragColor=vec4(tone(q,s*.7),min(b*(.10+.46*smoothstep(.34,.80,s)),.5)); }` })); m.frustumCulled = false; m.renderOrder = 6; into('c').add(m);
 }
 const UP1 = [0, 1, 0];
 
@@ -943,51 +1136,56 @@ const UP1 = [0, 1, 0];
 const D2R = Math.PI / 180, V = p => new THREE.Vector3(...p), view0 = () => ({ az: 0, el: 0, d: 20, t: new THREE.Vector3() });
 const cam = view0(), home = view0(), near = view0(), q = c => root.querySelector(c), headBox = q('.nh-head'), title = headBox.querySelector('h1'), words = headBox.querySelector('p'), note = q('.nh-foot p'), backBtn = q('.nh-back'), first = [title.textContent, words.textContent, note.textContent];
 let focus = null, trial = false, picks = [];                  // the group in close-up, null for the whole roof; the impact check and what is closed in it
-const frames = [[[-25.7, 1, 9.6], [25.75, 1, 9.6], [-25.7, 0, 45.5], [25.75, 0, 45.5], [-20.7, 5.4, 13], [20.8, 5.4, 13]].map(V), [[-25.2, .3, 9.5], [25.2, .3, 9.5], [-25.2, .3, 44.5], [25.2, .3, 44.5]].map(V)], on = g => (g.floor || 0) === level;
+const frames = [[[-25.7, 1, 9.6], [25.75, 1, 9.6], [-25.7, 0, 45.5], [25.75, 0, 45.5], [-20.7, 5.4, 13], [20.8, 5.4, 13]].map(V), [[-25.2, .3, 9.5], [25.2, .3, 9.5], [-25.2, .3, 44.5], [25.2, .3, 44.5]].map(V), [[-25.2, 0, 10.6], [-3, 0, 10.6], [-25.2, 0, 34], [-3, 0, 32], [-20, 3, 14]].map(V), [[-25.2, 0, 4.6], [25.2, 0, 4.6], [-34, 0, 53], [25.2, 0, 48.6]].map(V), [[-25, 0, 8], [42, 0, 14], [-25, 0, 46], [42, 0, 40], [-25, 11, 12], [25, 11, 12]].map(V)], on = g => (g.floor || 0) === level && (!g.mode || g.mode === mode);
 
 /* names on the whole roof: pins with a stem of fixed height on screen */
 const labelBox = q('.nh-labels'), PIN = { 'Chiller': ['#ffc24b', 58], 'Pumps': ['#ff7a6b', 22], 'Cold water tank': ['#dfe6ec', 26] };
 const makePins = L => [...L].sort((a, b) => (a.minor || 0) - (b.minor || 0) || b.pin[2] - a.pin[2]).map(g => {
-  const n = document.createElement('a'), [c, h] = g.floor ? [g.hall ? '#9fd3ff' : '#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b>${options.check && g.id.startsWith('TES') ? '<b class="st">charging</b>' : ''}<em>${g.id.startsWith('CHWP') ? 'both stopped' : /^(CH|TES)/.test(g.id) ? 'stopped' : 'out'}</em></span>`; n.setAttribute('aria-label', g.hall ? `${g.name}: show it close` : `${g.name} ${g.tag}: show its tags`);
+  const n = document.createElement('a'), [c, h] = g.floor ? [g.hall ? '#9fd3ff' : /^(DB|FPCP)-/.test(g.id) ? '#dfe6ec' : /^(MDB|USMDB|UPS|GMDB|GEN|TX)-/.test(g.id) ? '#ff9d5c' : '#ffc24b', 16] : PIN[g.name] || ['#9fd3ff', 20]; n.className = 'nh-lb' + (g.minor ? ' minor' : '') + (g.floor ? ' unit' : ''); n.href = '#'; n.draggable = false; n.style.setProperty('--c', c); n.innerHTML = g.floor ? `<i></i><span>${g.short}</span>` : `<i></i><span>${g.name}<b>${g.tag}</b>${options.check && g.id.startsWith('TES') ? '<b class="st">charging</b>' : ''}<em>${g.id.startsWith('CHWP') ? 'both stopped' : /^(CH|TES)/.test(g.id) ? 'stopped' : /^DB/.test(g.id) ? 'no power' : 'out'}</em></span>`; n.setAttribute('aria-label', g.hall ? `${g.name}: show it close` : `${g.name} ${g.tag}: show its tags`);
   n.addEventListener('click', ev => { ev.preventDefault(); go(g.at || g); if (!ev.detail) backBtn.focus({ preventScroll: true }); }); labelBox.append(n); return { g, h, n, v: V(g.pin) };
-}), LINKED = { id: 'LINK', name: 'Roof link', tag: '', minor: 1, pin: [0, OVER + .25, a(718, 911)[2]], at: GROUPS.find(g => g.id === 'PIPES-A') }, pins = makePins(options.check ? [...GROUPS, LINKED] : GROUPS), linkPin = pins.find(p => p.g === LINKED);
+}), LINKED = { id: 'LINK', name: 'Roof link', tag: '', minor: 1, mode: 'c', pin: [0, OVER + .25, a(718, 911)[2]], at: GROUPS.find(g => g.id === 'PIPES-A') }, pins = makePins(options.check ? [...GROUPS, LINKED] : GROUPS), linkPin = pins.find(p => p.g === LINKED);
 
 /* tags in the close-up: a dot on the part, a line and a label. On a phone: numbers in the picture and a list under it. */
 const NS = 'http://www.w3.org/2000/svg', svg = (t, o = {}) => { const e = document.createElementNS(NS, t); for (const k in o) e.setAttribute(k, o[k]); return e; };
 const wires = svg('svg', { class: 'nh-wires', 'aria-hidden': 'true' }), wireA = svg('path', { class: 'a' }), wireB = svg('path'), dots = svg('g'), tagBox = document.createElement('div'); tagBox.className = 'nh-tags'; wires.append(wireA, wireB, dots); labelBox.append(wires, tagBox);
 let rows = [], plan = null, seenKey = '';
-function dress() {                                            // words, buttons and labels for the group in close-up, or for the whole roof
-  root.classList.toggle('in', !!focus); tagBox.textContent = ''; dots.textContent = ''; rows = []; seenKey = '';
+function dress() {                                            // words, buttons and labels for the group in close-up, or for the whole level
+  root.classList.toggle('in', !!focus); tagBox.textContent = ''; dots.textContent = ''; rows = []; seenKey = ''; const pw = mode === 'p';
   backBtn.hidden = !focus && !touched; backBtn.textContent = focus ? level ? 'Whole floor' : 'Whole roof' : 'Reset view'; for (const p of pins) p.n.hidden = !on(p.g);
-  for (const [i, b] of tabs.entries()) b.setAttribute('aria-pressed', i === level);
-  tell(); if (!focus && trial) { title.textContent = 'Impact check'; words.textContent = ''; root.classList.remove('list', 'tight', 'tiny'); return; }
-  if (!focus) { [title.textContent, words.textContent, note.textContent] = level ? ['First floor cooling', 'Blue air is cold: it runs under the floor to the cold aisles. Orange air is hot: it goes back to the cooling units.', first[2]] : first; root.classList.remove('list', 'tight', 'tiny'); return; }
-  const own = t => /^(CH|CHWP|TES|AS|PU|CD|CRAH)-WC-/.test(t), rest = focus.spots.filter(k => !own(k.tag)), only = rest.every(k => /^(IV|MV|MTWV|CV|FTV)-/.test(k.tag));
-  title.innerHTML = `${focus.name} <span>${focus.tag}</span>`; words.textContent = focus.hall ? '50 racks, two cold aisles. Blue: cold air, about 24 °C. Orange: hot air, about 36 °C.' : `${focus.tag[0].toUpperCase() + focus.tag.slice(1)}: ${rest.length} valves${only ? '' : ' and sensors'}. Tap a tag to open its page.`; if (!trial) note.textContent = focus.hall ? 'Illustration: air paths and aisle doors are assumed.' : 'Illustration, not live readings.'; else words.textContent = focus.hall ? 'Tap a cooling unit to stop it.' : focus.id.startsWith('PIPES') ? 'Tap a valve to close it.' : 'Tap a valve to close it, or the machine to stop it.';
-  rows = focus.spots.filter(k => !trial || /^IV-|-WC-/.test(k.tag)).map(k => {      // the impact check works with hand valves and machines
-    const n = document.createElement(trial ? 'button' : 'a'), c = svg('circle', { r: 4.5 }), x = svg('text', { 'text-anchor': 'middle', dy: '.35em' }); n.className = 'nh-tag' + (own(k.tag) ? ' own' : ''); n.draggable = false;
+  for (const [i, b] of tabs.entries()) { b.setAttribute('aria-pressed', i === level); b.hidden = !pw && i > 1; } modes.forEach((b, i) => b.setAttribute('aria-pressed', (i === 1) === pw)); if (sldBtn) { sldBtn.hidden = !pw; sldBtn.href = '#power' + (focus && options.power && /^(MDB|USMDB|UPS|GMDB|DB|CH|CRAH|PU|TX|GEN)-/.test(focus.id) ? '-' + focus.id : ''); }
+  pickWires(); tell(); if (!focus && trial) { title.textContent = 'Impact check'; words.textContent = ''; root.classList.remove('list', 'tight', 'tiny'); return; }
+  if (!focus) { [title.textContent, words.textContent, note.textContent] = pw ? [level ? LEVELS[level][1] : first[0], POWERED[level], level < 4 ? 'The way of the cables is simplified. An arrow leads to another level. Illustration, not live readings.' : 'Illustration, not live readings.'] : level ? [LEVELS[level][1], LEVELS[level][2], first[2]] : first; root.classList.remove('list', 'tight', 'tiny'); return; }
+  const list = spotsOf(focus), rest = list.filter(k => !ownTag(k.tag)), only = rest.every(k => /^(IV|MV|MTWV|CV|FTV)-/.test(k.tag)), cables = pw && WIRES.filter(w => w.floor === level), mine = new Set(ownSpots(focus).map(k => k.tag)), cin = pw && cables.filter(w => mine.has(w.to)).length, cout = pw && cables.filter(w => mine.has(w.from)).length;
+  title.innerHTML = `${focus.name} <span>${focus.tag}</span>`; words.textContent = pw ? focus.pw && focus.pw.words || focus.words || options.about && options.about(focus.id) || (cout ? `${[cin && `${cin} cable${cin > 1 ? 's' : ''} in`, `${cout} out`].filter(Boolean).join(', ')}.` : cin > 1 ? 'Two supplies, one from each side.' : cin ? 'One supply.' : '') : focus.words ? focus.words : focus.hall ? '50 racks, two cold aisles. Blue: cold air, about 24 °C. Orange: hot air, about 36 °C.' : `${focus.tag[0].toUpperCase() + focus.tag.slice(1)}: ${rest.length ? `${rest.length} valves${only ? '' : ' and sensors'}. ` : ''}Tap a tag to open its page.`;
+  if (!trial) note.textContent = !pw && focus.hall === 1 ? 'Illustration: air paths and aisle doors are assumed.' : 'Illustration, not live readings.'; else words.textContent = pw ? 'Tap a label to switch it off.' : focus.hall ? 'Tap a cooling unit to stop it.' : focus.id.startsWith('PIPES') ? 'Tap a valve to close it.' : 'Tap a valve to close it, or the machine to stop it.';
+  rows = list.filter(k => !trial || /^IV-|-WC-|^GUI-/.test(k.tag)).map(k => {      // the impact check works with hand valves, boards and machines
+    const n = document.createElement(trial ? 'button' : 'a'), c = svg('circle', { r: 4.5 }), x = svg('text', { 'text-anchor': 'middle', dy: '.35em' }), own = ownTag(k.tag) && !('feed' in k); n.className = 'nh-tag' + (own ? ' own' : ''); n.draggable = false;
     if (trial) { n.type = 'button'; n.addEventListener('click', () => act(k.tag)); } else { n.href = options.page ? options.page(k.tag) : '#' + k.tag; if (options.blank) { n.target = '_blank'; n.rel = 'noopener'; } }
-    n.innerHTML = `<i></i><small>${NAMES[k.tag.split('-')[0]]}</small><b>${k.tag}</b>`; tagBox.append(n); dots.append(c, x); const r = { tag: k.tag, n, c, nt: x, v: V(k.p), own: own(k.tag) };
+    n.innerHTML = `<i></i><small>${'feed' in k ? /^MDB/.test(k.tag) && /^MDB/.test(focus.id) ? 'Tie to' : 'Fed by' : kindName(k.tag)}</small><b>${k.feed ? k.feed + ', ' : ''}${k.tag}</b>`; tagBox.append(n); dots.append(c, x); const r = { tag: k.tag, n, c, nt: x, v: V(k.p), own };
     for (const [e, on] of [['mouseenter', 1], ['mouseleave', 0], ['focus', 1], ['blur', 0]]) n.addEventListener(e, () => hot(on ? r : null)); return r;
   });
   if (trial) mark();
 }
+const kindName = t => NAMES[t.split('-')[0]] || MORE[t.split('-')[0]] || '', POWERED = ['Every chiller has two supplies: orange from side A, violet from side B.', 'Orange cables are side A, violet cables are side B. Every rack takes both.', ...LEVELS.slice(2).map(l => l[2])];
 function hot(r) { for (const k of rows) { k.n.classList.toggle('hot', k === r); k.c.classList.toggle('hot', k === r); } }
 
 const ABOVE = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)');
-let W = 0, H = 0, sized = '', lid = 0;                                     // lid: labels stay below this line while the title is showing
+let W = 0, H = 0, sized = '', lid = 0, keepOff = null;                                     // lid: labels stay below this line while the title is showing
 const dirOf = (az, el) => new THREE.Vector3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)), axes = (az, el) => { const d = dirOf(az, el), r = new THREE.Vector3(d.z, 0, -d.x).normalize(); return [d, r, new THREE.Vector3().crossVectors(d, r)]; };
+const north = () => mode === 'p' && !level;                   // the breakers and cables of the roof are on its north side
+const frameNo = () => level + (trial ? 10 : 0) + (mode === 'p' ? 20 : 0);
 function layout() {
   W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
   if (sized !== W + 'x' + H + '@' + ratio) { sized = W + 'x' + H + '@' + ratio; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); }
   const a = W / H, tall = a < .8; camera.aspect = a; camera.fov = tall ? 34 : 25; camera.updateProjectionMatrix();
   if (focus) { root.classList.toggle('list', W < 620); root.classList.remove('tight', 'tiny'); }
-  if (trial) root.style.setProperty('--foot', q('.nh-foot').offsetHeight + 'px');
+  root.style.setProperty('--foot', q('.nh-foot').offsetHeight + 'px'); keepOff = null;
   const at = root.getBoundingClientRect(), rel = c => { const r = q(c).getBoundingClientRect(); return { top: r.top - at.top, bottom: r.bottom - at.top, right: r.right - at.left }; }, head = rel('.nh-head'), foot = rel('.nh-foot'), over = ABOVE.matches;      // over: the words stand above the picture, not beside it
-  if (!focus || home.d === 20 || home.of !== level + (trial ? 2 : 0)) whole(tall, head, foot, over); if (focus) { shelve(head, foot, over); closeUp(); }
+  if (!over && !focus && !trial) { const m = rel('.nh-mode'), l = rel('.nh-level'); keepOff = { l: 0, r: Math.max(m.right, l.right) + 4, t: (options.power ? m : l).top - 6, b: H }; }
+  if (!focus || home.d === 20 || home.of !== frameNo()) whole(tall, head, foot, over); if (focus) { shelve(head, foot, over); closeUp(); }
 }
 function whole(tall, head, foot, over) {                      // the whole roof beside the title and the buttons
-  const a = W / H; home.of = level + (trial ? 2 : 0); home.az = (tall && trial ? 80 : level ? tall ? 0 : 64 : tall ? 14 : 66) * D2R; home.el = (tall && trial ? 52 : level ? tall ? 60 : 46 : tall ? 46 : 36) * D2R;      // on a phone the check leaves a low window: the long side lies across it lid = over ? head.bottom - 2 : -2;
+  const a = W / H; home.of = frameNo(); home.az = (north() ? tall ? -154 : -118 : tall && trial ? 80 : level ? tall ? 0 : 64 : tall ? 14 : 66) * D2R; home.el = (tall && trial ? 52 : level ? tall ? 60 : 46 : tall ? 46 : north() ? 40 : 36) * D2R; lid = over ? head.bottom - 2 : -2;      // on a phone the check leaves a low window: the long side lies across it
   const side = trial && !over, x1 = tall ? .97 : .94, x0 = side ? 2 * (head.right + 24) / W - 1 : -x1; let y1 = over ? 1 - 2 * (head.bottom + 14) / H : .95, y0 = over ? -1 + 2 * (H - foot.top + 12) / H : -.92;
   const least = trial ? .8 : 1.05; if (y1 - y0 < least) { y1 = Math.min(.95, Math.max(y1, y0 + least)); y0 = y1 - least; }   // very short windows: let the picture run under the words
   const mine = pins.filter(p => on(p.g)); for (const p of mine) { p.minor = p.g.minor && !(trial && /^PIPES/.test(p.g.id)) && !(p === linkPin && !over) || trial && over && /^TES/.test(p.g.id) && !p.n.classList.contains('dead'); p.n.classList.toggle('minor', !!p.minor); p.n.classList.remove('bare'); p.stem = Math.round(p.h * (over ? .8 : 1) * Math.min(1, H / 700)); p.now = 0; p.w = p.n.lastChild.offsetWidth; }
@@ -1013,11 +1211,11 @@ function shelve(head, foot, over) {                           // where the label
   for (const r of rows) { r.side = null; r.cx = r.cy = null; } seenKey = '';
 }
 function closeUp() {                                          // camera for the group: its tags inside the free part, the machine itself may run to the edge
-  const [x0, y0, x1, y1] = plan.free, wide = (x1 - x0) / Math.max(1, y1 - y0) > .8, [az, el] = (wide ? focus.wide : focus.tall) || [60, 40], [d, r, u] = axes(near.az = az * D2R, near.el = el * D2R), tv = Math.tan(camera.fov * D2R / 2), th = tv * W / H;
-  const F = [x0 / W * 2 - 1, 1 - y1 / H * 2, x1 / W * 2 - 1, 1 - y0 / H * 2], E = plan.list ? [-.96, F[1], .96, F[3]] : [-.98, -.97, .98, .97], pts = rows.map(k => [k.v, F]).concat((focus.see || []).map(p => [V(p), focus.hall ? [F[0], plan.list ? F[1] : -.95, F[2], F[3]] : E])), T = rows.reduce((t, k) => t.addScaledVector(k.v, 1 / rows.length), new THREE.Vector3()); let D = 18;
+  const [x0, y0, x1, y1] = plan.free, wide = (x1 - x0) / Math.max(1, y1 - y0) > .8, pw = mode === 'p' && focus.pw || {}, [az, el] = (wide ? pw.wide || focus.wide : pw.tall || focus.tall) || [60, 40], [d, r, u] = axes(near.az = az * D2R, near.el = el * D2R), tv = Math.tan(camera.fov * D2R / 2), th = tv * W / H;
+  const F = [x0 / W * 2 - 1, 1 - y1 / H * 2, x1 / W * 2 - 1, 1 - y0 / H * 2], E = plan.list ? [-.96, F[1], .96, F[3]] : [-.98, -.97, .98, .97], pts = rows.map(k => [k.v, F]).concat((pw.see || focus.see || []).map(p => [V(p), focus.hall ? [F[0], plan.list ? F[1] : -.95, F[2], F[3]] : E])), T = rows.reduce((t, k) => t.addScaledVector(k.v, 1 / rows.length), new THREE.Vector3()); let D = 18;
   for (let k = 0; k < 30; k++) {
     let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [p, B] of pts) { const e = p.clone().sub(T), z = Math.max(.5, D - e.dot(d)), X = e.dot(r) / z / th, Y = e.dot(u) / z / tv; a0 = Math.min(a0, X - B[0] + F[0]); a1 = Math.max(a1, X - B[2] + F[2]); b0 = Math.min(b0, Y - B[1] + F[1]); b1 = Math.max(b1, Y - B[3] + F[3]); }
-    D = Math.min(70, Math.max(trial ? 9 : 6, D * Math.pow(Math.max((a1 - a0) / (F[2] - F[0]), (b1 - b0) / (F[3] - F[1])), .8)));
+    D = Math.min(70, Math.max(trial || mode === 'p' ? 9 : 6, D * Math.pow(Math.max((a1 - a0) / (F[2] - F[0]), (b1 - b0) / (F[3] - F[1])), .8)));
     T.addScaledVector(r, ((a0 + a1) / 2 - (F[0] + F[2]) / 2) * D * th * .8).addScaledVector(u, ((b0 + b1) / 2 - (F[1] + F[3]) / 2) * D * tv * .8);
   }
   near.d = D; near.t.copy(T);
@@ -1046,10 +1244,13 @@ let turning = 0;
 let fade = 0;                                                 // 0 = whole floor, 1 = close-up: the walls step back so nothing hides behind them
 function walls() { const to = focus ? focus.hall ? .12 : 1 : 0; fade = glide > 0 && from ? (from.fade || 0) + (to - (from.fade || 0)) * (1 - glide) : to; mats.glass.opacity = .58 - .36 * fade; mats.cap.opacity = .95 - .65 * fade; mats.leaf.opacity = .55 - .3 * fade; flowAir.k.value = focus ? 1.2 - .6 * fade : 1.65 - .5 * fade; }
 const flowAir = { t: air.t, n: air.n, k: { value: 1 } };
-function go(g, quiet, lv = g ? g.floor || 0 : level) {        // bring a group close, or go back to the whole level; another level comes in with a short fade
-  if (lv !== level) {
-    clearTimeout(turning); root.classList.add('turn'); turning = setTimeout(() => {
-      if (lv) openFloor(); level = lv; levels.forEach((w, i) => { w.visible = i === lv; }); renderer.shadowMap.needsUpdate = true; focus = g; touched = false; intro = 1; sway = 0; last = 0; dress(); layout(); glide = g ? 1 : 0; from = { az: home.az, el: home.el, d: home.d, t: home.t.clone() };
+function pose(lv, md) {                                       // brings a level and one of its two pictures on
+  mode = md; openLevel(lv); level = lv; levels.forEach((w, i) => { w.visible = i === lv; for (const l of 'cp') if (w.userData[l]) w.userData[l].visible = l === md; }); current(); renderer.shadowMap.needsUpdate = true;
+}
+function go(g, quiet, lv = g ? g.floor || 0 : level, md = g && g.mode || (lv > 1 ? 'p' : mode)) {        // bring a group close, or go back to the whole level; another level or the other picture comes in with a short fade
+  if (lv !== level || md !== mode) {
+    const stay = lv === level && g === focus; clearTimeout(turning); root.classList.add('turn'); turning = setTimeout(() => {
+      const here = { az: cam.az, el: cam.el, d: cam.d, t: cam.t.clone(), fade }; pose(lv, md); focus = g; intro = 1; last = 0; if (!stay) touched = false; if (!touched) sway = 0; dress(); layout(); glide = touched ? 0 : g || stay ? 1 : 0; const to = g ? near : home, far = Math.abs(Math.atan2(Math.sin(here.az - to.az), Math.cos(here.az - to.az))) > 1; from = !stay ? { az: home.az, el: home.el, d: home.d, t: home.t.clone() } : far ? { az: to.az + .3, el: to.el, d: to.d * 1.12, t: to.t.clone() } : here;
       if (!quiet && options.moved) options.moved(name()); draw(); requestAnimationFrame(() => root.classList.remove('turn'));
     }, ended || asleep ? 0 : 180); return;
   }
@@ -1057,18 +1258,19 @@ function go(g, quiet, lv = g ? g.floor || 0 : level) {        // bring a group c
   dress(); layout(); if (g !== was && !quiet && options.moved) options.moved(name()); draw();
 }
 
-const name = () => focus ? focus.id : level ? 'first-floor' : '';
+const name = () => { const n = focus ? focus.id : LEVELS[level][0]; return mode === 'p' && (focus ? !focus.mode : level < 2) ? 'power' + (n && '-' + n) : n; }, levelOf = id => Math.max(0, LEVELS.findIndex(l => l[0] && l[0] === String(id).toLowerCase()));
+const aim = to => { const [m, id] = asked(to), g = byId(id), lv = g ? g.floor || 0 : levelOf(id); return [g, lv, g && g.mode || (options.power && lv > 1 ? 'p' : m || 'c')]; };      // an address -> what to show, on which level, in which picture
 const P0 = new THREE.Vector3(), onScreen = v => { P0.copy(v).project(camera); return [(P0.x + 1) / 2 * W, (1 - P0.y) / 2 * H, P0.z < 1]; };
 function label() { if (focus) tags(); else names(); }
 function names() {
   if (linkPin) { const to = root.classList.contains('near') ? Math.min(11.5, Math.max(-11.5, cam.t.x)) : 0, x = linkPin.v.x; linkPin.v.x = playing && Math.abs(to - x) > .02 ? x + (to - x) * .12 : to; }      // the link is 30 m long: from near, its name stays in the part one looks at
-  for (const m of marks) { const [x, y, front] = onScreen(m.v), ok = m.floor === level && front && glide < .4 && !(m.pin && m.pin.n.style.opacity === '1' && !m.pin.n.classList.contains('bare')); /* a machine with its name in red needs no cross */ m.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; m.n.style.opacity = ok ? 1 : 0; }
-  const done = [], eyes = level ? pins.filter(p => on(p.g)).map(p => { const [x, y] = onScreen(p.v); return { p, l: x - 7, r: x + 7, t: y - 7, b: y + 7 }; }) : [];
+  for (const m of marks) { const [x, y, front] = onScreen(m.v), ok = on(m.g) && front && glide < .4 && !(m.pin && m.pin.n.style.opacity === '1' && !m.pin.n.classList.contains('bare')); /* a machine with its name in red needs no cross */ m.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; m.n.style.opacity = ok ? 1 : 0; }
+  const done = keepOff ? [keepOff] : [], eyes = level ? pins.filter(p => on(p.g)).map(p => { const [x, y] = onScreen(p.v); return { p, l: x - 7, r: x + 7, t: y - 7, b: y + 7 }; }) : [];
   for (const p of pins) if (on(p.g)) {
     const [x, y, front] = onScreen(p.v), ok = front && x > 0 && x < W && y > 0 && y < H + 40 && (touched || intro > .82) && glide < .4, top = root.classList.contains('near') ? -2 : lid;
     if (p.g.floor) {                                            // units stand close together: the name goes beside its dot, on the first free side
       const spot = c => { const l = c < 2 ? x + (c ? 13 : -13 - p.w) : x - p.w / 2, t = c < 2 ? y - 13 : c === 2 ? y - 40 : y + 13; return { l, r: l + p.w, t, b: t + 26 }; }, free = b => b.l > 4 && b.r < W - 4 && b.t > top && done.concat(eyes.filter(e => e.p !== p)).every(d => b.r + 4 < d.l || b.l - 4 > d.r || b.b + 2 < d.t || b.t - 1 > d.b);
-      const c = ok ? [p.side || 0, 0, 1, 2, 3].find(c => free(spot(c))) : undefined, b = spot(c || 0); if (c !== undefined) { p.side = c; done.push(b); }
+      const c = ok && !(mode === 'p' && /^CRAH/.test(p.g.id) && !root.classList.contains('near')) ? [p.side || 0, 0, 1, 2, 3].find(c => free(spot(c))) : undefined, b = spot(c || 0); if (c !== undefined) { p.side = c; done.push(b); }
       p.n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.n.style.setProperty('--h', (y - b.b).toFixed(1) + 'px'); p.n.lastChild.style.transform = `translateX(${(b.l - x).toFixed(1)}px)`; p.n.classList.toggle('bare', ok && c === undefined); p.n.style.opacity = ok ? 1 : 0; p.n.style.visibility = ok ? '' : 'hidden'; continue;
     }
     const left = Math.min(W - 8 - p.w, Math.max(8, x - p.w / 2)); let h = p.stem, hit = false;
@@ -1123,17 +1325,17 @@ function tags() {
 }
 
 /* touch, mouse, wheel, keys */
-const keepIn = () => { cam.el = Math.min(86 * D2R, Math.max(2 * D2R, cam.el)); cam.d = Math.min(home.d * 1.5, Math.max(2.2, cam.d)); cam.t.set(Math.min(25, Math.max(-25, cam.t.x)), Math.min(5, Math.max(.2, cam.t.y)), Math.min(45, Math.max(10, cam.t.z))); };
+const keepIn = () => { cam.el = Math.min(86 * D2R, Math.max(2 * D2R, cam.el)); cam.d = Math.min(home.d * 1.5, Math.max(2.2, cam.d)); cam.t.set(Math.min(level === 4 ? 42 : 25, Math.max(-25, cam.t.x)), Math.min(5, Math.max(level === 4 ? -2 : .2, cam.t.y)), Math.min(45, Math.max(10, cam.t.z))); };
 const grab = () => {
   if (focus && cam.d > near.d * 1.3) { pts.clear(); two = null; return go(null); }                // zoomed out far enough: back to the whole roof by itself
   touched = true; glide = 0; backBtn.hidden = false; draw(); };
 backBtn.addEventListener('click', () => { if (focus) go(null); else { touched = false; intro = 1; sway = 0; glide = 1; last = 0; from = { az: cam.az, el: cam.el, d: cam.d, t: cam.t.clone() }; backBtn.hidden = true; draw(); } canvas.focus({ preventScroll: true }); });
 root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && focus) { go(null); canvas.focus({ preventScroll: true }); } });
 const ray = new THREE.Raycaster(), bodyOf = g => [g, new THREE.Box3(V(g.box[0]), V(g.box[1]))], bodies = [GROUPS.filter(g => g.box).map(bodyOf).concat([[null, new THREE.Box3(new THREE.Vector3(-16.53, 0, 17.3), new THREE.Vector3(16.5, BLOCK, 27.51))]]), []];
-addPins = () => { const L = GROUPS.filter(g => g.floor); pins.push(...makePins(L)); bodies[1] = L.map(bodyOf); };
+addPins = lv => { const L = GROUPS.filter(g => g.floor === lv); pins.push(...makePins(L)); bodies[lv] = L.map(bodyOf); };
 const tagAt = (x, y, far) => { let b = null, m = far; for (const r of rows) if (r.ok) { const l = plan.list ? Math.hypot(r.cx - x, r.cy - y) : Math.hypot(r.x - x, r.y - y); if (l < m) { m = l; b = r; } } return b; };
 function groupAt(x, y) {                                      // the machine under the finger, or else the nearest tagged part
-  ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, camera); let g, m = 1e9; for (const [k, b] of bodies[level]) { const h = ray.ray.intersectBox(b, P0); if (h) { const l = h.distanceTo(camera.position); if (l < m) { m = l; g = k; } } } if (g) return g;
+  ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, camera); let g, m = 1e9; for (const [k, b] of bodies[level]) if (!k || on(k)) { const h = ray.ray.intersectBox(b, P0); if (h) { const l = h.distanceTo(camera.position); if (l < m) { m = l; g = k; } } } if (g) return g;
   let n = null; m = 26; for (const k of GROUPS) if (on(k)) for (const s of k.spots) { const [a, b, front] = onScreen(s.v || (s.v = V(s.p))), l = Math.hypot(a - x, b - y); if (front && l < m && (g === undefined || s.v.distanceTo(camera.position) < P0.copy(s.v).distanceTo(camera.position) + 1)) { m = l; n = k; } } return n;
 }
 const pts = new Map(); let two = null, down = null;
@@ -1194,7 +1396,7 @@ function lanes() {                                            // cold and warm p
     return b || [0, 0, 0]; });
 }
 function march() {
-  const mpp = 2 * cam.d * Math.tan(camera.fov * D2R / 2) / H, k = Math.max(0, Math.min(1, (13 - .27 / mpp) / 5)); water.px.value = 2 * Math.tan(camera.fov * D2R / 2) / H; herd.m.visible = false; if (!trial || !picks.length || !k) return;
+  const mpp = 2 * cam.d * Math.tan(camera.fov * D2R / 2) / H, k = Math.max(0, Math.min(1, (13 - .27 / mpp) / 5)); water.px.value = 2 * Math.tan(camera.fov * D2R / 2) / H; herd.m.visible = false; if (!trial || !picks.length || !k || mode === 'p') return;
   const gap = Math.max(1.5, 30 * 2 * home.d * Math.tan(camera.fov * D2R / 2) / H), up = Math.min(1, Math.max(0, (clock - since) / TURN)); let n = 0; herd.half.value.set(W / 2, H / 2); herd.size.value = Math.min(W, H) < 560 ? 6 : 7;
   for (const t of TRACKS) if (t.floor === level && state[t.way][4]) {
     if (!t.at) { let s = 0; t.at = t.p.map((q, i) => s += i ? Math.hypot(...add(q, t.p[i - 1], -1)) : 0); } const L = t.at[t.at.length - 1]; if (L < .8) continue; const c = Math.max(1, Math.round(L / gap)), step = L / c, back = state[t.way][2] < 0, f = clock * 1.9 / step % 1;
@@ -1205,43 +1407,47 @@ function march() {
 
 /* words, buttons and marks of the check */
 const verdict = q('.nh-verdict'), chips = q('.nh-picks'), checkBtn = q('.nh-check'), openBtn = q('.nh-open');
-const TRY = [[['CH-WC-01', 'Stop chiller 01'], ['CHWP-WC-01A', 'Stop pump 01A'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CH-WC-02', 'Stop chiller 02']], [['IV-1F-1-CHWS-13', 'Close a ring valve'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CRAH-WC-DH1-01', 'Stop unit DH1-01'], ['CH-WC-01', 'Stop chiller 01']]];
-const did = t => /^IV-/.test(t) ? now.nc(t) ? 'opened' : 'closed' : /^(CH|CHWP|CRAH)-/.test(t) ? 'stopped' : 'out';
+const CUT = 'UTILITY', TRY = { c: [[['CH-WC-01', 'Stop chiller 01'], ['CHWP-WC-01A', 'Stop pump 01A'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CH-WC-02', 'Stop chiller 02']], [['IV-1F-1-CHWS-13', 'Close a ring valve'], ['IV-RF-1-CHWS-08', 'Close riser A'], ['CRAH-WC-DH1-01', 'Stop unit DH1-01'], ['CH-WC-01', 'Stop chiller 01']]],
+  p: [[[CUT, 'Power cut'], ['MDB-WC-A', 'Switch off main board A'], ['USMDB-WC-ME-A', 'Switch off cooling board A']], [[CUT, 'Power cut'], ['MDB-WC-A', 'Switch off main board A'], ['UPS-WC-IT-A', 'Switch off UPS A'], ['USMDB-WC-ME-A', 'Switch off cooling board A']], [[CUT, 'Power cut'], ['GEN-WC-A', 'Stop generator A'], ['GEN-WC-B', 'Stop generator B']], [[CUT, 'Power cut'], ['TX-WC-A', 'Stop transformer A'], ['TX-WC-B', 'Stop transformer B']], [['FUT-WC-01A', 'Close fuel tank A'], ['FUT-WC-01B', 'Close fuel tank B']]] };
+const did = t => /^IV-/.test(t) ? now.nc(t) ? 'opened' : 'closed' : /^(CH|CHWP|CRAH|GEN)-/.test(t) ? 'stopped' : /^(MDB|USMDB|GMDB|UPS|DB|TX)-/.test(t) ? 'off' : 'out';
 function link() {                                             // what the link on the roof and the tanks do now, on their labels
   if (!linkPin) return; for (const p of pins) if (p.g.id.startsWith('TES')) p.n.querySelector('.st').textContent = amount(p.g.id)[0] ? 'charging' : 'waiting'; const v = amount('IV-RF-1-CHWS-07')[0] || -amount('IV-RF-1-CHWR-10')[0], shut = ['IV-RF-1-CHWS-07', 'IV-RF-2-CHWS-07', 'IV-RF-1-CHWR-10', 'IV-RF-2-CHWR-11'].some(t => !now.open(t)), b = linkPin.n.querySelector('b');
   b.className = 'say'; b.textContent = shut ? 'closed' : !v ? 'on standby' : v > 0 ? 'side A feeds side B' : 'side B feeds side A'; linkPin.n.style.setProperty('--c', shut ? '#ff7a6b' : v ? '#ffc24b' : '#c3d0da'); linkPin.n.setAttribute('aria-label', `Roof link, ${b.textContent}: show its valves`);
 }
 function tell() {
-  root.classList.toggle('trial', trial); if (!ask) return; link(); verdict.hidden = chips.hidden = !trial; openBtn.hidden = !trial || !picks.length; openBtn.textContent = `Open all (${picks.length})`; checkBtn.textContent = trial ? 'Done' : 'Impact check';
-  tabs.forEach((b, i) => b.classList.toggle('hit', trial && i !== level && (i ? Object.keys(now.q).some(t => /^IV-1F-\d-CHW[SR]/.test(t) && newWay(t)) : ['IV-RF-1-CHWS-07', 'IV-RF-1-CHWR-10', 'CHWP-WC-01B', 'CHWP-WC-02B'].some(newWay))));
-  for (const p of pins) p.n.classList.toggle('dead', trial && picks.length > 0 && (p.g.hall ? !now.rooms['DH' + p.g.id.slice(-1)] : p.g.id.startsWith('CHWP') ? now.off.has(p.g.id + 'A') && now.off.has(p.g.id + 'B') : now.off.has(p.g.id)));
+  root.classList.toggle('trial', trial); if (!ask) return; link(); verdict.hidden = chips.hidden = !trial; openBtn.hidden = !trial || !picks.length; openBtn.textContent = `${mode === 'p' ? 'Switch on' : 'Open all'} (${picks.length})`; checkBtn.textContent = trial ? 'Done' : 'Impact check';
+  modes.forEach((b, i) => b.classList.toggle('hit', trial && !i && mode === 'p' && [...now.off].some(t => /^(CH|CHWP|CRAH|PU)-/.test(t) && !picks.includes(t))));      // a dot: the other picture changed too
+  tabs.forEach((b, i) => b.classList.toggle('hit', trial && mode === 'c' && i !== level && i < 2 && (i ? Object.keys(now.q).some(t => /^IV-1F-\d-CHW[SR]/.test(t) && newWay(t)) : ['IV-RF-1-CHWS-07', 'IV-RF-1-CHWR-10', 'CHWP-WC-01B', 'CHWP-WC-02B'].some(newWay))));
+  const racks = g => { const m = /^(DATA-HALL|TPR)-(\d)$/.exec(g.id), b = m && (m[1] === 'TPR' ? 'GUI-TPR' : 'BD-WC-DH') + m[2]; return b && now.off.has(b + '-A') && now.off.has(b + '-B'); };
+  if (sldBtn && mode === 'p' && trial) sldBtn.href = '#power' + (picks.length === 1 && /^(MDB|USMDB|UPS|GMDB|DB|CH|CHWP|CRAH|PU|TX|GEN)-/.test(picks[0]) ? '-' + picks[0] : '');
+  for (const p of pins) p.n.classList.toggle('dead', trial && picks.length > 0 && (mode === 'p' && /^(DATA-HALL|TPR)/.test(p.g.id) ? racks(p.g) : p.g.hall ? p.g.hall === 1 && !now.rooms['DH' + p.g.id.slice(-1)] : p.g.id.startsWith('CHWP') ? now.off.has(p.g.id + 'A') && now.off.has(p.g.id + 'B') : now.off.has(p.g.id)));
   if (!trial) return; const from = (v, t) => `${t} now crosses the roof from side ${v > 0 ? 'A to side B' : 'B to side A'}.`, S = amount('IV-RF-1-CHWS-07')[0], R = amount('IV-RF-1-CHWR-10')[0], ring = Object.keys(now.q).filter(t => /^IV-1F-\d-CHW[SR]/.test(t) && newWay(t)).length;
-  const lines = picks.length ? [...(Math.abs(S) > .05 ? [from(S, 'Cold water')] : Math.abs(R) > .05 ? [from(R, 'Warm water')] : []), ...(ring > 8 ? ['In part of the ring under the floor it runs the other way.'] : []), ...now.lines].slice(0, 3) : ['The arrows then show where the water goes. Tap a machine to see its valves, or try one of these.'];
-  verdict.className = 'nh-verdict ' + (picks.length ? 'v' + now.level : ''); verdict.innerHTML = `<strong>${picks.length ? now.title : 'Close a valve or stop a machine'}</strong><span>${lines.join(' ')}</span>`;
-  note.innerHTML = '<i></i>as usual <i class="a"></i>new direction <i class="g"></i>still<span>Simplified model, not live readings.</span>';
-  const held = chips.contains(document.activeElement) && document.activeElement.dataset.t; chips.innerHTML = picks.map(t => `<button type="button" class="on" data-t="${t}" aria-label="${t} is ${did(t)}. Put it back">${t} ${did(t)}<i>✕</i></button>`).join('') + TRY[level].filter(([t]) => !picks.includes(t)).map(([t, n]) => `<button type="button" data-t="${t}">${n}</button>`).join(''); if (held) { const b = chips.querySelector(`[data-t="${held}"]`); if (b) b.focus({ preventScroll: true }); }
-  while (marks.length) marks.pop().n.remove(); for (const t of picks) for (const g of GROUPS) if (!g.hall) for (const s of g.spots) if (s.tag === t) { const n = document.createElement('span'); n.className = 'nh-x'; n.setAttribute('aria-hidden', 'true'); n.textContent = '✕'; labelBox.append(n); marks.push({ n, v: V(s.p), floor: g.floor || 0, pin: pins.find(p => p.g.id === t) }); }
+  const lines = picks.length ? [...(mode === 'p' ? [] : Math.abs(S) > .05 ? [from(S, 'Cold water')] : Math.abs(R) > .05 ? [from(R, 'Warm water')] : []), ...(mode === 'c' && ring > 8 ? ['In part of the ring under the floor it runs the other way.'] : []), ...now.lines].slice(0, W && W < 620 ? 2 : 3) : [mode === 'p' ? 'The cables then show who still has power. Tap a board or a machine, or try one of these.' : 'The arrows then show where the water goes. Tap a machine to see its valves, or try one of these.'];
+  verdict.className = 'nh-verdict ' + (picks.length ? 'v' + now.level : ''); verdict.innerHTML = `<strong>${picks.length ? now.title : mode === 'p' ? 'Switch something off' : 'Close a valve or stop a machine'}</strong><span>${lines.join(' ')}</span>`;
+  note.innerHTML = mode === 'p' ? '<i class="m"></i>in use <i class="w"></i>ready <i class="g"></i>no power<span>Simplified model, not live readings.</span>' : '<i></i>as usual <i class="a"></i>new direction <i class="g"></i>still<span>Simplified model, not live readings.</span>';
+  const held = chips.contains(document.activeElement) && document.activeElement.dataset.t; chips.innerHTML = picks.map(t => t === CUT ? `<button type="button" class="on" data-t="${t}" aria-label="Power cut. Bring the power back">Power cut<i>✕</i></button>` : `<button type="button" class="on" data-t="${t}" aria-label="${t} is ${did(t)}. Put it back">${t} ${did(t)}<i>✕</i></button>`).join('') + (TRY[mode][level] || []).filter(([t]) => !picks.includes(t)).map(([t, n]) => `<button type="button" data-t="${t}">${n}</button>`).join(''); if (held) { const b = chips.querySelector(`[data-t="${held}"]`); if (b) b.focus({ preventScroll: true }); }
+  while (marks.length) marks.pop().n.remove(); for (const t of picks) for (const g of GROUPS) if (!g.hall && g.id !== 'GAS-BAT-A' && g.id !== 'GAS-BAT-B') for (const s of g.spots) if (s.tag === t) { const n = document.createElement('span'); n.className = 'nh-x'; n.setAttribute('aria-hidden', 'true'); n.textContent = '✕'; labelBox.append(n); marks.push({ n, v: V(s.p), g, pin: pins.find(p => p.g.id === t) }); }
 }
 function mark() {                                             // open or closed, running or stopped, on the labels of the close-up
   for (const r of rows) {
     const t = r.tag, mine = picks.includes(t), hand = /^IV-/.test(t), nc = hand && now.nc(t), shut = hand && !now.open(t), off = !hand && now.off.has(t);
-    const txt = hand ? shut ? nc ? 'normally closed' : 'closed' : nc ? 'opened' : 'open' : /^CHWP/.test(t) ? off ? 'stopped' : now.duty.includes(t) ? 'running' : 'standby' : /^CRAH/.test(t) ? off ? mine ? 'stopped' : 'no cold water' : 'running' : /^CH-/.test(t) ? off ? 'stopped' : 'running' : off ? 'out of service' : 'in service';
-    r.bad = shut && !nc || off || nc && !shut; r.n.classList.toggle('bad', r.bad); r.n.classList.toggle('rest', shut && nc); r.c.classList.toggle('bad', r.bad); r.nt.classList.toggle('bad', r.bad); r.n.setAttribute('aria-pressed', mine); r.n.querySelector('small').textContent = `${NAMES[t.split('-')[0]]}, ${txt}`; if (r.num) r.n.firstChild.textContent = r.bad ? '✕' : r.num;
+    const txt = hand ? shut ? nc ? 'normally closed' : 'closed' : nc ? 'opened' : 'open' : /^CHWP/.test(t) ? off ? 'stopped' : now.duty.includes(t) ? 'running' : 'standby' : /^CRAH/.test(t) ? off ? mine ? 'stopped' : 'no cold water' : 'running' : /^CH-/.test(t) ? off ? 'stopped' : 'running' : now.st && now.st[t] ? { on: 'has power', run: 'running', ready: 'ready', gen: 'on the generator', tie: 'fed from the other side', bypass: 'on the bypass', batt: 'on batteries', dead: 'no power', cut: 'switched off' }[now.st[t]] : off ? 'out of service' : 'in service';
+    r.bad = shut && !nc || off || nc && !shut; r.n.classList.toggle('bad', r.bad); r.n.classList.toggle('rest', shut && nc); r.c.classList.toggle('bad', r.bad); r.nt.classList.toggle('bad', r.bad); r.n.setAttribute('aria-pressed', mine); r.n.querySelector('small').textContent = `${kindName(t)}, ${txt}`; if (r.num) r.n.firstChild.textContent = r.bad ? '✕' : r.num;
   }
   seenKey = '';
 }
 function reframe() {                                          // the words changed their size: the camera moves to the new place instead of jumping
   const was = { az: cam.az, el: cam.el, d: cam.d, t: cam.t.clone(), fade }, a = focus ? near : home, d0 = a.d, t0 = a.t.clone(); layout(); if (!touched && (intro < 1 || Math.abs(a.d - d0) > .15 || a.t.distanceTo(t0) > .1)) { from = was; glide = 1; intro = 1; sway = 0; }
 }
-function settle() { now = picks.length ? ask(picks) : usual; for (const h of halos) h.visible = trial && picks.length > 0; stream(!playing); tell(); if (trial && focus) mark(); reframe(); last = 0; draw(); }
+function settle() { now = picks.length ? ask(picks) : usual; for (const h of halos) h.visible = trial && picks.length > 0; current(); stream(!playing); tell(); if (trial && focus) mark(); reframe(); last = 0; draw(); }
 function act(t) { picks = picks.includes(t) ? picks.filter(k => k !== t) : [...picks, t]; settle(); }
-function tryOut(on) { trial = on; picks = []; const keep = focus; now = usual; stream(!playing); for (const h of halos) h.visible = false; dress(); if (keep) seenKey = ''; reframe(); last = 0; draw(); }
+function tryOut(on) { trial = on; picks = []; const keep = focus; now = usual; current(); stream(!playing); for (const h of halos) h.visible = false; dress(); if (keep) seenKey = ''; reframe(); last = 0; draw(); }
 if (ask) { checkBtn.hidden = false; checkBtn.addEventListener('click', () => tryOut(!trial)); openBtn.addEventListener('click', () => { picks = []; settle(); }); chips.addEventListener('wheel', ev => { if (chips.scrollWidth > chips.clientWidth + 1) { chips.scrollLeft += ev.deltaX + ev.deltaY; ev.preventDefault(); } }, { passive: false }); chips.addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) act(b.dataset.t); }); }
 
 /* draw loop */
 const btn = q('.nh-play'), setBtn = () => { btn.textContent = playing ? 'Pause' : 'Play'; };
 let last = 0, slow = 0, seen = 0, queued = 0, ended = false, asleep = false;
-function paint() { if (!level) spin(clock); water.s.value = clock - since; air.t.value = clock; place(); if (level) walls(); march(); renderer.render(scene, camera); label(); }
+function paint() { if (!level) spin(clock); water.s.value = clock - since; air.t.value = beat.value = clock; place(); if (level) walls(); march(); renderer.render(scene, camera); label(); }
 function tick(now) {
   queued = 0; if (ended || asleep) return; const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
   if (glide > 0) glide = Math.max(0, glide - dt / 2.2); if (swinging) levers(dt); const grey = trial ? 1 : 0; if (water.m.value !== grey) water.m.value = playing ? Math.max(0, Math.min(1, water.m.value + (grey ? dt : -dt) / .7)) : grey;
@@ -1254,14 +1460,15 @@ function tick(now) {
 const draw = () => { if (!queued && !ended && !asleep) queued = requestAnimationFrame(tick); };
 btn.addEventListener('click', () => { playing = !playing; last = 0; setBtn(); draw(); });
 const again = () => { if (!ended && !asleep) { layout(); draw(); } }; addEventListener('resize', again);
-const byId = id => { if (/^(CRAH|DATA-HALL)/.test(id)) openFloor(); return GROUPS.find(g => g.id === id) || null; };
-const tabs = [...root.querySelectorAll('.nh-level button')]; tabs.forEach((b, i) => b.addEventListener('click', () => go(null, false, i)));
-focus = byId(options.start); if (/^first-floor$/i.test(options.start) || focus && focus.floor) { openFloor(); level = 1; levels.forEach((w, i) => { w.visible = i === 1; }); } if (focus || level) intro = 1;
+const byId = id => { if (/^(CRAH|DATA-HALL)/.test(id)) openFloor(); else if (!options.power) return GROUPS.find(g => g.id === id) || null; else if (/^(MDB|USMDB|UPS|TPR|DB-WC-(CRIT|STG|L))/.test(id)) openFloor(); else if (/^(GEN|GMDB|FUT-WC-02|DB-WC-AUX)/.test(id)) openLevel(2); else if (/^(TX|FU-SP|FPCP|GAS-BAT)/.test(id)) openLevel(3); else if (/^FUT-WC-01/.test(id)) openLevel(4); return GROUPS.find(g => g.id === id) || null; };
+const tabs = [...root.querySelectorAll('.nh-level button')], modes = [...root.querySelectorAll('.nh-mode button')], sldBtn = q('.nh-sld'); tabs.forEach((b, i) => b.addEventListener('click', () => go(null, false, i)));
+if (options.power) { q('.nh-mode').hidden = false; modes.forEach((b, i) => b.addEventListener('click', () => { const md = i ? 'p' : 'c'; if (md !== mode) go(focus && (!focus.mode || focus.mode === md) ? focus : null, false, i || level < 2 ? level : 0, md); })); }
+{ const [g, lv, md] = aim(options.start); focus = g; pose(lv, md); if (g || lv || md === 'p') intro = 1; }
 setBtn(); stream(); levers(9); dress(); layout(); renderer.shadowMap.needsUpdate = true; q('.nh-msg').remove(); draw();
 if (document.fonts) document.fonts.ready.then(again);
 
 return {
-  show: id => { const g = byId(id), lv = g ? g.floor || 0 : /^first-floor$/i.test(id) ? 1 : 0; if (g !== focus || lv !== level) go(g, true, lv); },
+  show: to => { const [g, lv, md] = aim(to); if (g !== focus || lv !== level || md !== mode) go(g, true, lv, md); },
   sleep: () => { asleep = true; cancelAnimationFrame(queued); queued = 0; },
   wake: () => { asleep = false; playing = true; setBtn(); last = 0; seen = 0; hot(null); layout(); draw(); },
   stop: () => {                                               // called when the visitor leaves the page
