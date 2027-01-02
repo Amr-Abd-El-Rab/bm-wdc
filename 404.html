@@ -2742,12 +2742,12 @@ function viewCustomer() {
   $app.innerHTML = hd(r.level === 3 ? 'A service is interrupted' : 'Your data center is running', r.level === 3 ? verdict(r).t + '.' : ['Cooling and power have their full spare.', 'Cooling and power are covered. One item is out.', 'Cooling and power are covered, but no spare is left right now.'][r.level]) + `<div class="cols"><div>${card('What we are working on', op.length ? op.map(i => `<div class="item">${lvChip(i.sev)}<span><b>${esc(byTag(i.tag).desc)}, ${esc(byTag(i.tag).room || byTag(i.tag).floor)}</b><br><span class="small">Since ${nice(i.at.slice(0, 10))}, ${i.at.slice(11)}. ${LV[i.sev].what}.</span><br><span class="small muted">${i.back ? 'Back in service.' : i.arrive ? 'The supplier is on site.' : i.call ? `The supplier comes on ${nice(i.call.visit.slice(0, 10))}, ${i.call.visit.slice(11)}.` : 'The supplier is being called.'}</span></span></div>`).join('') : '<p class="ok">Nothing is open.</p>')}${card('What the levels mean', `<table class="kv">${[1, 2, 3, 4].map(n => `<tr><td>${lvChip(n)}</td><td>${LV[n].what}. <span class="muted">You hear from us: ${LV[n].tell.toLowerCase()}.</span></td></tr>`).join('')}</table>`)}</div><div>${card('Planned work, next 14 days', nx.length ? `<p>${one.length ? `${plural(one.length, 'job')} will stop one machine. Another one covers it each time.` : 'No machine will stop.'}</p>${nx.slice(0, 8).map(j => `<div class="item">${fq(j.f)}<span><b>${esc(jobName(j))}</b><br><span class="small muted">${nice(jobDate(j))}, ${hrs(workOf(j).h[j.f])}</span></span>${stops(j) ? chip('Machine stops', 'w') : ''}</div>`).join('')}` : '<p class="muted">Nothing planned.</p>')}${card('Monthly reports', months.map(m => `<p><a href="#report-${m}">${monthName(m)}</a></p>`).join(''))}</div></div><p class="small muted">Read only. It comes from the same records that the team works with. Sample data.</p>` + foot();
 }
 
-/* ---------- Guided demo: seven stops, five minutes ---------- */
+/* ---------- Guided tour: seven stops, five minutes ---------- */
 const DEMO = [['', 'One look in the morning', 'Is everything running, what is open, who is late.'], ['new-home/power-first-floor', 'The building', 'Cooling or Power, floor by floor. Tap Impact check, then Switch off main board A.'], ['power', 'Before anyone touches a breaker', 'Tap a board: you see what stops and what still runs. Tap FCU: you see its breakers.'], ['CHWP-WC-01A', 'Every machine has its page', 'This opens when you scan the plate. Breaker, cable, valves, supplier, history.'], ['incident-INC-' + String(new Date().getFullYear()).slice(2) + '-015', 'One fault, one job, seven steps', 'The level sets the clock for the supplier. Nobody can skip a step.'], ['proc-MOP-CHW-021', 'The supplier works, we check', 'Each step is checked before the next one opens. That is the quality record.'], ['report', 'The month on one page', 'For management and for the customer.']];
 let demoAt = -1;
-function viewDemo() { $app.innerHTML = hd('Guided demo', 'Seven stops, about five minutes. A bar at the bottom takes you from one to the next.', '<div class="row"><button id="dgo">Start</button></div>') + card('', `<ol class="steps rd">${DEMO.map((d, i) => `<li><a href="#${d[0]}" data-i="${i}"><b>${d[1]}</b></a><br>${d[2]}</li>`).join('')}</ol>`) + foot(); $('dgo').onclick = () => { demoAt = 0; go(DEMO[0][0]); demoBar(); }; $app.querySelectorAll('[data-i]').forEach(a => a.onclick = () => { demoAt = +a.dataset.i; setTimeout(demoBar, 0); }); }
+function viewDemo() { $app.innerHTML = hd('Guided tour', 'Seven stops, about five minutes. A bar at the bottom takes you from one to the next.', '<div class="row"><button id="dgo">Start</button></div>') + card('', `<ol class="steps rd">${DEMO.map((d, i) => `<li><a href="#${d[0]}" data-i="${i}"><b>${d[1]}</b></a><br>${d[2]}</li>`).join('')}</ol>`) + foot(); $('dgo').onclick = () => { demoAt = 0; go(DEMO[0][0]); demoBar(); }; $app.querySelectorAll('[data-i]').forEach(a => a.onclick = () => { demoAt = +a.dataset.i; setTimeout(demoBar, 0); }); }
 function demoBar() {
-  let b = $('demobar'); if (demoAt < 0 || location.hash === '#demo') { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'demobar'; document.body.append(b); }
+  let b = $('demobar'); if (demoAt < 0 || location.hash === '#guide') { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'demobar'; document.body.append(b); }
   const d = DEMO[demoAt]; b.innerHTML = `<div><b>${demoAt + 1} of ${DEMO.length}: ${d[1]}</b><span>${d[2]}</span></div><button class="ghost" data-d="x">End</button>${demoAt ? '<button class="ghost" data-d="-1">Back</button>' : ''}<button data-d="1">${demoAt === DEMO.length - 1 ? 'Finish' : 'Next'}</button>`;
   b.onclick = e => { const q = e.target.closest('[data-d]'); if (!q) return; if (q.dataset.d === 'x' || demoAt + +q.dataset.d >= DEMO.length) { demoAt = -1; demoBar(); return; } demoAt += +q.dataset.d; go(DEMO[demoAt][0]); demoBar(); };
 }
@@ -2797,7 +2797,7 @@ function logDiff() {   // called at every save: writes one line for each thing t
 const incsSample = id => S(SAMPLE_JOBS()).concat(S(SAMPLE_INC)).find(i => i.id === id);
 function viewLog(q) {
   const bad = logOk(LOG), l = LOG.slice().reverse().filter(e => !q || (e.t + ' ' + e.by).toLowerCase().includes(q.toLowerCase()));
-  if (!$('lg')) { $app.innerHTML = hd('Activity log', 'Every save is written here by itself: who, what and when. No button deletes a line.', '<input id="lgq" type="search" placeholder="Search a tag, a name or a number" aria-label="Search the log">') + `<div id="lgs"></div><div class="card" id="lg"></div><p class="small muted">In this demo the log stays on this device. In the full product it lives on the server, where nobody can reach it.</p>`; $('lgq').oninput = e => viewLog(e.target.value); }
+  if (!$('lg')) { $app.innerHTML = hd('Activity log', 'Every save is written here by itself: who, what and when. No button deletes a line.', '<input id="lgq" type="search" placeholder="Search a tag, a name or a number" aria-label="Search the log">') + `<div id="lgs"></div><div class="card" id="lg"></div><p class="small muted">For now the log stays on this device. Later it can live on the server, where nobody can reach it.</p>`; $('lgq').oninput = e => viewLog(e.target.value); }
   $('lgs').innerHTML = bad ? `<div class="verdict v3 sm"><strong>Line ${bad} was changed</strong><p>The code of this line does not match. Everything before it is still proved.</p></div>` : `<div class="verdict v0 sm"><strong>The log is complete</strong><p>${plural(LOG.length, 'line')}, every code matches.</p></div>`;
   $('lg').innerHTML = l.length ? `<ol class="log lgl">${l.slice(0, 200).map(e => `<li><time>${e.at.slice(0, 10)}<br>${e.at.slice(11)}</time><span>${e.h ? `<a href="#${e.h}">${esc(e.t)}</a>` : esc(e.t)}<br><span class="small muted">${esc(e.by)}, line ${e.n}, code ${e.c.slice(0, 8)}</span></span></li>`).join('')}</ol>` : '<p class="muted">Nothing yet. Report a fault or sign a step, and it shows here.</p>';
 }
@@ -2815,8 +2815,8 @@ const color = a => TYPES[a.type][1], isValve = a => VALVES.includes(a.type);
 const LIVE = 'https://amr-abd-el-rab.github.io/bm-wdc/', BASE = '/bm-wdc/';   // the printed labels open LIVE + tag
 const HERE = location.pathname.startsWith(BASE), PREVIEW = 'no' === 'yes', IN3D = HERE || PREVIEW, FILES = HERE ? BASE : '', PRINTS = self === top;      // the private preview brings its own copy of the 3D files
 /* The live site opens as a plain tag register: only what comes from the tag schedule, the schematic and the submittals.
-   Impact verdicts, permits, procedures, incidents, stock and tours show in the full demo. */
-let full = !HERE; try { const v = localStorage.getItem('bmwdc-full'); if (v) full = v === '1'; } catch (e) { }
+   Impact verdicts, permits, procedures, incidents, stock and tours are part of the same site. */
+const full = true; try { localStorage.removeItem('bmwdc-full'); } catch (e) { }      // one site for everyone: no short version
 const S = l => full ? l : [], ops = h => full ? h : '';
 
 /* ---------- Small helpers ---------- */
@@ -2944,12 +2944,11 @@ function picker(box, o) {
 
 /* ---------- Menu and page changes ---------- */
 const TABS = [['', 'Dashboard', '<path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-4H4z"/>'], ['plant', 'Plant', '<path d="M4 20V9l5 3V9l5 3V5h6v15z"/>'], ['jobs', 'Jobs', '<path d="M9 5H5v15h14V5h-4M9 3h6v4H9zM8 13l3 3 5-6"/>'], ['library', 'Library', '<path d="M5 4h5v16H5zM10 4h4v16h-4zM15 5l4-1 3 15-4 1z"/>']];
-const SUBS = { plant: [...(IN3D ? [['new-home', 'Live Show 3D']] : []), ['assets', 'Tags'], ['impact', 'Cooling check'], ['power', 'Power'], ['fuel', 'Fuel and fire']], jobs: [['jobs', 'Open jobs'], ['calendar', 'Calendar'], ['tour', 'Daily tour'], ['permits', 'Permits'], ['wo', 'Work orders']], library: [['procedures', 'Procedures'], ['incidents', 'Events and lessons'], ['spares', 'Spare parts'], ['report', 'Monthly report'], ['log', 'Activity log'], ['customer', 'Customer view'], ['demo', 'Guided demo'], ['qr', 'QR labels']] };
-const PLAIN = [...(IN3D ? [['new-home', 'Live Show']] : []), ['', 'Assets'], ['qr', 'QR labels']];      // the register without the operation part
+const SUBS = { plant: [...(IN3D ? [['new-home', 'Live Show 3D']] : []), ['assets', 'Tags'], ['impact', 'Cooling check'], ['power', 'Power'], ['fuel', 'Fuel and fire']], jobs: [['jobs', 'Open jobs'], ['calendar', 'Calendar'], ['tour', 'Daily tour'], ['permits', 'Permits'], ['wo', 'Work orders']], library: [['procedures', 'Procedures'], ['incidents', 'Events and lessons'], ['spares', 'Spare parts'], ['report', 'Monthly report'], ['log', 'Activity log'], ['customer', 'Customer view'], ['guide', 'Guided tour'], ['qr', 'QR labels']] };
 const tabOf = s => s === '' ? '' : Object.keys(SUBS).find(k => SUBS[k].some(x => x[0] === s)) || 'plant';
 function menu() {
-  $('nav').innerHTML = full ? TABS.map(([h, t, i]) => `<a href="#${h}" data-v="${h}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">${i}</g></svg><span>${t}</span><i class="pill" hidden></i></a>`).join('') : PLAIN.map(([h, t]) => `<a href="#${h}" data-v="${h}"><span>${t}</span><i class="pill" hidden></i></a>`).join('') + '<button data-full="1">Full version</button>';
-  $('mode').textContent = full ? 'Sample records' : 'Asset register'; $('me').hidden = !full; $('me').textContent = me || 'Your name'; document.body.classList.toggle('regonly', !full);
+  $('nav').innerHTML = TABS.map(([h, t, i]) => `<a href="#${h}" data-v="${h}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">${i}</g></svg><span>${t}</span><i class="pill" hidden></i></a>`).join('');
+  $('mode').textContent = 'Sample records'; $('me').textContent = me || 'Your name';
 }
 menu();
 /* the site can be opened for a visit only: after this time the page shows a closed sign (set at build time, empty = no limit) */
@@ -2975,7 +2974,6 @@ function route() {
   const s = SECT(h), tb = full ? tabOf(s) : s; $('sub').innerHTML = full && SUBS[tb] ? SUBS[tb].map(x => `<a href="#${x[0]}" class="${x[0] === s ? 'on' : ''}"${x[0] === s ? ' aria-current="page"' : ''}>${x[1]}</a>`).join('') : ''; $('sub').hidden = !$('sub').innerHTML; { const c = $('sub').querySelector('.on'); if (c) $('sub').scrollLeft = c.offsetLeft - 40; } document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.v === tb; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   counts(); window.scrollTo(0, 0);
   if (!full && /^[A-Z0-9]+(-[A-Z0-9&]+)+$/.test(h) && !byTag(h)) { $app.innerHTML = hd('Tag not found') + card('', `<p><b class="mo">${esc(h)}</b> is not in this register.</p><a class="btn" href="#assets">All tags</a>`); return; }
-  if (!full && h && !byTag(h) && !PLAIN.some(p => p[0] === s)) { $app.innerHTML = hd('Full version') + card('', '<p>This page is part of the full version.</p><button data-full="1">Open the full version</button>'); return; }
   const id = h.replace(/^[a-z]+-/, '');
   document.title = (byTag(h) ? h + ' - ' : /^new-home/.test(h) ? 'Data Center Live Show - ' : '') + 'BM-WDC Asset Register';
   if (!h) return full ? viewDash() : viewList();
@@ -2986,7 +2984,7 @@ function route() {
   if (h.startsWith('power-') && (isE(id) || supOf(id).length)) return viewPower(id);
   if (h === 'fuel') return viewFuel();
   if (h === 'log') return viewLog();
-  if (h === 'demo') return viewDemo();
+  if (h === 'guide') return viewDemo();
   if (h === 'customer') return viewCustomer();
   if (h === 'report') return viewReport();
   if (/^report-\d{4}-\d\d$/.test(h)) return viewReport(id);
@@ -3059,8 +3057,7 @@ function viewList() {
   viewList.rows = () => rows; draw();
 }
 addEventListener('claude:export', e => { if ($('list') && viewList.rows) e.detail.setRows('#list', viewList.rows().map(a => ({ Tag: a.tag, Type: a.desc, Area: a.room || a.floor, 'Connected to': a.connected, Size: a.size }))); });
-const foot = () => `<p class="foot small muted">${full ? 'The tags are from the approved drawings. Names, events, stock and readings are samples. What you enter stays on this device. <button class="link" id="reset">Reset my entries</button> <button class="link" data-full="0">Show only the tag register</button>' : 'Tags follow schedule Rev06. <button class="link" data-full="1">Open the full version</button>'}</p>`;
-document.addEventListener('click', e => { const b = e.target.closest('[data-full]'); if (!b) return; full = b.dataset.full === '1'; try { localStorage.setItem('bmwdc-full', full ? '1' : '0'); } catch (x) { } menu(); route(); });
+const foot = () => `<p class="foot small muted">${'The tags are from the approved drawings. Names, events, stock and readings are samples. What you enter stays on this device. <button class="link" id="reset">Reset my entries</button>'}</p>`;
 document.addEventListener('click', e => { if (e.target.id !== 'reset') return; ask('Reset your entries?', '<p>This removes everything you entered on this device and brings back the samples.</p>', 'Reset', () => { mine = { readings: [], wos: [], closed: {}, maint: [], permits: [], runs: [], incs: [], moves: [], orders: [], procs: {}, jobs: {} }; shot = null; logAdd('Entries on this device were reset. The log stays.', ''); persist(); route(); toast('Entries removed'); }); });
 
 /* what each valve does and how it normally stands */
